@@ -194,6 +194,60 @@
       100% { transform: translateY(26px); opacity: 0; }
     }
 
+    /* ===== Herói e rival (pedido do Grupo 2, prompt 3) ===== */
+    /* Acertou: o herói carrega a energia nas mãos e solta uma onda de energia */
+    .cena .energia-bola {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: carregar 0.5s ease-out both, brilhar 0.25s ease-in-out 0.5s 6 alternate;
+    }
+
+    @keyframes carregar {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes brilhar {
+      from { opacity: 1; }
+      to   { opacity: 0.6; }
+    }
+
+    .cena .energia-raio {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: disparar 0.45s ease-out 0.5s both;
+    }
+
+    @keyframes disparar {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    .cena .heroi {
+      animation: tremer-forca 0.08s linear 0.5s 8 alternate;
+    }
+
+    @keyframes tremer-forca {
+      from { transform: translateX(-1px); }
+      to   { transform: translateX(1px); }
+    }
+
+    /* Errou: o rival grita para o céu e o grito treme */
+    .cena .rival {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: gritar 0.4s ease-out both;
+    }
+
+    @keyframes gritar {
+      from { transform: scale(0.8); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .cena .grito-tremido {
+      animation: grito 0.4s ease-out 0.2s both, tremer-forca 0.06s linear 0.6s 10 alternate;
+    }
+
     /* Quem prefere menos movimento vê os desenhos parados */
     @media (prefers-reduced-motion: reduce) {
       .cena * {
@@ -267,8 +321,8 @@
       <!-- Tela inicial: escolha do nível -->
       <div class="tela-centro" id="telaInicio">
         <div class="cena" id="cenaInicio" aria-hidden="true"></div>
-        <h2>Acertou, é gol!</h2>
-        <p><strong>10 multiplicações</strong>. Acertou a conta, o jogador faz gol. Errou, a carinha fica triste. Escolha o nível e o cronômetro começa na hora!</p>
+        <h2>Solte a energia!</h2>
+        <p><strong>10 multiplicações</strong>. Acertou a conta, o herói solta uma onda de energia. Errou, o rival grita “Por quê?!”. Escolha o nível e o cronômetro começa na hora!</p>
         <div class="niveis">
           <button class="nivel nivel--facil" data-nivel="facil">
             <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span></span>
@@ -453,6 +507,7 @@
         return `${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(r)}. ${regra} Então ${entre(a)} × ${entre(b)} = ${num(r)}.`;
       }
       if (a <= 10 && b <= 10) {
+        if (b === 1) return `Todo número vezes 1 dá ele mesmo: ${a} × 1 = ${a}.`;
         if (b <= 5) return `${a} × ${b} é somar o ${a} ${b} ${b === 1 ? "vez" : "vezes"}: ${Array(b).fill(a).join(" + ")} = ${r}.`;
         return `${a} × ${b} = ${r}. Dica: ${a} × ${b - 1} = ${a * (b - 1)}, e mais ${a} dá ${r}.`;
       }
@@ -526,6 +581,68 @@
       </svg>`;
     }
 
+    // ===== Herói e rival (pedido do Grupo 2, prompt 3) =====
+    // Personagens inventados para o jogo (inspirados em desenho animado de luta).
+
+    // Acertou: o herói solta uma onda de energia
+    function desenharHeroi() {
+      return `<svg viewBox="0 0 260 140" aria-hidden="true">
+        <g class="heroi">
+          <!-- Cabelo espetado -->
+          <path d="M30 40 L22 18 L36 30 L38 8 L48 28 L58 10 L60 32 L74 22 L66 42 Z" fill="#0c2a55"/>
+          <!-- Rosto -->
+          <circle cx="48" cy="46" r="13" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.5"/>
+          <path d="M42 42 L47 44 M54 42 L49 44" stroke="#0c2a55" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="44" cy="47" r="1.6" fill="#0c2a55"/><circle cx="53" cy="47" r="1.6" fill="#0c2a55"/>
+          <path d="M44 54 H53" stroke="#0c2a55" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Corpo (roupa azul com faixa amarela) -->
+          <path d="M34 60 H62 L66 96 H30 Z" fill="#1c4f96" stroke="#0c2a55" stroke-width="1.5"/>
+          <rect x="31" y="84" width="34" height="6" fill="#ffd23f" stroke="#0c2a55" stroke-width="1"/>
+          <!-- Braços esticados para a frente -->
+          <path d="M60 66 L82 76 M58 74 L82 82" stroke="#f2c09a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M60 66 L82 76 M58 74 L82 82" stroke="#0c2a55" stroke-width="1" stroke-linecap="round" fill="none"/>
+          <!-- Pernas -->
+          <path d="M38 96 L32 124 M58 96 L66 124" stroke="#1c4f96" stroke-width="8" stroke-linecap="round"/>
+        </g>
+        <!-- Raio de energia -->
+        <rect class="energia-raio" x="88" y="70" width="170" height="18" rx="9" fill="#7cc4ff" opacity="0.85"/>
+        <rect class="energia-raio" x="88" y="75" width="170" height="8" rx="4" fill="#ffffff"/>
+        <!-- Bola de energia nas mãos -->
+        <circle class="energia-bola" cx="88" cy="79" r="13" fill="#7cc4ff" stroke="#ffffff" stroke-width="3"/>
+        <!-- Grito -->
+        <text class="grito" x="172" y="38" text-anchor="middle" font-size="13" font-weight="900"
+              fill="#7cc4ff" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">ONDA DE ENERGIAAAA!</text>
+      </svg>`;
+    }
+
+    // Errou: o rival aparece com os braços para cima gritando "Por quê?!"
+    function desenharRival() {
+      return `<svg viewBox="0 0 260 140" aria-hidden="true">
+        <g class="rival">
+          <!-- Cabelo em pé, como chama -->
+          <path d="M112 40 L106 12 L118 24 L122 2 L130 22 L138 2 L142 24 L154 12 L148 40 Z" fill="#0c2a55"/>
+          <!-- Rosto bravo e triste ao mesmo tempo -->
+          <circle cx="130" cy="46" r="13" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.5"/>
+          <path d="M121 39 L127 43 M139 39 L133 43" stroke="#0c2a55" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="125" cy="46" r="1.6" fill="#0c2a55"/><circle cx="135" cy="46" r="1.6" fill="#0c2a55"/>
+          <ellipse cx="130" cy="54" rx="4" ry="3.5" fill="#0c2a55"/>
+          <!-- Corpo (roupa vermelha) -->
+          <path d="M116 60 H144 L148 98 H112 Z" fill="#d62828" stroke="#0c2a55" stroke-width="1.5"/>
+          <!-- Braços para o céu, punhos fechados -->
+          <path d="M118 64 L100 34 M142 64 L160 34" stroke="#f2c09a" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="100" cy="32" r="5" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.2"/>
+          <circle cx="160" cy="32" r="5" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.2"/>
+          <!-- Pernas -->
+          <path d="M120 98 L116 126 M140 98 L144 126" stroke="#d62828" stroke-width="8" stroke-linecap="round"/>
+        </g>
+        <!-- Grito -->
+        <text class="grito-tremido" x="208" y="74" text-anchor="middle" font-size="18" font-weight="900"
+              fill="#d62828" stroke="#0c2a55" stroke-width="1.2" paint-order="stroke">POR QUÊÊÊ?!</text>
+        <text class="grito-tremido" x="50" y="74" text-anchor="middle" font-size="18" font-weight="900"
+              fill="#d62828" stroke="#0c2a55" stroke-width="1.2" paint-order="stroke">NÃÃÃO!</text>
+      </svg>`;
+    }
+
     // Carinha triste: balança a cabeça e cai uma lágrima
     function desenharCarinhaTriste() {
       return `<svg viewBox="0 0 260 120" aria-hidden="true">
@@ -561,7 +678,7 @@
 
     // Mensagem de acerto com os pontos ganhos
     function mensagemDePontos(acertouDePrimeira, ganho) {
-      const inicio = acertouDePrimeira ? "Gol! Acertou de primeira!" : "Gol! Acertou agora.";
+      const inicio = acertouDePrimeira ? "Energia total! Acertou de primeira!" : "Energia total! Acertou agora.";
       const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
       return `${inicio} +${ganho.total} pontos${detalhe}.`;
     }
@@ -636,7 +753,7 @@
         pontos += ganho.total;
         el("placar").textContent = pontos;
         botao.classList.add("opcao--certa");
-        el("cena").innerHTML = desenharGol();
+        el("cena").innerHTML = desenharHeroi();   // onda de energia! (prompt 3)
         mensagem.className = "mensagem mensagem--acerto";
         mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
         el("explicacao").innerHTML = perguntaAtual.explicacao;
@@ -653,9 +770,9 @@
         errouNestaRodada = true;
         botao.classList.add("opcao--errada");
         botao.disabled = true;
-        el("cena").innerHTML = desenharCarinhaTriste();
+        el("cena").innerHTML = desenharRival();   // "Por quê?!" (prompt 3)
         mensagem.className = "mensagem mensagem--erro";
-        mensagem.textContent = `Ah, não! ${num(valor)} não é a resposta. Tente de novo.`;
+        mensagem.textContent = `Por quê?! ${num(valor)} não é a resposta. Tente de novo.`;
       }
     }
 
@@ -769,7 +886,7 @@
     });
 
     // Tela inicial: o gol aparece (e a animação roda uma vez)
-    el("cenaInicio").innerHTML = desenharGol();
+    el("cenaInicio").innerHTML = desenharHeroi();
   </script>
 </body>
 </html>
