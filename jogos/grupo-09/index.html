@@ -268,6 +268,50 @@
       animation-delay: 0.68s;
     }
 
+    /* ===== Torcida (pedido do Grupo 9, prompt 4) ===== */
+    /* Cesta: a torcida pula e bate palmas. Erro: a torcida fica triste e abaixa a cabeça. */
+    .cena .torcedor {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
+
+    .cena--enterrada .torcedor,
+    .cena--arremesso .torcedor {
+      animation: comemorar 0.35s ease-in-out calc(0.8s + var(--i) * 60ms) 6 alternate both;
+    }
+
+    @keyframes comemorar {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-7px); }
+    }
+
+    .cena--erro .torcedor {
+      animation: lamentar 0.6s ease-out 0.85s both;
+    }
+
+    @keyframes lamentar {
+      to { transform: translateY(3px) rotate(calc((var(--i) - 4) * 2deg)); }
+    }
+
+    /* Palminhas que aparecem em cima da torcida */
+    .cena .palmas {
+      animation: palmas 0.5s ease-out 0.9s 4 alternate both;
+    }
+
+    @keyframes palmas {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .cena--parada .torcedor,
+    .cena--parada .palmas {
+      animation: none;
+    }
+
+    .cena--parada .palmas {
+      display: none;
+    }
+
     /* Na tela inicial a cena fica parada, com a bola dentro da rede */
     .cena--parada .bola,
     .cena--parada .bola__giro,
@@ -286,7 +330,9 @@
       .cena .rede,
       .cena .grito,
       .cena .aro,
-      .cena .jogador {
+      .cena .jogador,
+      .cena .torcedor,
+      .cena .palmas {
         animation: none;
       }
     }
@@ -1022,7 +1068,7 @@
       const errou = tipo === "erro";
       const enterrada = tipo === "enterrada";
       const grito = errou ? "ERROU!" : enterrada ? "ENTERRADA!" : "CESTA!";
-      return `<svg class="cena--${tipo}" viewBox="0 0 220 150" aria-hidden="true">
+      return `<svg class="cena--${tipo}" viewBox="0 0 220 196" aria-hidden="true">
         <!-- Tabela e poste -->
         <rect x="196" y="10" width="8" height="140" fill="#9aa9c2"/>
         <rect x="150" y="10" width="52" height="64" rx="4" fill="#ffffff" stroke="#0c2a55" stroke-width="4"/>
@@ -1055,7 +1101,36 @@
         <!-- Grito de comemoração -->
         <text class="grito" x="${enterrada ? 66 : 58}" y="40" text-anchor="middle" font-size="${enterrada ? 19 : 28}" font-weight="900"
               fill="${errou ? "#d62828" : "#e2571e"}" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">${grito}</text>
+        ${desenharTorcida(!errou)}
       </svg>`;
+    }
+
+    // ===== Torcida (pedido do Grupo 9, prompt 4) =====
+    // feliz = true: braços para cima e sorriso (bate palmas). false: braços para baixo e boca triste.
+    function desenharTorcida(feliz) {
+      const camisas = ["#d62828", "#1c4f96", "#ffd23f", "#3d8f12", "#ff8a1f", "#1c4f96", "#d62828", "#ffd23f", "#3d8f12"];
+      const peles = ["#c98b5e", "#f2c09a", "#8a5a3c", "#f2c09a", "#c98b5e", "#8a5a3c", "#f2c09a", "#c98b5e", "#8a5a3c"];
+      let s = `<rect x="0" y="156" width="220" height="40" rx="6" fill="#9aa9c2"/>`;   // arquibancada
+      camisas.forEach((cor, i) => {
+        const x = 14 + i * 24;
+        const bracos = feliz
+          ? `M${x - 6} 172 L${x - 11} 158 M${x + 6} 172 L${x + 11} 158`    // braços para cima
+          : `M${x - 6} 174 L${x - 9} 186 M${x + 6} 174 L${x + 9} 186`;     // braços para baixo
+        const boca = feliz
+          ? `M${x - 3} 164 Q${x} 167 ${x + 3} 164`                          // sorriso
+          : `M${x - 3} 166 Q${x} 163 ${x + 3} 166`;                         // boca triste
+        s += `<g class="torcedor" style="--i: ${i}">
+          <rect x="${x - 7}" y="170" width="14" height="20" rx="4" fill="${cor}" stroke="#0c2a55" stroke-width="1.2"/>
+          <path d="${bracos}" stroke="#0c2a55" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="${x}" cy="162" r="6.5" fill="${peles[i]}" stroke="#0c2a55" stroke-width="1.2"/>
+          <circle cx="${x - 2.2}" cy="161" r="0.9" fill="#0c2a55"/><circle cx="${x + 2.2}" cy="161" r="0.9" fill="#0c2a55"/>
+          <path d="${boca}" fill="none" stroke="#0c2a55" stroke-width="1.2" stroke-linecap="round"/>
+        </g>`;
+      });
+      if (feliz) {
+        s += `<text class="palmas" x="110" y="150" text-anchor="middle" font-size="12" font-weight="900" fill="#0c2a55">Plá! Plá! Plá! Uhuuu!</text>`;
+      }
+      return s;
     }
 
     // ===== Pontuação (igual em todos os jogos do Fliperama) =====
