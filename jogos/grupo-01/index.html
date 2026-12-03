@@ -123,10 +123,68 @@
       opacity: 1;
     }
 
+    /* Caixa "Entenda a conta" que aparece depois do acerto */
     .explicacao {
       margin: 0 0 1rem;
+      padding: 0.9rem 1.1rem;
+      background: var(--branco);
+      border-left: 6px solid var(--amarelo);
+      border-radius: var(--canto);
+      box-shadow: 0 4px 10px rgb(0 0 0 / 0.1);
       font-size: 1.15rem;
       line-height: 1.6;
+      animation: deslizar 0.4s ease-out;
+    }
+
+    .explicacao__titulo {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-weight: 900;
+      color: var(--azul-quadra);
+    }
+
+    @keyframes deslizar {
+      from { opacity: 0; transform: translateY(0.6rem); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ===== Letras com efeito (pedido do Grupo 1) ===== */
+    /* Cada letra pula, uma depois da outra, como uma onda */
+    .pulando .palavra {
+      white-space: nowrap;
+    }
+
+    .pulando .palavra > span {
+      display: inline-block;
+      animation: pular 0.6s ease-out both;
+      animation-delay: calc(var(--i) * 45ms);
+    }
+
+    @keyframes pular {
+      0%   { transform: translateY(0); }
+      40%  { transform: translateY(-0.4em) scale(1.15); }
+      70%  { transform: translateY(0.05em); }
+      100% { transform: translateY(0); }
+    }
+
+    /* A mensagem de acerto "estoura" na tela */
+    .mensagem--acerto {
+      animation: estourar 0.35s ease-out;
+    }
+
+    @keyframes estourar {
+      0%   { transform: scale(0.85); opacity: 0; }
+      70%  { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    /* Quem prefere menos movimento na tela fica sem os efeitos */
+    @media (prefers-reduced-motion: reduce) {
+      .pulando .palavra > span,
+      .mensagem--acerto,
+      .explicacao {
+        animation: none;
+      }
     }
 
     /* Desenho da comida (pizza, chocolate ou prato) */
@@ -268,7 +326,7 @@
       <!-- Tela inicial: escolha do nível -->
       <div class="tela-centro" id="telaInicio">
         <div class="vitrine" id="vitrine" aria-hidden="true"></div>
-        <h2>Bateu a fome de frações?</h2>
+        <h2 id="tituloInicio">Bateu a fome de frações?</h2>
         <p>10 perguntas de <strong>frações</strong> com pizza, chocolate e brigadeiro. Escolha o nível e o cronômetro começa na hora!</p>
         <div class="niveis">
           <button class="nivel nivel--facil" data-nivel="facil">
@@ -870,10 +928,25 @@
     }
 
     // Mensagem de acerto com os pontos ganhos
+    // (o começo da frase vem com as letras pulando)
     function mensagemDePontos(acertouDePrimeira, ganho) {
       const inicio = acertouDePrimeira ? "Acertou! Na primeira!" : "Acertou! Agora foi.";
       const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
-      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+      return `${letrasPulando(inicio)} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Letras com efeito (pedido do Grupo 1) =====
+    // Coloca cada letra num <span> para ela pular separada das outras.
+    // O leitor de tela lê a frase inteira normalmente (aria-label).
+    // As letras ficam agrupadas por palavra, para a linha nunca quebrar no meio da palavra.
+    function letrasPulando(texto) {
+      let i = 0;
+      const palavras = texto.split(" ").map((palavra) => {
+        const letras = [...palavra].map((letra) => `<span style="--i: ${i++}">${letra}</span>`).join("");
+        i++; // pequena pausa entre as palavras
+        return `<span class="palavra">${letras}</span>`;
+      });
+      return `<span class="pulando" role="text" aria-label="${texto}"><span aria-hidden="true">${palavras.join(" ")}</span></span>`;
     }
 
     // ===== Som de acerto (pedido do Grupo 1, prompt 1) =====
@@ -976,8 +1049,9 @@
         botao.classList.add("opcao--certa");
         tocarSomDeAcerto();
         mensagem.className = "mensagem mensagem--acerto";
-        mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
-        el("explicacao").innerHTML = perguntaAtual.explicacao;
+        mensagem.innerHTML = mensagemDePontos(dePrimeira, ganho);
+        // Explicação depois do acerto, numa caixa própria (pedido do Grupo 1)
+        el("explicacao").innerHTML = `<span class="explicacao__titulo">Entenda a conta:</span>${perguntaAtual.explicacao}`;
         el("explicacao").hidden = false;
 
         // Trava as opções e mostra o botão de seguir
@@ -1000,8 +1074,8 @@
       const segundos = desligarCronometro();
       el("telaJogo").hidden = true;
       el("telaFinal").hidden = false;
-      el("tituloFinal").textContent =
-        acertos >= 8 ? "Que banquete!" : acertos >= 5 ? "Mandou bem!" : "Bora treinar mais!";
+      el("tituloFinal").innerHTML = letrasPulando(
+        acertos >= 8 ? "Que banquete!" : acertos >= 5 ? "Mandou bem!" : "Bora treinar mais!");
       // O resultado também vira fração!
       el("textoFinal").innerHTML =
         `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} de primeira. ` +
@@ -1106,6 +1180,9 @@
       el("telaFinal").hidden = true;
       el("telaInicio").hidden = false;
     });
+
+    // Título da tela inicial com as letras pulando
+    el("tituloInicio").innerHTML = letrasPulando("Bateu a fome de frações?");
 
     // Vitrine da tela inicial: pizza, chocolate e brigadeiros
     el("vitrine").innerHTML =
