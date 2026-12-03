@@ -5,98 +5,1192 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Pede aos sites de busca (Google etc.) para não listar esta página -->
   <meta name="robots" content="noindex, nofollow">
-  <title>Grupo 9 · Fliperama da Matemática</title>
-  <!-- Visual comum a todos os jogos (cores, cabeçalho e botões) -->
+  <!-- Conteúdo de matemática (aparece no cartão da página inicial) -->
+  <meta name="matematica" content="equação do 1º grau, álgebra, porcentagem e grandezas e medidas">
+  <title>Basquete Points · Fliperama da Matemática</title>
+  <!-- Visual comum a todos os jogos (cores, cabeçalho, botões e níveis) -->
   <link rel="stylesheet" href="../../estilo-comum.css">
   <style>
     /* ===== Estilo só deste jogo (Grupo 9) ===== */
 
-    .em-construcao {
+    .jogo {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 46rem);
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .jogo__topo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
       align-items: center;
-      gap: 2rem;
+      justify-content: space-between;
     }
 
-    .em-construcao__texto {
-      display: grid;
-      gap: 1rem;
-      max-width: 36rem;
+    .jogo__rodada {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
     }
 
-    .em-construcao h2 {
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
+    .jogo__placares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* Etiqueta com o assunto da pergunta */
+    .assunto {
+      justify-self: start;
+      margin: 0;
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      background: var(--azul-noite);
+      color: var(--branco);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .pergunta {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.6vw, 2.2rem);
       font-weight: 900;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
     }
 
-    .em-construcao p {
+    .pergunta strong {
+      color: var(--azul-quadra);
+      white-space: nowrap;
+    }
+
+    /* A letra x das equações fica em itálico, como no caderno */
+    .letra-x {
+      font-style: italic;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    sup {
+      font-size: 0.62em;
+      line-height: 0;
+    }
+
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .opcao {
+      min-height: 4rem;
+      font-size: 1.5rem;
+      background: var(--branco);
+      color: var(--texto-escuro);
+      box-shadow: inset 0 0 0 3px var(--azul-quadra), 0 4px 10px rgb(0 0 0 / 0.12);
+    }
+
+    .opcao:hover {
+      background: var(--amarelo);
+    }
+
+    /* Resposta certa e resposta errada (com palavras na mensagem também) */
+    .opcao--certa,
+    .opcao--certa:hover,
+    .opcao--certa:disabled {
+      background: var(--acerto-fundo);
+      box-shadow: inset 0 0 0 4px var(--acerto-linha);
+      color: var(--acerto-texto);
+      opacity: 1;
+    }
+
+    .opcao--errada,
+    .opcao--errada:hover,
+    .opcao--errada:disabled {
+      background: var(--erro-fundo);
+      box-shadow: inset 0 0 0 4px var(--erro-linha);
+      color: var(--erro-texto);
+      text-decoration: line-through;
+      opacity: 1;
+    }
+
+    .mensagem {
+      margin: 0;
+    }
+
+    .explicacao {
       margin: 0;
       font-size: 1.15rem;
+      line-height: 1.6;
     }
 
-    .em-construcao .botao {
+    .jogo .botao#proxima {
       justify-self: start;
     }
 
-    /* Número do grupo pintado no chão */
-    .em-construcao .numero {
-      --cor-linha: var(--azul-garrafao);
-      height: clamp(7rem, 22vw, 13rem);
+    /* ===== Animação da cesta de basquete (pedido do Grupo 9) ===== */
+    .cena {
+      justify-self: center;
+      width: min(100%, 18rem);
     }
 
-    /* Faixa listrada de "obra" pintada na quadra */
-    .faixa-obra {
-      height: 1.5rem;
-      margin: 0 0 2rem;
-      border-radius: 4px;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--amarelo) 0 22px,
-        var(--azul-noite) 22px 44px
-      );
+    .cena svg {
+      display: block;
+      width: 100%;
+      height: auto;
     }
 
-    @media (max-width: 40rem) {
-      .em-construcao {
-        grid-template-columns: 1fr;
+    /* A bola sai de baixo, faz o arco no ar e cai dentro do aro */
+    .cena .bola {
+      animation: arremesso 1s cubic-bezier(0.3, 0, 0.6, 1) both;
+    }
+
+    .cena .bola__giro {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: girar 1s linear both;
+    }
+
+    @keyframes arremesso {
+      0%   { transform: translate(-125px, 70px); }
+      30%  { transform: translate(-75px, -30px); }
+      50%  { transform: translate(-30px, -45px); }
+      70%  { transform: translate(0, -8px); }
+      85%  { transform: translate(0, 22px); }
+      100% { transform: translate(0, 48px); opacity: 0; }
+    }
+
+    @keyframes girar {
+      to { transform: rotate(-540deg); }
+    }
+
+    /* A rede balança quando a bola passa ("chuá!") */
+    .cena .rede {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: chua 0.5s ease-out 0.7s both;
+    }
+
+    @keyframes chua {
+      0%   { transform: scaleY(1); }
+      40%  { transform: scaleY(1.25) scaleX(0.9); }
+      100% { transform: scaleY(1); }
+    }
+
+    /* A palavra "CESTA!" aparece no fim */
+    .cena .grito {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: grito 0.4s ease-out 0.85s both;
+    }
+
+    @keyframes grito {
+      0%   { transform: scale(0); opacity: 0; }
+      70%  { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Na tela inicial a cena fica parada, com a bola dentro da rede */
+    .cena--parada .bola,
+    .cena--parada .bola__giro,
+    .cena--parada .rede {
+      animation: none;
+    }
+
+    .cena--parada .grito {
+      display: none;
+    }
+
+    /* Quem prefere menos movimento vê a cena parada */
+    @media (prefers-reduced-motion: reduce) {
+      .cena .bola,
+      .cena .bola__giro,
+      .cena .rede,
+      .cena .grito {
+        animation: none;
       }
-      .em-construcao .numero {
-        order: -1;
-      }
+    }
+
+    /* Tela inicial e tela final */
+    .tela-centro {
+      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* não deixa passar da largura da tela */
+      gap: 1rem;
+      justify-items: center;
+      padding-block: 2rem;
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    .tela-centro h2 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900;
+    }
+
+    .tela-centro p {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tela-centro h3 {
+      margin-top: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .tela-centro .dica-ranking {
+      font-size: 1rem;
+    }
+
+    .tela-centro .regras {
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .tela-centro .cena {
+      width: min(100%, 14rem);
+    }
+
+    .botoes-final {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    [hidden] {
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <!-- Desenho dos algarismos (usados nos números de camisa) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="d0" viewBox="0 0 60 100"><path d="M8 8 H52 V92 H8 Z"/></symbol>
-    <symbol id="d9" viewBox="0 0 60 100"><path d="M52 50 H8 V8 H52 V92 H8"/></symbol>
-  </svg>
 
   <!-- Cabeçalho igual em todos os jogos -->
   <header class="cabecalho">
     <div class="cabecalho__dentro">
       <a class="botao botao--voltar" href="../../index.html">← Voltar ao início</a>
-      <h1 class="cabecalho__titulo">Jogo em construção</h1>
+      <h1 class="cabecalho__titulo">Basquete Points</h1>
       <p class="cabecalho__grupo">Feito pelo <strong>Grupo 9</strong></p>
     </div>
   </header>
 
   <main class="pagina-jogo">
-    <!-- Área do jogo: quando o grupo mandar o primeiro pedido, o jogo entra aqui -->
-    <section class="area-jogo" aria-labelledby="aviso">
-      <div class="faixa-obra" aria-hidden="true"></div>
-      <div class="em-construcao">
-        <div class="em-construcao__texto">
-          <h2 id="aviso">Este jogo ainda está em construção</h2>
-          <p>O Grupo 9 está treinando as jogadas. Logo, logo o jogo aparece aqui!</p>
-          <p>Enquanto isso, que tal jogar o jogo de outro grupo?</p>
-          <a class="botao" href="../../index.html">Ver os outros jogos</a>
+    <section class="area-jogo">
+
+      <!-- Tela inicial: escolha do nível -->
+      <div class="tela-centro" id="telaInicio">
+        <div class="cena cena--parada" id="cenaInicio" aria-hidden="true"></div>
+        <h2>Bora fazer cesta?</h2>
+        <p><strong>15 arremessos</strong> de equação, álgebra, porcentagem e medidas. Acertou, é cesta! E quanto mais rápido, <strong>mais pontos</strong>.</p>
+        <div class="niveis">
+          <button class="nivel nivel--facil" data-nivel="facil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span></span>
+            <span class="nivel__nome">Fácil</span>
+            <span class="nivel__descricao">Equações de um passo, conversões e 10%, 25% e 50%.</span>
+          </button>
+          <button class="nivel nivel--medio" data-nivel="medio">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span></span></span>
+            <span class="nivel__nome">Médio</span>
+            <span class="nivel__descricao">Equações de dois passos, termos semelhantes, área e perímetro.</span>
+          </button>
+          <button class="nivel nivel--dificil" data-nivel="dificil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span></span>
+            <span class="nivel__nome">Difícil</span>
+            <span class="nivel__descricao">Números negativos, x dos dois lados, descontos e aumentos.</span>
+          </button>
         </div>
-        <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 9"><use href="#d0" x="0" width="60" height="100"/><use href="#d9" x="76" width="60" height="100"/></svg>
+        <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50</p>
+        <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
       </div>
+
+      <!-- Tela do ranking (com abas dos níveis) -->
+      <div class="tela-centro" id="telaRanking" hidden>
+        <h2>Ranking</h2>
+        <p>Os 10 melhores deste computador.</p>
+        <div class="abas" role="tablist" aria-label="Nível do ranking">
+          <button class="aba" role="tab" data-aba="facil" aria-selected="false">Fácil</button>
+          <button class="aba" role="tab" data-aba="medio" aria-selected="false">Médio</button>
+          <button class="aba" role="tab" data-aba="dificil" aria-selected="false">Difícil</button>
+        </div>
+        <div id="tabelaRanking"></div>
+        <button class="botao" id="voltarDoRanking">Voltar</button>
+      </div>
+
+      <!-- Tela do jogo -->
+      <div class="jogo" id="telaJogo" hidden>
+        <div class="jogo__topo">
+          <p class="jogo__rodada" id="rodada">Arremesso 1 de 15</p>
+          <div class="jogo__placares">
+            <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
+            <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+        </div>
+
+        <p class="assunto" id="assunto"></p>
+        <h2 class="pergunta" id="pergunta"></h2>
+        <div class="opcoes" id="opcoes"></div>
+
+        <!-- A cesta aparece aqui quando o jogador acerta -->
+        <div class="cena" id="cena" aria-hidden="true"></div>
+
+        <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
+        <div aria-live="polite">
+          <p class="mensagem" id="mensagem" hidden></p>
+        </div>
+        <p class="explicacao" id="explicacao" hidden></p>
+        <button class="botao" id="proxima" hidden>Próximo arremesso</button>
+      </div>
+
+      <!-- Tela final -->
+      <div class="tela-centro" id="telaFinal" hidden>
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <p id="tempoFinal"></p>
+
+        <!-- Entrar no ranking: só se o aluno quiser -->
+        <div class="caixa-ranking" id="caixaRanking">
+          <label for="nick">Quer entrar no ranking?</label>
+          <p class="dica-ranking">Só se quiser. Use o primeiro nome ou um apelido, sem sobrenome.</p>
+          <div class="caixa-ranking__linha" id="linhaRanking">
+            <input class="campo" id="nick" maxlength="20" autocomplete="off" placeholder="Nome ou apelido">
+            <button class="botao" id="salvarRanking">Salvar</button>
+            <button class="botao botao--secundario" id="pularRanking">Agora não</button>
+          </div>
+          <p class="mensagem" id="mensagemRanking" hidden></p>
+        </div>
+
+        <h3 id="tituloRankingFinal">Ranking</h3>
+        <div id="rankingFinal"></div>
+        <div class="botoes-final">
+          <button class="botao" id="denovo">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivel">Mudar de nível</button>
+        </div>
+      </div>
+
     </section>
   </main>
+
+  <!-- Ranking guardado só neste computador (igual em todos os jogos) -->
+  <script src="../../ranking-comum.js"></script>
+  <script>
+    // ===== Configuração =====
+    const TOTAL_PERGUNTAS = 15;   // pedido do Grupo 9: 15 questões
+    const NOMES_DOS_NIVEIS = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+
+    // Nome do jogo no ranking (cada jogo tem o seu)
+    const JOGO_ID = "grupo-09";
+    const NOME_DO_JOGO = "Basquete Points";
+
+    // ===== Elementos da página =====
+    const el = (id) => document.getElementById(id);
+
+    // ===== Estado do jogo (fica só na memória da página) =====
+    let nivel = "medio";     // nível escolhido na tela inicial
+    let rodada = 0;
+    let acertos = 0;
+    let errouNestaRodada = false;
+    let perguntaAtual = null;
+    let pontos = 0;
+    let tempoDaPartida = 0;  // tempo total da última partida (para o ranking)
+    let inicio = 0;          // hora em que o jogo começou
+    let inicioPergunta = 0;  // hora em que a pergunta apareceu
+    let cronometro = null;   // o relógio que atualiza a tela
+    let jaSaiu = [];         // perguntas que já apareceram nesta partida
+    let assuntos = [];       // a ordem dos assuntos nesta partida
+
+    // ===== Ajudantes =====
+
+    // Número inteiro sorteado entre min e max
+    function sortear(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Sorteia um item de uma lista
+    function umDe(lista) {
+      return lista[sortear(0, lista.length - 1)];
+    }
+
+    // Embaralha uma lista
+    function embaralhar(lista) {
+      return lista
+        .map((item) => [Math.random(), item])
+        .sort((a, b) => a[0] - b[0])
+        .map((par) => par[1]);
+    }
+
+    // Máximo divisor comum e mínimo múltiplo comum
+    function mdc(a, b) {
+      return b === 0 ? a : mdc(b, a % b);
+    }
+
+    function mmc(a, b) {
+      return (a * b) / mdc(a, b);
+    }
+
+    // Número com o sinal de menos de verdade (−) e ponto de milhar (2.350)
+    function num(n) {
+      return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("pt-BR");
+    }
+
+    // A letra x em itálico
+    const X = '<span class="letra-x">x</span>';
+
+    // Termo com x: 1 → "x", −1 → "−x", 3 → "3x"
+    function termoX(coef) {
+      if (coef === 1) return X;
+      if (coef === -1) return "−" + X;
+      return num(coef) + X;
+    }
+
+    // Número com sinal para ir depois de outro termo: 5 → " + 5", −5 → " − 5"
+    function maisMenos(n) {
+      if (n === 0) return "";
+      return n > 0 ? ` + ${num(n)}` : ` − ${num(-n)}`;
+    }
+
+    // Número entre parênteses se for negativo: −3 → (−3)
+    function entre(n) {
+      return n < 0 ? `(${num(n)})` : num(n);
+    }
+
+    // ===================================================================
+    // ASSUNTO 1: EQUAÇÃO DO 1º GRAU
+    // ===================================================================
+    function perguntaEquacao() {
+      let x, conta, explicacao, erradas;
+
+      if (nivel === "facil") {
+        const tipo = umDe(["soma", "subtracao", "multiplicacao"]);
+        if (tipo === "soma") {
+          x = sortear(1, 20);
+          const a = sortear(1, 20);
+          const b = x + a;
+          conta = `${X} + ${a} = ${b}`;
+          explicacao = `Para achar o ${X}, tire ${a} dos dois lados: ${X} = ${b} − ${a} = ${x}.`;
+          erradas = [b + a, b, a, x + 1, x - 1];
+        } else if (tipo === "subtracao") {
+          x = sortear(5, 30);
+          const a = sortear(1, x - 1);
+          const b = x - a;
+          conta = `${X} − ${a} = ${b}`;
+          explicacao = `Para achar o ${X}, some ${a} dos dois lados: ${X} = ${b} + ${a} = ${x}.`;
+          erradas = [b - a, b, a, x + 1, x - 1];
+        } else {
+          const a = sortear(2, 9);
+          x = sortear(2, 10);
+          const b = a * x;
+          conta = `${a}${X} = ${b}`;
+          explicacao = `${termoX(a)} quer dizer ${a} vezes ${X}. Então ${X} = ${b} ÷ ${a} = ${x}.`;
+          erradas = [b - a, b + a, b * a, x + 1, a];
+        }
+      } else if (nivel === "medio") {
+        // ax + b = c ou ax − b = c (resposta positiva)
+        const a = sortear(2, 9);
+        x = sortear(1, 12);
+        const b = sortear(1, 20);
+        const soma = Math.random() < 0.5 || a * x - b <= 0;
+        const c = soma ? a * x + b : a * x - b;
+        conta = `${a}${X}${soma ? " + " : " − "}${b} = ${c}`;
+        explicacao = soma
+          ? `Primeiro tire ${b}: ${a}${X} = ${c} − ${b} = ${a * x}. Depois divida por ${a}: ${X} = ${a * x} ÷ ${a} = ${x}.`
+          : `Primeiro some ${b}: ${termoX(a)} = ${c} + ${b} = ${a * x}. Depois divida por ${a}: ${X} = ${a * x} ÷ ${a} = ${x}.`;
+        const outroLado = soma ? c + b : c - b; // erro comum: trocar o sinal
+        erradas = [outroLado / a, a * x, c - a, x + 1, x - 1, x + 2];
+      } else {
+        // Difícil: x dos dois lados ou parênteses, com negativos
+        do { x = sortear(-10, 10); } while (x === 0);
+        if (Math.random() < 0.55) {
+          const a = sortear(3, 9);
+          const c = sortear(1, a - 1);
+          const b = sortear(-15, 15);
+          const d = (a - c) * x + b;
+          conta = `${termoX(a)}${maisMenos(b)} = ${termoX(c)}${maisMenos(d)}`;
+          explicacao = `Junte os ${X} de um lado e os números do outro: ${termoX(a)} − ${termoX(c)} = ${num(d)} − ${entre(b)}, ` +
+            `ou seja, ${termoX(a - c)} = ${num(d - b)}.` +
+            (a - c === 1 ? "" : ` Então ${X} = ${num(d - b)} ÷ ${a - c} = ${num(x)}.`);
+          erradas = [-x, (d + b) / (a - c), (d - b) / (a + c), x + 1, x - 1, d - b];
+        } else {
+          const a = sortear(2, 6);
+          const b = sortear(1, 9);
+          const c = a * (x + b);
+          conta = `${a}(${X} + ${b}) = ${num(c)}`;
+          explicacao = `Divida os dois lados por ${a}: ${X} + ${b} = ${num(c)} ÷ ${a} = ${num(x + b)}. ` +
+            `Depois tire ${b}: ${X} = ${num(x + b)} − ${b} = ${num(x)}.`;
+          erradas = [-x, x + b, c - b, (c - b) / a, x + 1, x - 1];
+        }
+      }
+      return {
+        id: "eq-" + conta,
+        assunto: "Equação do 1º grau",
+        texto: `Resolva: <strong>${conta}</strong>. Quanto vale ${X}?`,
+        resposta: x,
+        negativos: nivel === "dificil",
+        erradas,
+        explicacao,
+      };
+    }
+
+    // ===================================================================
+    // ASSUNTO 2: ÁLGEBRA (valor numérico e termos semelhantes)
+    // ===================================================================
+
+    // ----- "Se x = 4, quanto vale 3x + 2?" -----
+    function perguntaValorNumerico() {
+      if (nivel === "facil") {
+        const v = sortear(1, 10);
+        const a = sortear(2, 9);
+        const b = sortear(1, 20);
+        const r = a * v + b;
+        return {
+          id: `vn-${v}-${a}-${b}`,
+          texto: `Se <strong>${X} = ${v}</strong>, quanto vale <strong>${a}${X} + ${b}</strong>?`,
+          resposta: r,
+          // Erro comum: achar que 3x com x = 4 é "34"
+          erradas: [Number(`${a}${v}`) + b, a + v + b, a * (v + b), r + a, r - a],
+          explicacao: `Troque o ${X} por ${v}: ${a} × ${v} + ${b} = ${a * v} + ${b} = ${r}.`,
+        };
+      }
+      if (nivel === "medio") {
+        if (Math.random() < 0.5) {
+          const a = sortear(1, 9);
+          const b = sortear(1, 9);
+          const m = sortear(2, 5);
+          const n = sortear(2, 5);
+          const r = m * a + n * b;
+          return {
+            id: `vn2-${a}-${b}-${m}-${n}`,
+            texto: `Se <strong>a = ${a}</strong> e <strong>b = ${b}</strong>, quanto vale <strong>${m}a + ${n}b</strong>?`,
+            resposta: r,
+            erradas: [m * b + n * a, m + a + n + b, (m + n) * (a + b), r + 1, r - m],
+            explicacao: `Troque as letras pelos números: ${m} × ${a} + ${n} × ${b} = ${m * a} + ${n * b} = ${r}.`,
+          };
+        }
+        const v = sortear(2, 9);
+        const b = sortear(1, 15);
+        const r = v * v + b;
+        return {
+          id: `vnq-${v}-${b}`,
+          texto: `Se <strong>${X} = ${v}</strong>, quanto vale <strong>${X}<sup>2</sup> + ${b}</strong>?`,
+          resposta: r,
+          // Erro comum: achar que x² é x × 2
+          erradas: [2 * v + b, v + 2 + b, v * v, r + v, (v + b) * (v + b)],
+          explicacao: `${X}<sup>2</sup> é ${X} vezes ${X}: ${v} × ${v} = ${v * v}. Depois some ${b}: ${v * v} + ${b} = ${r}.`,
+        };
+      }
+      // Difícil: x negativo
+      const v = sortear(-6, -1);
+      const a = sortear(1, 5);
+      const r = v * v - a * v;
+      return {
+        id: `vnn-${v}-${a}`,
+        texto: `Se <strong>${X} = ${num(v)}</strong>, quanto vale <strong>${X}<sup>2</sup> − ${termoX(a)}</strong>?`,
+        resposta: r,
+        negativos: true,
+        erradas: [-(v * v) - a * v, v * v + a * v, -r, 2 * v - a * v, r + 1],
+        explicacao: `Troque o ${X} por ${num(v)}, sempre entre parênteses: (${num(v)})² − ${a} × (${num(v)}) = ${v * v} ${maisMenos(-a * v).trim()} = ${num(r)}. ` +
+          `Lembre: negativo vezes negativo dá positivo!`,
+      };
+    }
+
+    // ----- "Simplifique: 3x + 5x" (resposta é uma expressão) -----
+    function perguntaTermosSemelhantes() {
+      if (nivel !== "dificil") {
+        const a = sortear(2, 9);
+        const b = sortear(2, 9);
+        const somar = Math.random() < 0.6 || a === b;
+        const r = somar ? a + b : Math.max(a, b) - Math.min(a, b);
+        const p = somar ? a : Math.max(a, b);
+        const q = somar ? b : Math.min(a, b);
+        const conta = `${p}x ${somar ? "+" : "−"} ${q}x`;
+        return {
+          id: `ts-${conta}`,
+          texto: `Simplifique: <strong>${termoX(p)} ${somar ? "+" : "−"} ${termoX(q)}</strong>`,
+          resposta: `${r}x`,
+          erradas: [`${r}x²`, `${p * q}x`, `${r}`, `${somar ? Math.abs(p - q) || r + 1 : p + q}x`, `${r + 1}x`],
+          mostrar: expressao,
+          explicacao: `São termos semelhantes (todos têm ${X}). Faça a conta só com os números: ${p} ${somar ? "+" : "−"} ${q} = ${r}. Fica ${termoX(r)}.`,
+        };
+      }
+      // Difícil: 4x + 3 − x + 5 = 3x + 8
+      const a = sortear(3, 9);
+      const c = sortear(1, a - 1);
+      const b = sortear(1, 9);
+      const d = sortear(1, 9);
+      const coef = a - c;
+      const cte = b + d;
+      const forma = (k, n) => `${k === 1 ? "" : k}x + ${n}`;
+      return {
+        id: `ts2-${a}-${b}-${c}-${d}`,
+        texto: `Simplifique: <strong>${termoX(a)} + ${b} − ${termoX(c)} + ${d}</strong>`,
+        resposta: forma(coef, cte),
+        erradas: [forma(a + c, cte), `${coef + cte}x`, forma(coef, b - d > 0 ? b - d : cte + 1), forma(a, cte), forma(coef + 1, cte)],
+        mostrar: expressao,
+        explicacao: `Junte ${X} com ${X}: ${a}${X} − ${c}${X} = ${termoX(coef)}. Junte número com número: ${b} + ${d} = ${cte}. Fica ${termoX(coef)} + ${cte}.`,
+      };
+    }
+
+    // Mostra uma expressão como "8x²" com o x em itálico
+    function expressao(texto) {
+      return texto.replace(/x²/g, `${X}<sup>2</sup>`).replace(/x(?!<)/g, X);
+    }
+
+    function perguntaAlgebra() {
+      const pergunta = nivel === "facil" || Math.random() < 0.5 ? perguntaValorNumerico() : perguntaTermosSemelhantes();
+      pergunta.assunto = "Álgebra";
+      return pergunta;
+    }
+
+    // ===================================================================
+    // ASSUNTO 3: PORCENTAGEM
+    // ===================================================================
+
+    // Menor número que deixa "p% de n" exato: n precisa ser múltiplo dele
+    function passoExato(p) {
+      return 100 / mdc(p, 100);
+    }
+
+    const reais = (v) => "R$ " + num(v);
+    const porcento = (v) => v + "%";
+
+    function perguntaPorcentagem() {
+      const r = Math.random();
+      let pergunta;
+      if (nivel === "facil") pergunta = valorDaPorcentagem();
+      else if (nivel === "medio") pergunta = r < 0.6 ? valorDaPorcentagem() : desconto();
+      else pergunta = r < 0.25 ? valorDaPorcentagem() : r < 0.5 ? desconto() : r < 0.75 ? aumento() : quantosPorCento();
+      pergunta.assunto = "Porcentagem";
+      return pergunta;
+    }
+
+    // ----- "Quanto é 25% de 80?" -----
+    function valorDaPorcentagem() {
+      let p, n;
+      if (nivel === "facil") {
+        p = umDe([10, 25, 50]);
+        n = 20 * sortear(1, 5);                    // 20, 40, 60, 80 ou 100
+      } else if (nivel === "medio") {
+        p = umDe([5, 10, 20, 25, 30, 40, 50, 60, 75, 90]);
+        const passo = passoExato(p);
+        n = passo * sortear(1, Math.max(1, Math.floor(200 / passo)));
+      } else {
+        p = umDe([2, 12, 15, 35, 45, 80]);
+        const passo = passoExato(p);
+        n = passo * sortear(Math.ceil(100 / passo), Math.floor(400 / passo));
+      }
+      const resposta = (p * n) / 100;
+      return {
+        id: `pv-${p}-${n}`,
+        texto: `Quanto é <strong>${p}% de ${n}</strong>?`,
+        resposta,
+        erradas: [(p * n) / 10, n - resposta, resposta + passoExato(p), resposta * 2, resposta - 5, resposta + 10],
+        explicacao: `${p}% de ${n} = ${p} × ${n} ÷ 100 = ${num(resposta)}.` +
+          (p === 50 ? " Atalho: 50% é a metade." : p === 25 ? " Atalho: 25% é a quarta parte." : p === 10 ? " Atalho: 10% é dividir por 10." : ""),
+      };
+    }
+
+    // ----- Desconto: "Um tênis de R$ 200 com 25% de desconto..." -----
+    function desconto() {
+      const p = umDe([10, 20, 25, 30, 40, 50]);
+      const passo = mmc(10, passoExato(p)); // preço redondo e conta exata
+      const preco = passo * sortear(Math.ceil(40 / passo), Math.floor(300 / passo));
+      const valorDoDesconto = (p * preco) / 100;
+      const resposta = preco - valorDoDesconto;
+      const coisa = umDe(["Uma bola de basquete", "Um tênis", "Uma camisa de time", "Uma mochila"]);
+      return {
+        id: `pd-${p}-${preco}`,
+        texto: `${coisa} custa <strong>${reais(preco)}</strong> e está com <strong>${p}% de desconto</strong>. Quanto fica?`,
+        resposta,
+        erradas: [valorDoDesconto, preco - p, preco + valorDoDesconto, resposta - 10, resposta + 10],
+        mostrar: reais,
+        explicacao: `Desconto: ${p}% de ${preco} = ${valorDoDesconto}. Preço final: ${preco} − ${valorDoDesconto} = ${resposta} reais.`,
+      };
+    }
+
+    // ----- Aumento: "O ingresso de R$ 80 aumentou 25%..." -----
+    function aumento() {
+      const p = umDe([10, 20, 25, 50]);
+      const passo = mmc(10, passoExato(p));
+      const preco = passo * sortear(Math.ceil(20 / passo), Math.floor(200 / passo));
+      const valorDoAumento = (p * preco) / 100;
+      const resposta = preco + valorDoAumento;
+      // Cada coisa com a palavra certa: "mais caro" ou "mais cara"
+      const [coisa, caro] = umDe([
+        ["O ingresso do jogo", "caro"], ["A camisa do time", "cara"], ["O lanche", "caro"], ["A bola", "cara"],
+      ]);
+      return {
+        id: `pa-${p}-${preco}`,
+        texto: `${coisa} custava <strong>${reais(preco)}</strong> e ficou <strong>${p}% mais ${caro}</strong>. Qual é o novo preço?`,
+        resposta,
+        erradas: [valorDoAumento, preco + p, preco - valorDoAumento, resposta + 10, resposta - 5],
+        mostrar: reais,
+        explicacao: `Aumento: ${p}% de ${preco} = ${valorDoAumento}. Novo preço: ${preco} + ${valorDoAumento} = ${resposta} reais.`,
+      };
+    }
+
+    // ----- "Fez 15 cestas em 20 arremessos. Quantos por cento?" -----
+    function quantosPorCento() {
+      const p = umDe([20, 25, 40, 50, 60, 75, 80]);
+      const passo = passoExato(p);
+      const total = passo * sortear(Math.max(1, Math.ceil(8 / passo)), Math.floor(40 / passo));
+      const parte = (p * total) / 100;
+      return {
+        id: `pq-${p}-${total}`,
+        texto: `Um jogador fez <strong>${parte} cestas</strong> em <strong>${total} arremessos</strong>. Ele acertou quantos por cento?`,
+        resposta: p,
+        erradas: [parte, 100 - p, p + 5, p - 5, total - parte],
+        mostrar: porcento,
+        explicacao: `${parte} ÷ ${total} = ${(p / 100).toLocaleString("pt-BR")}, e ${(p / 100).toLocaleString("pt-BR")} × 100 = ${p}. Então ele acertou ${p}%.`,
+      };
+    }
+
+    // ===================================================================
+    // ASSUNTO 4: GRANDEZAS E MEDIDAS
+    // ===================================================================
+    const UNIDADES = [
+      { grande: "metro", grandes: "metros", pequenas: "centímetros", f: 100, sg: "m", sp: "cm" },
+      { grande: "quilômetro", grandes: "quilômetros", pequenas: "metros", f: 1000, sg: "km", sp: "m" },
+      { grande: "quilograma", grandes: "quilogramas", pequenas: "gramas", f: 1000, sg: "kg", sp: "g" },
+      { grande: "litro", grandes: "litros", pequenas: "mililitros", f: 1000, sg: "L", sp: "mL" },
+      { grande: "hora", grandes: "horas", pequenas: "minutos", f: 60, sg: "h", sp: "min" },
+      { grande: "centímetro", grandes: "centímetros", pequenas: "milímetros", f: 10, sg: "cm", sp: "mm" },
+      { grande: "minuto", grandes: "minutos", pequenas: "segundos", f: 60, sg: "min", sp: "s" },
+    ];
+
+    function perguntaMedidas() {
+      const r = Math.random();
+      let pergunta;
+      if (nivel === "facil") pergunta = converterParaMenor();
+      else if (nivel === "medio") pergunta = r < 0.35 ? converterParaMaior() : r < 0.7 ? perimetro() : area();
+      else pergunta = r < 0.25 ? medidaComposta("km") : r < 0.5 ? medidaComposta("h") : r < 0.75 ? areaDoQuadrado() : areaPeloPerimetro();
+      pergunta.assunto = "Grandezas e medidas";
+      return pergunta;
+    }
+
+    // ----- "Quantos centímetros há em 3 metros?" -----
+    function converterParaMenor() {
+      const u = umDe(UNIDADES);
+      const v = sortear(2, 9);
+      const resposta = v * u.f;
+      return {
+        id: `cm-${u.sg}-${v}`,
+        texto: `Quantos ${u.pequenas} há em <strong>${v} ${u.grandes}</strong>?`,
+        resposta,
+        erradas: [resposta / 10, resposta * 10, v + u.f, resposta + u.f, v * 10],
+        mostrar: (n) => `${num(n)} ${u.sp}`,
+        explicacao: `1 ${u.grande} tem ${num(u.f)} ${u.pequenas}. Então ${v} × ${num(u.f)} = ${num(resposta)} ${u.pequenas}.`,
+      };
+    }
+
+    // ----- "300 centímetros são quantos metros?" -----
+    function converterParaMaior() {
+      const u = umDe(UNIDADES);
+      const v = sortear(2, 9);
+      const dado = v * u.f;
+      return {
+        id: `cM-${u.sg}-${v}`,
+        texto: `<strong>${num(dado)} ${u.pequenas}</strong> são quantos ${u.grandes}?`,
+        resposta: v,
+        erradas: [v * 10, dado * u.f, dado - u.f, v + 1, v - 1],
+        mostrar: (n) => `${num(n)} ${u.sg}`,
+        explicacao: `1 ${u.grande} tem ${num(u.f)} ${u.pequenas}. Então divida: ${num(dado)} ÷ ${num(u.f)} = ${v} ${u.grandes}.`,
+      };
+    }
+
+    // ----- Perímetro do retângulo -----
+    function perimetro() {
+      const a = sortear(4, 15);
+      const b = sortear(2, a - 1);
+      const resposta = 2 * (a + b);
+      return {
+        id: `per-${a}-${b}`,
+        texto: `A quadra de um jogo de mesa tem <strong>${a} cm</strong> de comprimento e <strong>${b} cm</strong> de largura. Qual é o <strong>perímetro</strong>?`,
+        resposta,
+        erradas: [a * b, a + b, 2 * a + b, a + 2 * b, 4 * a],
+        mostrar: (n) => `${n} cm`,
+        explicacao: `Perímetro é a volta toda: ${a} + ${b} + ${a} + ${b} = ${resposta} cm.`,
+      };
+    }
+
+    // ----- Área do retângulo -----
+    function area() {
+      const a = sortear(4, 15);
+      const b = sortear(2, a - 1);
+      const resposta = a * b;
+      return {
+        id: `area-${a}-${b}`,
+        texto: `Um retângulo tem <strong>${a} cm</strong> de comprimento e <strong>${b} cm</strong> de largura. Qual é a <strong>área</strong>?`,
+        resposta,
+        erradas: [2 * (a + b), a + b, resposta + a, resposta - b, 2 * resposta],
+        mostrar: (n) => `${n} cm²`,
+        explicacao: `Área do retângulo = comprimento × largura = ${a} × ${b} = ${resposta} cm².`,
+      };
+    }
+
+    // ----- "2 km e 350 m são quantos metros?" / "1 h e 25 min são quantos minutos?" -----
+    function medidaComposta(tipo) {
+      if (tipo === "km") {
+        const k = sortear(1, 5);
+        const m = 50 * sortear(1, 19);           // 50, 100, ... 950
+        const resposta = k * 1000 + m;
+        return {
+          id: `km-${k}-${m}`,
+          texto: `Uma corrida tem <strong>${k} km e ${m} m</strong>. Quantos metros são, ao todo?`,
+          resposta,
+          erradas: [k * 100 + m, k + m, k * 1000 + m * 10, k * 1000 - m, resposta + 1000],
+          mostrar: (n) => `${num(n)} m`,
+          explicacao: `1 km = 1.000 m, então ${k} km = ${num(k * 1000)} m. Somando: ${num(k * 1000)} + ${m} = ${num(resposta)} m.`,
+        };
+      }
+      const h = sortear(1, 3);
+      const mm = 5 * sortear(1, 11);             // 5, 10, ... 55
+      const resposta = h * 60 + mm;
+      return {
+        id: `h-${h}-${mm}`,
+        texto: `Um treino durou <strong>${h} h e ${mm} min</strong>. Quantos minutos são, ao todo?`,
+        resposta,
+        // Erro comum: achar que 1 hora tem 100 minutos
+        erradas: [h * 100 + mm, h + mm, h * 60, resposta + 60, resposta - 10],
+        mostrar: (n) => `${n} min`,
+        explicacao: `1 h = 60 min, então ${h} h = ${h * 60} min. Somando: ${h * 60} + ${mm} = ${resposta} min.`,
+      };
+    }
+
+    // ----- Área do quadrado sabendo o perímetro -----
+    function areaDoQuadrado() {
+      const lado = sortear(2, 12);
+      const p = 4 * lado;
+      const resposta = lado * lado;
+      return {
+        id: `aq-${lado}`,
+        texto: `Um quadrado tem <strong>perímetro de ${p} cm</strong>. Qual é a <strong>área</strong> dele?`,
+        resposta,
+        erradas: [p, 2 * lado, (p / 2) * (p / 2), resposta + lado, p * lado],
+        mostrar: (n) => `${n} cm²`,
+        explicacao: `O quadrado tem 4 lados iguais: ${p} ÷ 4 = ${lado} cm. Área = ${lado} × ${lado} = ${resposta} cm².`,
+      };
+    }
+
+    // ----- Área do retângulo sabendo o perímetro e um lado -----
+    function areaPeloPerimetro() {
+      const a = sortear(3, 12);
+      let b;
+      do { b = sortear(2, 12); } while (b === a);
+      const p = 2 * (a + b);
+      const resposta = a * b;
+      return {
+        id: `ap-${a}-${b}`,
+        texto: `Um retângulo tem <strong>perímetro de ${p} cm</strong> e um dos lados mede <strong>${a} cm</strong>. Qual é a <strong>área</strong>?`,
+        resposta,
+        erradas: [a * (p / 2), a * (p - a), p - 2 * a, resposta + a, b * b],
+        mostrar: (n) => `${n} cm²`,
+        explicacao: `Metade do perímetro é ${p / 2} cm (um comprimento + uma largura). O outro lado é ${p / 2} − ${a} = ${b} cm. Área = ${a} × ${b} = ${resposta} cm².`,
+      };
+    }
+
+    // ===================================================================
+    // Montar a partida: os 4 assuntos misturados
+    // ===================================================================
+    const SORTEADORES = {
+      equacao: perguntaEquacao,
+      algebra: perguntaAlgebra,
+      porcentagem: perguntaPorcentagem,
+      medidas: perguntaMedidas,
+    };
+
+    // 15 perguntas: quase 4 de cada assunto (um deles fica com 3), em ordem misturada
+    function sortearAssuntos() {
+      const nomes = embaralhar(Object.keys(SORTEADORES));
+      const lista = [];
+      nomes.forEach((nome, i) => {
+        const quantas = i === 0 ? 3 : 4;
+        for (let k = 0; k < quantas; k++) lista.push(nome);
+      });
+      return embaralhar(lista);
+    }
+
+    // Resposta errada que pode aparecer como opção
+    function opcaoValida(v, pergunta) {
+      if (typeof v === "string") return v.length > 0;
+      return Number.isInteger(v) && (pergunta.negativos || v > 0) && Math.abs(v) < 1e7;
+    }
+
+    // Monta as 4 opções: a certa + 3 erradas, todas diferentes
+    function montarOpcoes(pergunta) {
+      const escolhidas = [];
+      embaralhar(pergunta.erradas).forEach((v) => {
+        if (escolhidas.length < 3 && opcaoValida(v, pergunta) && v !== pergunta.resposta && !escolhidas.includes(v)) {
+          escolhidas.push(v);
+        }
+      });
+      // Garantia: se faltar opção, completa com números próximos
+      let extra = 1;
+      while (escolhidas.length < 3 && typeof pergunta.resposta === "number") {
+        const candidato = pergunta.resposta + extra;
+        if (!escolhidas.includes(candidato) && opcaoValida(candidato, pergunta)) escolhidas.push(candidato);
+        extra = extra > 0 ? -extra : -extra + 1; // +1, −1, +2, −2...
+      }
+      return embaralhar([pergunta.resposta, ...escolhidas]);
+    }
+
+    // ===== Animação da cesta (desenhada em SVG, sem internet) =====
+    function desenharCesta() {
+      return `<svg viewBox="0 0 220 150" aria-hidden="true">
+        <!-- Tabela e poste -->
+        <rect x="196" y="10" width="8" height="140" fill="#9aa9c2"/>
+        <rect x="150" y="10" width="52" height="64" rx="4" fill="#ffffff" stroke="#0c2a55" stroke-width="4"/>
+        <rect x="163" y="36" width="26" height="22" fill="none" stroke="#e2571e" stroke-width="3"/>
+        <!-- Parte de trás do aro -->
+        <path d="M118 66 A22 6 0 0 1 162 66" fill="none" stroke="#b8441a" stroke-width="4"/>
+        <!-- Bola (a animação parte do aro) -->
+        <g class="bola">
+          <g class="bola__giro">
+            <circle cx="140" cy="58" r="12" fill="#f08a24" stroke="#8a3b0c" stroke-width="2"/>
+            <path d="M128 58 H152 M140 46 V70 M131 49 Q140 58 131 67 M149 49 Q140 58 149 67" fill="none" stroke="#8a3b0c" stroke-width="1.6"/>
+          </g>
+        </g>
+        <!-- Rede -->
+        <g class="rede">
+          <path d="M118 66 L124 98 L156 98 L162 66 M126 67 L130 98 M134 68 L136 98 M146 68 L144 98 M154 67 L150 98 M121 80 L159 80 M123 90 L157 90"
+                fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M118 66 L124 98 L156 98 L162 66" fill="none" stroke="#9aa9c2" stroke-width="1"/>
+        </g>
+        <!-- Frente do aro (passa por cima da bola) -->
+        <path d="M118 66 A22 6 0 0 0 162 66" fill="none" stroke="#e2571e" stroke-width="5"/>
+        <!-- Grito de comemoração -->
+        <text class="grito" x="58" y="40" text-anchor="middle" font-size="28" font-weight="900"
+              fill="#e2571e" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">CESTA!</text>
+      </svg>`;
+    }
+
+    // ===== Pontuação (igual em todos os jogos do Fliperama) =====
+    // Acerto de primeira: 100 pontos. Acerto depois de errar: 50 pontos.
+    // Bônus de rapidez: até +50, perdendo 1 ponto a cada segundo de demora.
+    // (É isso que faz "quanto mais rápido, mais pontos", como o Grupo 9 pediu.)
+    const PONTOS_ACERTO_PRIMEIRA = 100;
+    const PONTOS_ACERTO_DEPOIS = 50;
+    const BONUS_MAXIMO = 50;
+    const BONUS_PERDE_POR_SEGUNDO = 1;
+
+    function calcularPontos(acertouDePrimeira, segundosNaPergunta) {
+      const base = acertouDePrimeira ? PONTOS_ACERTO_PRIMEIRA : PONTOS_ACERTO_DEPOIS;
+      const bonus = Math.max(0, BONUS_MAXIMO - BONUS_PERDE_POR_SEGUNDO * segundosNaPergunta);
+      return { base, bonus, total: base + bonus };
+    }
+
+    // Mensagem de acerto com os pontos ganhos
+    function mensagemDePontos(acertouDePrimeira, ganho) {
+      const inicio = acertouDePrimeira ? "Cesta! Acertou de primeira!" : "Cesta! Acertou agora.";
+      const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
+      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Cronômetro =====
+
+    function tempoPassado() {
+      return Math.floor((Date.now() - inicio) / 1000);
+    }
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      return min + ":" + String(seg).padStart(2, "0");
+    }
+
+    function ligarCronometro() {
+      inicio = Date.now();
+      el("relogio").textContent = "0:00";
+      cronometro = setInterval(() => {
+        el("relogio").textContent = formatarTempo(tempoPassado());
+      }, 1000);
+    }
+
+    function desligarCronometro() {
+      clearInterval(cronometro);
+      return tempoPassado();
+    }
+
+    // ===== Rodadas =====
+    function novaRodada() {
+      rodada++;
+      errouNestaRodada = false;
+      inicioPergunta = Date.now();
+      // O assunto desta rodada; sorteia de novo se a pergunta já apareceu
+      const sortearDoAssunto = SORTEADORES[assuntos[rodada - 1]];
+      perguntaAtual = sortearDoAssunto();
+      for (let tentativa = 0; tentativa < 50 && jaSaiu.includes(perguntaAtual.id); tentativa++) {
+        perguntaAtual = sortearDoAssunto();
+      }
+      jaSaiu.push(perguntaAtual.id);
+
+      el("rodada").textContent = `Arremesso ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      el("assunto").textContent = perguntaAtual.assunto;
+      el("pergunta").innerHTML = perguntaAtual.texto;
+      el("cena").innerHTML = "";
+      el("mensagem").hidden = true;
+      el("explicacao").hidden = true;
+      el("proxima").hidden = true;
+
+      // Cria os botões de resposta
+      const mostrar = perguntaAtual.mostrar || num;
+      const opcoes = el("opcoes");
+      opcoes.innerHTML = "";
+      montarOpcoes(perguntaAtual).forEach((valor) => {
+        const botao = document.createElement("button");
+        botao.className = "botao opcao";
+        botao.innerHTML = `<span>${mostrar(valor)}</span>`;
+        botao.addEventListener("click", () => responder(botao, valor));
+        opcoes.appendChild(botao);
+      });
+    }
+
+    function responder(botao, valor) {
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+
+      if (valor === perguntaAtual.resposta) {
+        // Acertou: é cesta!
+        const dePrimeira = !errouNestaRodada;
+        if (dePrimeira) acertos++;
+        const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
+        const ganho = calcularPontos(dePrimeira, segundos);
+        pontos += ganho.total;
+        el("placar").textContent = pontos;
+        botao.classList.add("opcao--certa");
+        el("cena").innerHTML = desenharCesta();   // a bola voa até a cesta
+        mensagem.className = "mensagem mensagem--acerto";
+        mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
+        el("explicacao").innerHTML = perguntaAtual.explicacao;
+        el("explicacao").hidden = false;
+
+        // Trava as opções e mostra o botão de seguir
+        el("opcoes").querySelectorAll("button").forEach((b) => (b.disabled = true));
+        const proxima = el("proxima");
+        proxima.textContent = rodada < TOTAL_PERGUNTAS ? "Próximo arremesso" : "Ver resultado";
+        proxima.hidden = false;
+        proxima.focus();
+      } else {
+        // Errou: marca e deixa tentar de novo
+        errouNestaRodada = true;
+        botao.classList.add("opcao--errada");
+        botao.disabled = true;
+        mensagem.className = "mensagem mensagem--erro";
+        mensagem.textContent = `Bateu no aro! ${botao.textContent} não é a resposta. Tente de novo.`;
+      }
+    }
+
+    function mostrarFinal() {
+      const segundos = desligarCronometro();
+      el("telaJogo").hidden = true;
+      el("telaFinal").hidden = false;
+      el("tituloFinal").textContent =
+        acertos >= 12 ? "Que jogada! Cesta de três!" : acertos >= 8 ? "Mandou bem!" : "Bora treinar mais!";
+      el("textoFinal").innerHTML =
+        `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} arremessos de primeira.`;
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      el("tempoFinal").textContent =
+        "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      // Ranking: mostra a caixa para salvar e o ranking deste nível
+      tempoDaPartida = segundos;
+      el("nick").value = "";
+      el("linhaRanking").hidden = false;
+      el("caixaRanking").hidden = false;
+      el("mensagemRanking").hidden = true;
+      el("tituloRankingFinal").textContent = `Ranking · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel);
+    }
+
+    // ===== Ranking =====
+
+    function salvarNoRanking() {
+      const msg = el("mensagemRanking");
+      const conferido = Ranking.validarNick(el("nick").value);
+      msg.hidden = false;
+      if (!conferido.ok) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = conferido.erro;
+        return;
+      }
+      const nick = conferido.nick;
+      const r = Ranking.salvar({
+        jogo: JOGO_ID, nomeDoJogo: NOME_DO_JOGO, nivel, nick, pontos, tempo: tempoDaPartida,
+      });
+      if (!r.gravou) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = "Não deu para salvar neste navegador.";
+        return;
+      }
+      msg.className = "mensagem mensagem--acerto";
+      if (r.recorde && r.anterior) msg.textContent = `Novo recorde, ${nick}! Antes eram ${r.anterior.pontos} pontos.`;
+      else if (r.recorde) msg.textContent = `Pronto, ${nick}! Você entrou no ranking.`;
+      else msg.textContent = `Boa, ${nick}! Seu recorde continua ${r.atual.pontos} pontos.`;
+      el("linhaRanking").hidden = true; // salva só uma vez por partida
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel, nick);
+    }
+
+    // Abre a tela do ranking na aba do nível escolhido
+    function abrirRanking(nivelDaAba) {
+      document.querySelectorAll(".aba").forEach((aba) => {
+        aba.setAttribute("aria-selected", aba.dataset.aba === nivelDaAba ? "true" : "false");
+      });
+      Ranking.desenharTabela(el("tabelaRanking"), JOGO_ID, nivelDaAba);
+    }
+
+    el("salvarRanking").addEventListener("click", salvarNoRanking);
+    el("nick").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") salvarNoRanking();
+    });
+    el("pularRanking").addEventListener("click", () => {
+      el("caixaRanking").hidden = true;
+    });
+    el("verRanking").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaRanking").hidden = false;
+      abrirRanking(nivel);
+    });
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => abrirRanking(aba.dataset.aba));
+    });
+    el("voltarDoRanking").addEventListener("click", () => {
+      el("telaRanking").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    function comecar() {
+      jaSaiu = [];
+      assuntos = sortearAssuntos();
+      rodada = 0;
+      acertos = 0;
+      pontos = 0;
+      el("placar").textContent = "0";
+      el("telaInicio").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaJogo").hidden = false;
+      ligarCronometro();
+      novaRodada();
+    }
+
+    // Botões de nível: guardam o nível escolhido e começam o jogo
+    document.querySelectorAll(".nivel").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        nivel = botao.dataset.nivel;
+        comecar();
+      });
+    });
+
+    el("proxima").addEventListener("click", () => {
+      if (rodada < TOTAL_PERGUNTAS) novaRodada();
+      else mostrarFinal();
+    });
+    el("denovo").addEventListener("click", comecar);
+    el("mudarNivel").addEventListener("click", () => {
+      el("telaFinal").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    // Tela inicial: a cesta parada, com a bola dentro da rede
+    el("cenaInicio").innerHTML = desenharCesta();
+  </script>
 </body>
 </html>
