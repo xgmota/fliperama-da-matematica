@@ -24,11 +24,13 @@
 
     /* Títulos das partes "Jogos prontos" e "Em construção" */
     .inicio__secao {
-      margin: 3rem 0 1.25rem;
-      font-size: clamp(1.5rem, 3vw, 2rem);
+      margin: 3.5rem 0 0.75rem;
+      font-size: clamp(1.6rem, 3.2vw, 2.2rem);
       font-weight: 900;
+      letter-spacing: -0.01em;
       padding-bottom: 0.5rem;
-      border-bottom: 4px solid var(--branco);
+      /* cada área tem a cor de uma linha pintada da quadra */
+      border-bottom: 5px solid var(--cor-area, var(--branco));
     }
 
     .inicio__secao--primeira {
@@ -85,22 +87,118 @@
 
     .atalhos__link {
       padding: 0.35rem 0.9rem;
-      border: 2px solid var(--branco);
+      border: 3px solid var(--cor-area, var(--branco));
       border-radius: 999px;
       color: var(--branco);
       font-weight: 800;
       text-decoration: none;
+      transition: background-color 150ms ease-out, color 150ms ease-out;
     }
 
     .atalhos__link:hover,
     .atalhos__link:focus-visible {
-      background: var(--amarelo);
-      border-color: var(--amarelo);
+      background: var(--cor-area, var(--amarelo));
       color: var(--texto-escuro);
+    }
+
+    .atalhos__link:focus-visible,
+    .zona__botao:focus-visible {
+      outline: 3px solid var(--amarelo);
+      outline-offset: 3px;
+    }
+
+    /* Texto selecionado com as cores do site */
+    ::selection {
+      background: var(--amarelo);
+      color: var(--texto-escuro);
+    }
+
+    /* ----- Em construção: zonas da quadra ainda sem pintura ----- */
+    .area:has(.zonas--obra) .inicio__secao {
+      border-bottom-style: dashed;
+    }
+
+    /* Áreas pequenas (1 ou 2 jogos) ficam lado a lado, sem deixar buraco na página */
+    .areas-juntas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 0 2.5rem;
+      align-items: start;
+    }
+
+    .areas-juntas .zonas {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+    }
+
+    .zonas.zonas--obra {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+      gap: 1rem;
+    }
+
+    .zona.zona--obra {
+      gap: 0.6rem;
+      padding: 1rem;
+      background: transparent;
+      box-shadow: none;
+      border: 2px dashed rgb(255 255 255 / 0.4);
+    }
+
+    .zona--obra .numero {
+      height: 3.25rem;
+      stroke: var(--texto-claro-suave);
+    }
+
+    .zona--obra .zona__palavra {
+      color: var(--texto-claro-suave);
+    }
+
+    .zona--obra .zona__titulo {
+      font-size: 1.1rem;
+      color: var(--texto-claro-suave);
+    }
+
+    .obra__criadores {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--texto-claro-suave);
+    }
+
+    .zona--obra .zona__botao {
+      min-height: 2.75rem;
+      font-size: 1rem;
     }
 
     .inicio__secao {
       scroll-margin-top: 1rem;
+    }
+
+    /* Chamada única no topo, antes dos atalhos */
+    .inicio__chamada {
+      margin: 0 0 1rem;
+      font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+      font-weight: 700;
+    }
+
+    .inicio__chamada strong {
+      color: var(--amarelo);
+    }
+
+    /* Quantos jogos tem em cada parte, ao lado do título */
+    .inicio__contagem {
+      margin-left: 0.5rem;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--cor-area, var(--texto-claro-suave));
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .area:has(.zonas--obra) .inicio__contagem {
+      color: var(--texto-claro-suave);
+    }
+
+    .inicio__secao + .zonas {
+      margin-top: 1.5rem;
     }
 
     .inicio__dica {
@@ -183,8 +281,10 @@
     }
 
     .zona__titulo {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 800;
+      line-height: 1.2;
+      text-wrap: balance;
     }
 
     .zona__info {
@@ -241,17 +341,18 @@
   <main class="inicio">
 
     <!-- CARTOES:INICIO (feito pelo ferramentas/atualizar-cartoes.py, não edite à mão) -->
+    <p class="inicio__chamada">Escolha um jogo e aperte <strong>Jogar</strong>!</p>
     <nav class="atalhos" aria-label="Partes da página">
       <span class="atalhos__rotulo">Ir para:</span>
-      <a class="atalhos__link" href="#matematica">Matemática</a>
-      <a class="atalhos__link" href="#ciencias">Ciências</a>
-      <a class="atalhos__link" href="#educacao-fisica">Educação Física</a>
-      <a class="atalhos__link" href="#jogos-bonus">Jogos bônus</a>
-      <a class="atalhos__link" href="#em-construcao">Em construção</a>
+      <a class="atalhos__link" href="#matematica" style="--cor-area: var(--amarelo)">Matemática</a>
+      <a class="atalhos__link" href="#ciencias" style="--cor-area: var(--verde)">Ciências</a>
+      <a class="atalhos__link" href="#educacao-fisica" style="--cor-area: var(--vermelho)">Educação Física</a>
+      <a class="atalhos__link" href="#jogos-bonus" style="--cor-area: var(--branco)">Jogos bônus</a>
+      <a class="atalhos__link" href="#em-construcao" style="--cor-area: var(--texto-claro-suave)">Em construção</a>
     </nav>
 
-    <h2 class="inicio__secao inicio__secao--primeira" id="matematica">Matemática</h2>
-    <p class="inicio__dica">4 jogos de matemática. <strong>Escolha um e aperte Jogar!</strong></p>
+    <section class="area" style="--cor-area: var(--amarelo)" aria-labelledby="matematica">
+    <h2 class="inicio__secao inicio__secao--primeira" id="matematica">Matemática <span class="inicio__contagem">4 jogos</span></h2>
     <ul class="zonas">
       <!-- Grupo 1 -->
       <li class="zona" style="--cor-linha: var(--amarelo)">
@@ -262,6 +363,7 @@
         <h3 class="zona__titulo">Aprendendo com as frações</h3>
         <dl class="zona__info">
           <div><dt>Conteúdo:</dt> <dd>Frações</dd></div>
+
           <div><dt>Criadores:</dt> <dd>Kayo, Luiz Davi, Bruno, Ytalo e Heitor</dd></div>
         </dl>
         <a class="botao zona__botao" href="jogos/grupo-01/index.html">Jogar<span class="so-leitor"> o jogo do Grupo 1</span></a>
@@ -274,8 +376,8 @@
         </div>
         <h3 class="zona__titulo">Gol da Multiplicação</h3>
         <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>multiplicação</dd></div>
-          <div><dt>Criadores:</dt> <dd>em breve</dd></div>
+          <div><dt>Conteúdo:</dt> <dd>Multiplicação</dd></div>
+
         </dl>
         <a class="botao zona__botao" href="jogos/grupo-02/index.html">Jogar<span class="so-leitor"> o jogo do Grupo 2</span></a>
       </li>
@@ -287,7 +389,8 @@
         </div>
         <h3 class="zona__titulo">Matemática Relâmpago</h3>
         <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>as quatro operações, equação do 1º grau, frações e sequências numéricas</dd></div>
+          <div><dt>Conteúdo:</dt> <dd>As quatro operações, equação do 1º grau, frações e sequências numéricas</dd></div>
+
           <div><dt>Criadores:</dt> <dd>João Paulo, Marcelo, Guilherme e Lorenzo</dd></div>
         </dl>
         <a class="botao zona__botao" href="jogos/grupo-03/index.html">Jogar<span class="so-leitor"> o jogo do Grupo 3</span></a>
@@ -300,15 +403,18 @@
         </div>
         <h3 class="zona__titulo">Basquete Points</h3>
         <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>equação do 1º grau, álgebra, porcentagem e grandezas e medidas</dd></div>
+          <div><dt>Conteúdo:</dt> <dd>Equação do 1º grau, álgebra, porcentagem e grandezas e medidas</dd></div>
+
           <div><dt>Criadores:</dt> <dd>Antonio, Daniel e Kaique</dd></div>
         </dl>
         <a class="botao zona__botao" href="jogos/grupo-09/index.html">Jogar<span class="so-leitor"> o jogo do Grupo 9</span></a>
       </li>
     </ul>
+    </section>
 
-    <h2 class="inicio__secao" id="ciencias">Ciências</h2>
-    <p class="inicio__dica">1 jogo de ciências. <strong>Escolha um e aperte Jogar!</strong></p>
+    <div class="areas-juntas">
+    <section class="area" style="--cor-area: var(--verde)" aria-labelledby="ciencias">
+    <h2 class="inicio__secao" id="ciencias">Ciências <span class="inicio__contagem">1 jogo</span></h2>
     <ul class="zonas">
       <!-- Grupo 4 -->
       <li class="zona" style="--cor-linha: var(--vermelho)">
@@ -318,15 +424,16 @@
         </div>
         <h3 class="zona__titulo">Quiz de Astronomia</h3>
         <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>astronomia</dd></div>
-          <div><dt>Criadores:</dt> <dd>em breve</dd></div>
+          <div><dt>Conteúdo:</dt> <dd>Astronomia</dd></div>
+
         </dl>
         <a class="botao zona__botao" href="jogos/grupo-04/index.html">Jogar<span class="so-leitor"> o jogo do Grupo 4</span></a>
       </li>
     </ul>
+    </section>
 
-    <h2 class="inicio__secao" id="educacao-fisica">Educação Física</h2>
-    <p class="inicio__dica">1 jogo de Educação Física. <strong>Escolha um e aperte Jogar!</strong></p>
+    <section class="area" style="--cor-area: var(--vermelho)" aria-labelledby="educacao-fisica">
+    <h2 class="inicio__secao" id="educacao-fisica">Educação Física <span class="inicio__contagem">1 jogo</span></h2>
     <ul class="zonas">
       <!-- Grupo 5 -->
       <li class="zona" style="--cor-linha: var(--amarelo)">
@@ -336,15 +443,18 @@
         </div>
         <h3 class="zona__titulo">Aprendendo Ping Pong</h3>
         <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>regras do ping pong (tênis de mesa)</dd></div>
-          <div><dt>Criadores:</dt> <dd>em breve</dd></div>
+          <div><dt>Conteúdo:</dt> <dd>Regras do ping pong (tênis de mesa)</dd></div>
+
         </dl>
         <a class="botao zona__botao" href="jogos/grupo-05/index.html">Jogar<span class="so-leitor"> o jogo do Grupo 5</span></a>
       </li>
     </ul>
+    </section>
+    </div>
 
-    <h2 class="inicio__secao" id="jogos-bonus">Jogos bônus</h2>
-    <p class="inicio__dica">Jogos extras para treinar. <strong>Não são de nenhum grupo.</strong></p>
+    <section class="area" style="--cor-area: var(--branco)" aria-labelledby="jogos-bonus">
+    <h2 class="inicio__secao" id="jogos-bonus">Jogos bônus <span class="inicio__contagem">2 jogos</span></h2>
+    <p class="inicio__dica">Jogos extras para treinar, que não são de nenhum grupo.</p>
     <ul class="zonas">
       <!-- Jogo bônus: Desafio da Porcentagem -->
       <li class="zona" style="--cor-linha: var(--verde)">
@@ -354,7 +464,7 @@
         </div>
         <h3 class="zona__titulo">Desafio da Porcentagem</h3>
         <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>porcentagem</dd></div>
+          <div><dt>Conteúdo:</dt> <dd>Porcentagem</dd></div>
         </dl>
         <a class="botao zona__botao" href="jogos/exemplo/index.html">Jogar<span class="so-leitor"> o Desafio da Porcentagem</span></a>
       </li>
@@ -366,68 +476,55 @@
         </div>
         <h3 class="zona__titulo">Contra o Relógio</h3>
         <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>equações do 1º grau, potenciação e radiciação</dd></div>
+          <div><dt>Conteúdo:</dt> <dd>Equações do 1º grau, potenciação e radiciação</dd></div>
         </dl>
         <a class="botao zona__botao" href="jogos/exemplo-2/index.html">Jogar<span class="so-leitor"> o Contra o Relógio</span></a>
       </li>
     </ul>
+    </section>
 
-    <h2 class="inicio__secao" id="em-construcao">Em construção</h2>
-    <p class="inicio__dica">Estes grupos ainda estão criando o jogo. <strong>Volte logo!</strong></p>
-    <ul class="zonas">
-      <!-- Grupo 6 -->
-      <li class="zona" style="--cor-linha: var(--branco)">
+    <section class="area" style="--cor-area: var(--texto-claro-suave)" aria-labelledby="em-construcao">
+    <h2 class="inicio__secao" id="em-construcao">Em construção <span class="inicio__contagem">4 jogos</span></h2>
+    <p class="inicio__dica">Estes grupos ainda estão criando o jogo. Volte logo!</p>
+    <ul class="zonas zonas--obra">
+      <!-- Grupo 6 (em construção) -->
+      <li class="zona zona--obra" style="--cor-linha: var(--branco)">
         <div class="zona__camisa">
           <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 6"><use href="#d0" x="0" width="60" height="100"/><use href="#d6" x="76" width="60" height="100"/></svg>
           <span class="zona__palavra" aria-hidden="true">Grupo</span>
         </div>
-        <h3 class="zona__titulo">Jogo em construção</h3>
-        <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>em breve</dd></div>
-          <div><dt>Criadores:</dt> <dd>em breve</dd></div>
-        </dl>
-        <a class="botao zona__botao" href="jogos/grupo-06/index.html">Espiar<span class="so-leitor"> como está o jogo do Grupo 6</span></a>
+        <h3 class="zona__titulo">Em construção</h3>
+        <a class="botao botao--voltar zona__botao" href="jogos/grupo-06/index.html">Espiar<span class="so-leitor"> como está o jogo do Grupo 6</span></a>
       </li>
-      <!-- Grupo 7 -->
-      <li class="zona" style="--cor-linha: var(--verde)">
+      <!-- Grupo 7 (em construção) -->
+      <li class="zona zona--obra" style="--cor-linha: var(--branco)">
         <div class="zona__camisa">
           <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 7"><use href="#d0" x="0" width="60" height="100"/><use href="#d7" x="76" width="60" height="100"/></svg>
           <span class="zona__palavra" aria-hidden="true">Grupo</span>
         </div>
-        <h3 class="zona__titulo">Jogo em construção</h3>
-        <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>em breve</dd></div>
-          <div><dt>Criadores:</dt> <dd>em breve</dd></div>
-        </dl>
-        <a class="botao zona__botao" href="jogos/grupo-07/index.html">Espiar<span class="so-leitor"> como está o jogo do Grupo 7</span></a>
+        <h3 class="zona__titulo">Em construção</h3>
+        <a class="botao botao--voltar zona__botao" href="jogos/grupo-07/index.html">Espiar<span class="so-leitor"> como está o jogo do Grupo 7</span></a>
       </li>
-      <!-- Grupo 8 -->
-      <li class="zona" style="--cor-linha: var(--vermelho)">
+      <!-- Grupo 8 (em construção) -->
+      <li class="zona zona--obra" style="--cor-linha: var(--branco)">
         <div class="zona__camisa">
           <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 8"><use href="#d0" x="0" width="60" height="100"/><use href="#d8" x="76" width="60" height="100"/></svg>
           <span class="zona__palavra" aria-hidden="true">Grupo</span>
         </div>
-        <h3 class="zona__titulo">Jogo em construção</h3>
-        <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>em breve</dd></div>
-          <div><dt>Criadores:</dt> <dd>em breve</dd></div>
-        </dl>
-        <a class="botao zona__botao" href="jogos/grupo-08/index.html">Espiar<span class="so-leitor"> como está o jogo do Grupo 8</span></a>
+        <h3 class="zona__titulo">Em construção</h3>
+        <a class="botao botao--voltar zona__botao" href="jogos/grupo-08/index.html">Espiar<span class="so-leitor"> como está o jogo do Grupo 8</span></a>
       </li>
-      <!-- Grupo 10 -->
-      <li class="zona" style="--cor-linha: var(--branco)">
+      <!-- Grupo 10 (em construção) -->
+      <li class="zona zona--obra" style="--cor-linha: var(--branco)">
         <div class="zona__camisa">
           <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 10"><use href="#d1" x="0" width="60" height="100"/><use href="#d0" x="76" width="60" height="100"/></svg>
           <span class="zona__palavra" aria-hidden="true">Grupo</span>
         </div>
-        <h3 class="zona__titulo">Jogo em construção</h3>
-        <dl class="zona__info">
-          <div><dt>Conteúdo:</dt> <dd>em breve</dd></div>
-          <div><dt>Criadores:</dt> <dd>em breve</dd></div>
-        </dl>
-        <a class="botao zona__botao" href="jogos/grupo-10/index.html">Espiar<span class="so-leitor"> como está o jogo do Grupo 10</span></a>
+        <h3 class="zona__titulo">Em construção</h3>
+        <a class="botao botao--voltar zona__botao" href="jogos/grupo-10/index.html">Espiar<span class="so-leitor"> como está o jogo do Grupo 10</span></a>
       </li>
     </ul>
+    </section>
     <!-- CARTOES:FIM -->
 
     <!-- Cada jogo tem o seu ranking, guardado só neste computador -->
