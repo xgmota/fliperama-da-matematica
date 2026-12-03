@@ -876,6 +876,33 @@
       return `${inicio} +${ganho.total} pontos${detalhe}.`;
     }
 
+    // ===== Som de acerto (pedido do Grupo 1, prompt 1) =====
+    // O som é criado pelo próprio navegador: não usa arquivo nem internet.
+    // São três notas subindo (dó, mi, sol), como um "plim-plim-plim!".
+    let caixaDeSom = null;
+
+    function tocarSomDeAcerto() {
+      try {
+        caixaDeSom = caixaDeSom || new (window.AudioContext || window.webkitAudioContext)();
+        const agora = caixaDeSom.currentTime;
+        [523.25, 659.25, 783.99].forEach((frequencia, i) => {
+          const nota = caixaDeSom.createOscillator();
+          const volume = caixaDeSom.createGain();
+          nota.type = "triangle";
+          nota.frequency.value = frequencia;
+          const comeco = agora + i * 0.09;            // uma nota logo depois da outra
+          volume.gain.setValueAtTime(0.0001, comeco);
+          volume.gain.exponentialRampToValueAtTime(0.25, comeco + 0.02);
+          volume.gain.exponentialRampToValueAtTime(0.0001, comeco + 0.35);
+          nota.connect(volume).connect(caixaDeSom.destination);
+          nota.start(comeco);
+          nota.stop(comeco + 0.4);
+        });
+      } catch (erro) {
+        // Se o navegador não tiver som, o jogo continua normalmente
+      }
+    }
+
     // ===== Cronômetro =====
 
     function tempoPassado() {
@@ -947,6 +974,7 @@
         pontos += ganho.total;
         el("placar").textContent = pontos;
         botao.classList.add("opcao--certa");
+        tocarSomDeAcerto();
         mensagem.className = "mensagem mensagem--acerto";
         mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
         el("explicacao").innerHTML = perguntaAtual.explicacao;
