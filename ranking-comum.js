@@ -1,5 +1,5 @@
 /* =========================================================
-   FLIPERAMA DA MATEMÁTICA — ranking comum
+   FLIPERAMA DO SABER — ranking comum
 
    O ranking fica guardado SÓ neste navegador, neste computador
    (no "localStorage" do navegador). Nada vai para a internet e
