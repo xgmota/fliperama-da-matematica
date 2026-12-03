@@ -172,6 +172,17 @@
       100% { transform: translate(225px, 5px); opacity: 0; }
     }
 
+    /* Corte errado (prompt 3): a bolinha bate na rede e cai */
+    .cena--rede .bolinha-corte {
+      animation: bolinha-rede 0.7s ease-in 0.35s both;
+    }
+
+    @keyframes bolinha-rede {
+      0%   { transform: translate(0, 0); }
+      55%  { transform: translate(68px, 34px); }   /* bate na rede */
+      100% { transform: translate(58px, 62px); }   /* cai do seu lado */
+    }
+
     .cena .grito {
       transform-box: fill-box;
       transform-origin: center;
@@ -597,8 +608,9 @@
 
     // ===== Corte! (pedido do Grupo 5, prompt 2) =====
     // Um jogador dá um corte (smash): a raquete desce forte e a bolinha voa para o outro lado.
-    function desenharCorte() {
-      return `<svg viewBox="0 0 260 130" aria-hidden="true">
+    // naRede = true: o corte não entra, a bolinha bate na rede (prompt 3)
+    function desenharCorte(naRede = false) {
+      return `<svg class="${naRede ? "cena--rede" : ""}" viewBox="0 0 260 130" aria-hidden="true">
         <!-- Mesa -->
         <path d="M60 86 L236 86 L248 100 L48 100 Z" fill="#1d6b46" stroke="#ffffff" stroke-width="2"/>
         <line x1="148" y1="86" x2="148" y2="100" stroke="#ffffff" stroke-width="1.5"/>
@@ -622,7 +634,7 @@
         <circle class="bolinha-corte" cx="70" cy="40" r="4.5" fill="#ff8a1f" stroke="#0c2a55" stroke-width="1"/>
         <!-- Grito -->
         <text class="grito" x="150" y="40" text-anchor="middle" font-size="26" font-weight="900"
-              fill="#ff8a1f" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">CORTOU!</text>
+              fill="${naRede ? "#d62828" : "#ff8a1f"}" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">${naRede ? "NA REDE!" : "CORTOU!"}</text>
       </svg>`;
     }
 
@@ -650,7 +662,7 @@
 
     // Mensagem de acerto com os pontos ganhos
     function mensagemDePontos(acertouDePrimeira, ganho) {
-      const inicio = acertouDePrimeira ? "Ponto seu! Acertou de primeira!" : "Ponto seu! Acertou agora.";
+      const inicio = acertouDePrimeira ? "Ponto seu! Acertou de primeira!" : "Acertou agora, mas o corte foi na rede.";
       const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
       return `${inicio} +${ganho.total} pontos${detalhe}.`;
     }
@@ -719,7 +731,8 @@
         pontos += ganho.total;
         el("placar").textContent = pontos;
         botao.classList.add("opcao--certa");
-        el("cena").innerHTML = desenharCorte();   // o jogador dá um corte!
+        // De primeira: o corte entra. Depois de errar: o corte vai na rede (prompt 3)
+        el("cena").innerHTML = desenharCorte(!dePrimeira);
         mensagem.className = "mensagem mensagem--acerto";
         mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
         el("explicacao").textContent = perguntaAtual.explicacao;
