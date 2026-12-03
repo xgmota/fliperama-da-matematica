@@ -172,7 +172,7 @@
 
     /* A página é sugada pelo buraco negro, girando e encolhendo */
     .jogo.sugada {
-      animation: sugar 1s ease-in both;
+      animation: sugar 0.6s cubic-bezier(0.55, 0, 0.9, 0.4) both;
     }
 
     @keyframes sugar {
@@ -193,32 +193,55 @@
     .efeito .estrela {
       transform-box: fill-box;
       transform-origin: center;
-      animation: inchar 0.6s ease-in both;
+      animation: inchar 0.45s ease-in both;
     }
 
     @keyframes inchar {
-      0%   { transform: scale(0.4); opacity: 0; }
-      30%  { opacity: 1; }
-      85%  { transform: scale(1.6); opacity: 1; }
-      100% { transform: scale(1.8); opacity: 0; }
+      0%   { transform: scale(0.5); opacity: 0.4; }
+      80%  { transform: scale(1.5); opacity: 1; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    /* Clarão e raios da explosão */
+    .efeito .raios {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: raios 0.45s ease-out 0.3s both;
+    }
+
+    @keyframes raios {
+      from { transform: scale(0.2) rotate(0); opacity: 1; }
+      to   { transform: scale(1.4) rotate(20deg); opacity: 0; }
     }
 
     .efeito .onda {
       transform-box: fill-box;
       transform-origin: center;
-      animation: onda 0.6s ease-out 0.5s both;
+      animation: onda 0.5s ease-out 0.3s both;
     }
 
     @keyframes onda {
-      from { transform: scale(0.2); opacity: 1; }
-      to   { transform: scale(4); opacity: 0; }
+      from { transform: scale(0.3); opacity: 1; }
+      to   { transform: scale(3); opacity: 0; }
     }
 
-    /* Buraco negro que aparece e fica girando */
+    /* Nuvem colorida que sobra da explosão (nebulosa) */
+    .efeito .nebulosa {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nebulosa 0.6s ease-out 0.35s both;
+    }
+
+    @keyframes nebulosa {
+      from { transform: scale(0.3); opacity: 0; }
+      to   { transform: scale(1); opacity: 0.55; }
+    }
+
+    /* Buraco negro que aparece */
     .efeito .buraco {
       transform-box: fill-box;
       transform-origin: center;
-      animation: aparecer 0.4s ease-out var(--atraso, 0s) both;
+      animation: aparecer 0.3s ease-out var(--atraso, 0s) both;
     }
 
     @keyframes aparecer {
@@ -226,40 +249,58 @@
       to   { transform: scale(1); opacity: 1; }
     }
 
-    .efeito .disco {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: girar 1.2s linear infinite;
+    /* A matéria do disco correndo em volta do buraco negro */
+    .efeito .fluxo {
+      animation: fluxo 0.6s linear infinite;
     }
 
-    @keyframes girar {
-      to { transform: rotate(360deg); }
+    @keyframes fluxo {
+      to { stroke-dashoffset: -40; }
+    }
+
+    /* A janela redonda para o espaço, atrás das animações */
+    .efeito .janela-espaco {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: aparecer 0.25s ease-out both;
     }
 
     /* Foguete saindo da Terra (Avançado, de primeira) */
     .efeito .foguete {
-      animation: decolar 2.6s ease-in both;
+      animation: decolar 1.9s cubic-bezier(0.5, 0, 0.9, 0.6) both;
     }
 
     @keyframes decolar {
-      0%   { transform: translate(0, 70px); }
-      15%  { transform: translate(0, 66px); }
-      100% { transform: translate(0, -30px); }
+      0%   { transform: translate(0, 60px); }
+      12%  { transform: translate(0, 58px); }
+      100% { transform: translate(0, -70px); }
     }
 
     .efeito .fogo {
       transform-box: fill-box;
       transform-origin: top center;
-      animation: chama 0.12s linear infinite alternate;
+      animation: chama 0.1s linear infinite alternate;
     }
 
     @keyframes chama {
-      from { transform: scaleY(0.8); }
-      to   { transform: scaleY(1.2); }
+      from { transform: scaleY(0.85) scaleX(0.95); }
+      to   { transform: scaleY(1.25) scaleX(1.05); }
+    }
+
+    /* Fumaça da decolagem */
+    .efeito .fumaca circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: fumaca 1.2s ease-out both;
+    }
+
+    @keyframes fumaca {
+      from { transform: scale(0.3); opacity: 0.9; }
+      to   { transform: scale(1.8); opacity: 0; }
     }
 
     .efeito .balao {
-      animation: aparecer 0.3s ease-out 0.4s both;
+      animation: aparecer 0.25s ease-out 0.25s both;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -310,7 +351,9 @@
     }
 
     .ceu {
-      width: min(100%, 18rem);
+      width: min(100%, 26rem);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 0.3);
     }
 
     .botoes-final {
@@ -347,17 +390,7 @@
 
       <!-- Tela inicial: escolha do nível -->
       <div class="tela-centro" id="telaInicio">
-        <svg class="ceu" viewBox="0 0 220 90" aria-hidden="true">
-          <rect width="220" height="90" rx="10" fill="#0c2a55"/>
-          <circle cx="20" cy="18" r="1.5" fill="#ffffff"/><circle cx="60" cy="70" r="1.2" fill="#ffffff"/>
-          <circle cx="110" cy="14" r="1.4" fill="#ffffff"/><circle cx="200" cy="72" r="1.5" fill="#ffffff"/>
-          <circle cx="160" cy="20" r="1" fill="#ffffff"/><circle cx="90" cy="80" r="1" fill="#ffffff"/>
-          <circle cx="40" cy="45" r="14" fill="#ffd23f"/>
-          <circle cx="95" cy="45" r="6" fill="#8fe04f"/>
-          <ellipse cx="150" cy="45" rx="24" ry="5" fill="none" stroke="#ffd23f" stroke-width="2"/>
-          <circle cx="150" cy="45" r="10" fill="#ff8a1f"/>
-          <circle cx="195" cy="40" r="5" fill="#7cc4ff"/>
-        </svg>
+        <svg class="ceu" id="ceu" viewBox="0 0 320 120" aria-hidden="true"></svg>
         <h2>Pronto para o espaço?</h2>
         <p><strong>10 perguntas</strong> de astronomia. Quanto mais rápido você acertar, mais pontos ganha. Escolha o nível!</p>
         <div class="niveis niveis--quatro">
@@ -612,76 +645,206 @@
     // ANIMAÇÕES (desenhadas em SVG, sem internet)
     // ===================================================================
 
-    // Buraco negro: disco laranja girando e o centro preto
-    function svgBuracoNegro(atraso = 0) {
-      return `<g class="buraco" style="--atraso: ${atraso}s">
-        <defs>
-          <radialGradient id="brilho${String(atraso).replace(".", "")}">
-            <stop offset="35%" stop-color="#ff8a1f" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="#ff8a1f" stop-opacity="0"/>
-          </radialGradient>
+    // ----- Estrelas do fundo: sempre no mesmo lugar (sorteio com "semente") -----
+    function estrelas(quantas, largura, altura, semente) {
+      let s = semente;
+      const proximo = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+      let svg = "";
+      for (let i = 0; i < quantas; i++) {
+        const x = (proximo() * largura).toFixed(1);
+        const y = (proximo() * altura).toFixed(1);
+        const r = (0.3 + proximo() * 1.1).toFixed(2);
+        const brilho = (0.35 + proximo() * 0.65).toFixed(2);
+        svg += `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity="${brilho}"/>`;
+      }
+      return svg;
+    }
+
+    // ----- Janela redonda para o espaço (fundo escuro com estrelas) -----
+    function janelaEspaco(cx, cy, r) {
+      return `<defs>
+          <radialGradient id="jeFundo"><stop offset="0%" stop-color="#14245a"/><stop offset="100%" stop-color="#03060f"/></radialGradient>
+          <clipPath id="jeRecorte"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
         </defs>
-        <!-- Brilho do gás quente girando em volta -->
-        <circle cx="100" cy="100" r="72" fill="url(#brilho${String(atraso).replace(".", "")})"/>
-        <g class="disco">
-          <ellipse cx="100" cy="100" rx="58" ry="20" fill="none" stroke="#ff8a1f" stroke-width="8" opacity="0.9"/>
-          <ellipse cx="100" cy="100" rx="44" ry="14" fill="none" stroke="#ffd23f" stroke-width="4"/>
-        </g>
-        <circle cx="100" cy="100" r="26" fill="#000000" stroke="#ff8a1f" stroke-width="2"/>
-      </g>`;
+        <g class="janela-espaco">
+          <circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="#0c2a55"/>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#jeFundo)"/>
+          <g clip-path="url(#jeRecorte)">${estrelas(70, 240, 220, 7)}</g>
+        </g>`;
+    }
+
+    // ----- Buraco negro (parecido com as imagens dos telescópios) -----
+    // A luz do disco de gás quente se curva em volta da sombra preta.
+    function svgBuracoNegro(atraso = 0) {
+      return `<defs>
+          <radialGradient id="bnBrilho">
+            <stop offset="25%" stop-color="#ff9a2e" stop-opacity="0.55"/>
+            <stop offset="55%" stop-color="#ff5a1f" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#ff5a1f" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="bnDisco" x1="0" x2="1">
+            <stop offset="0%" stop-color="#fff4d6"/>
+            <stop offset="30%" stop-color="#ffc04d"/>
+            <stop offset="70%" stop-color="#ff7a1a"/>
+            <stop offset="100%" stop-color="#a8320a"/>
+          </linearGradient>
+          <filter id="bnBorrao" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>
+        </defs>
+        <g class="buraco" style="--atraso: ${atraso}s">
+          <circle cx="120" cy="100" r="92" fill="url(#bnBrilho)"/>
+          <!-- Parte de trás do disco -->
+          <ellipse cx="120" cy="100" rx="82" ry="15" fill="none" stroke="url(#bnDisco)" stroke-width="11" filter="url(#bnBorrao)" opacity="0.85"/>
+          <!-- Luz de trás do disco, curvada por cima e por baixo da sombra -->
+          <path d="M84 100 A36 42 0 0 1 156 100" fill="none" stroke="url(#bnDisco)" stroke-width="8" filter="url(#bnBorrao)"/>
+          <path d="M90 102 A30 24 0 0 0 150 102" fill="none" stroke="#ffc04d" stroke-width="3" filter="url(#bnBorrao)" opacity="0.7"/>
+          <!-- Anel de fótons e a sombra -->
+          <circle cx="120" cy="100" r="30" fill="none" stroke="#fff1c9" stroke-width="2" filter="url(#bnBorrao)"/>
+          <circle cx="120" cy="100" r="28" fill="#000000"/>
+          <!-- Frente do disco, passando na frente da sombra -->
+          <path d="M38 100 A82 15 0 0 0 202 100" fill="none" stroke="url(#bnDisco)" stroke-width="13" filter="url(#bnBorrao)"/>
+          <path class="fluxo" d="M38 100 A82 15 0 0 0 202 100" fill="none" stroke="#fffbe8" stroke-width="2" stroke-dasharray="6 14" opacity="0.7"/>
+        </g>`;
     }
 
     // Acertou depois de errar: só o buraco negro sugando a página
     function animacaoBuracoNegro() {
-      return `<svg viewBox="0 0 200 200">${svgBuracoNegro(0)}</svg>`;
+      return `<svg viewBox="0 0 240 200">${janelaEspaco(120, 100, 96)}${svgBuracoNegro(0.1)}</svg>`;
     }
 
-    // Acertou de primeira: estrela explode (supernova) e vira buraco negro
+    // Acertou de primeira: a estrela explode (supernova) e vira buraco negro
     function animacaoSupernova() {
-      return `<svg viewBox="0 0 200 200">
-        <circle class="estrela" cx="100" cy="100" r="30" fill="#ffd23f" stroke="#ff8a1f" stroke-width="6"/>
-        <circle class="onda" cx="100" cy="100" r="22" fill="none" stroke="#ffffff" stroke-width="8"/>
-        ${svgBuracoNegro(0.95)}
-        <text x="100" y="186" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd23f" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">SUPERNOVA!</text>
+      let raios = "";
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        const tamanho = i % 2 ? 70 : 95;
+        raios += `<line x1="120" y1="100" x2="${(120 + Math.cos(a) * tamanho).toFixed(1)}" y2="${(100 + Math.sin(a) * tamanho).toFixed(1)}" stroke="url(#snRaio)" stroke-width="${i % 2 ? 2 : 3.5}" stroke-linecap="round"/>`;
+      }
+      return `<svg viewBox="0 0 240 200">
+        ${janelaEspaco(120, 100, 96)}
+        <defs>
+          <radialGradient id="snEstrela">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="40%" stop-color="#fff3b0"/>
+            <stop offset="75%" stop-color="#ffb347"/>
+            <stop offset="100%" stop-color="#ff6a00"/>
+          </radialGradient>
+          <radialGradient id="snHalo"><stop offset="0%" stop-color="#ffd27a" stop-opacity="0.8"/><stop offset="100%" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="snRaio" gradientUnits="userSpaceOnUse" cx="120" cy="100" r="95">
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="snBorrao" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+        </defs>
+        <!-- Nebulosa: o gás colorido que sobra da explosão -->
+        <g class="nebulosa">
+          <ellipse cx="100" cy="88" rx="52" ry="30" fill="#d94fd1" filter="url(#snBorrao)"/>
+          <ellipse cx="146" cy="112" rx="46" ry="26" fill="#3ec5ff" filter="url(#snBorrao)"/>
+        </g>
+        <g class="estrela">
+          <circle cx="120" cy="100" r="40" fill="url(#snHalo)"/>
+          <circle cx="120" cy="100" r="20" fill="url(#snEstrela)"/>
+        </g>
+        <g class="raios">${raios}</g>
+        <circle class="onda" cx="120" cy="100" r="28" fill="none" stroke="#bfe6ff" stroke-width="5" filter="url(#bnBorrao)"/>
+        ${svgBuracoNegro(0.55)}
+        <text x="120" y="192" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd23f" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">SUPERNOVA!</text>
       </svg>`;
     }
 
-    // Avançado, de primeira: foguete saindo da Terra com alguém na janela
+    // Avançado, de primeira: o foguete sai da Terra com o astronauta na janela
     function animacaoFoguete() {
-      return `<svg viewBox="0 0 220 220">
-        <rect width="220" height="220" rx="14" fill="#0c2a55"/>
-        <circle cx="30" cy="30" r="1.5" fill="#ffffff"/><circle cx="190" cy="50" r="1.5" fill="#ffffff"/>
-        <circle cx="160" cy="20" r="1" fill="#ffffff"/><circle cx="50" cy="90" r="1" fill="#ffffff"/>
-        <circle cx="200" cy="120" r="1.2" fill="#ffffff"/><circle cx="20" cy="140" r="1.2" fill="#ffffff"/>
-        <!-- Terra lá embaixo -->
-        <circle cx="110" cy="300" r="110" fill="#1c4f96"/>
-        <path d="M30 230 Q60 200 90 214 Q110 222 130 206 Q160 196 186 224" fill="#3d8f12"/>
-        <g class="foguete">
-          <!-- Fogo -->
-          <path class="fogo" d="M100 170 L110 200 L120 170 Z" fill="#ff8a1f"/>
-          <!-- Corpo do foguete -->
-          <path d="M110 60 Q128 90 126 170 H94 Q92 90 110 60 Z" fill="#ffffff" stroke="#0c2a55" stroke-width="2"/>
-          <path d="M94 140 L82 172 L95 166 Z M126 140 L138 172 L125 166 Z" fill="#d62828" stroke="#0c2a55" stroke-width="1.5"/>
-          <!-- Janela com o astronauta -->
-          <circle cx="110" cy="104" r="14" fill="#7cc4ff" stroke="#0c2a55" stroke-width="2"/>
-          <circle cx="110" cy="102" r="7" fill="#c98b5e"/>
-          <path d="M106 104 Q110 107 114 104" fill="none" stroke="#0c2a55" stroke-width="1.2"/>
-          <circle cx="107.5" cy="100.5" r="1" fill="#0c2a55"/><circle cx="112.5" cy="100.5" r="1" fill="#0c2a55"/>
-          <!-- Balão de fala -->
-          <g class="balao">
-            <path d="M132 70 H214 V102 H150 L138 112 L142 102 H132 Z" fill="#ffffff" stroke="#0c2a55" stroke-width="1.5"/>
-            <text x="173" y="84" text-anchor="middle" font-size="10" font-weight="900" fill="#0c2a55">Parabéns,</text>
-            <text x="173" y="96" text-anchor="middle" font-size="10" font-weight="900" fill="#0c2a55">você acertou!</text>
+      return `<svg viewBox="0 0 240 240">
+        <defs>
+          <linearGradient id="fgCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#02050f"/><stop offset="100%" stop-color="#0b2a6b"/></linearGradient>
+          <radialGradient id="fgTerra" cx="40%" cy="30%"><stop offset="0%" stop-color="#5aa9f0"/><stop offset="70%" stop-color="#1557b0"/><stop offset="100%" stop-color="#0a3170"/></radialGradient>
+          <linearGradient id="fgMetal" x1="0" x2="1"><stop offset="0%" stop-color="#9aa6b8"/><stop offset="45%" stop-color="#ffffff"/><stop offset="100%" stop-color="#8b97aa"/></linearGradient>
+          <linearGradient id="fgVermelho" x1="0" x2="1"><stop offset="0%" stop-color="#8f1616"/><stop offset="50%" stop-color="#e83b3b"/><stop offset="100%" stop-color="#8f1616"/></linearGradient>
+          <linearGradient id="fgFogo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff6c2"/><stop offset="35%" stop-color="#ffb000"/><stop offset="75%" stop-color="#ff4d00"/><stop offset="100%" stop-color="#ff4d00" stop-opacity="0"/></linearGradient>
+          <radialGradient id="fgVidro" cx="35%" cy="30%"><stop offset="0%" stop-color="#d9f1ff"/><stop offset="100%" stop-color="#3b7fc4"/></radialGradient>
+          <filter id="fgBorrao" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+          <clipPath id="fgQuadro"><rect width="240" height="240" rx="16"/></clipPath>
+        </defs>
+        <g clip-path="url(#fgQuadro)">
+          <rect width="240" height="240" fill="url(#fgCeu)"/>
+          ${estrelas(60, 240, 170, 21)}
+          <!-- Terra com atmosfera azul -->
+          <circle cx="120" cy="380" r="172" fill="#7cc4ff" opacity="0.35" filter="url(#fgBorrao)"/>
+          <circle cx="120" cy="380" r="166" fill="url(#fgTerra)"/>
+          <path d="M10 236 Q40 214 74 222 Q96 228 112 216 Q140 200 170 214 Q196 226 230 218 L240 240 L0 240 Z" fill="#3d8f3a" opacity="0.9"/>
+          <ellipse cx="60" cy="226" rx="30" ry="4" fill="#ffffff" opacity="0.5"/>
+          <ellipse cx="180" cy="221" rx="26" ry="3.5" fill="#ffffff" opacity="0.45"/>
+          <!-- Fumaça da decolagem -->
+          <g class="fumaca">
+            <circle cx="98" cy="214" r="14" fill="#d6dde8"/><circle cx="142" cy="214" r="14" fill="#d6dde8"/><circle cx="120" cy="222" r="16" fill="#e8edf3"/>
+          </g>
+          <g class="foguete">
+            <path class="fogo" d="M108 180 Q120 236 132 180 Z" fill="url(#fgFogo)"/>
+            <path d="M120 60 Q141 92 138 180 H102 Q99 92 120 60 Z" fill="url(#fgMetal)" stroke="#5b667a" stroke-width="1"/>
+            <path d="M120 60 Q132 76 135 92 H105 Q108 76 120 60 Z" fill="url(#fgVermelho)"/>
+            <path d="M102 146 L86 184 L103 177 Z M138 146 L154 184 L137 177 Z" fill="url(#fgVermelho)"/>
+            <rect x="104" y="166" width="32" height="6" fill="#5b667a" opacity="0.6"/>
+            <!-- Janela com o astronauta -->
+            <circle cx="120" cy="118" r="15" fill="#5b667a"/>
+            <circle cx="120" cy="118" r="12.5" fill="url(#fgVidro)"/>
+            <circle cx="120" cy="117" r="7" fill="#c98b5e"/>
+            <circle cx="117.5" cy="115.5" r="1" fill="#0c2a55"/><circle cx="122.5" cy="115.5" r="1" fill="#0c2a55"/>
+            <path d="M116.5 119 Q120 122 123.5 119" fill="none" stroke="#0c2a55" stroke-width="1.2"/>
+            <path d="M112 112 Q115 108 119 108" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+            <!-- Balão de fala -->
+            <g class="balao">
+              <path d="M142 84 H234 V118 H164 L150 128 L155 118 H142 Z" fill="#ffffff" stroke="#0c2a55" stroke-width="1.5"/>
+              <text x="188" y="98" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0c2a55">Parabéns,</text>
+              <text x="188" y="111" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0c2a55">você acertou!</text>
+            </g>
           </g>
         </g>
       </svg>`;
     }
 
-    // A página é sugada para dentro do buraco negro
+    // ----- Céu da tela inicial: Sol e planetas com luz e sombra -----
+    function desenharCeu() {
+      return `<defs>
+          <linearGradient id="ceuFundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#03060f"/><stop offset="100%" stop-color="#0f2a63"/></linearGradient>
+          <radialGradient id="ceuSol"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#fff0a6"/><stop offset="75%" stop-color="#ffb000"/><stop offset="100%" stop-color="#ff6a00"/></radialGradient>
+          <radialGradient id="ceuSolHalo"><stop offset="0%" stop-color="#ffcf4d" stop-opacity="0.7"/><stop offset="100%" stop-color="#ffcf4d" stop-opacity="0"/></radialGradient>
+          <radialGradient id="ceuTerra" cx="30%" cy="40%"><stop offset="0%" stop-color="#6bb8ff"/><stop offset="70%" stop-color="#1b5fb8"/><stop offset="100%" stop-color="#06204d"/></radialGradient>
+          <radialGradient id="ceuMarte" cx="30%" cy="40%"><stop offset="0%" stop-color="#ff9a6b"/><stop offset="100%" stop-color="#7a2410"/></radialGradient>
+          <radialGradient id="ceuSombra" cx="25%" cy="45%"><stop offset="55%" stop-color="#000000" stop-opacity="0"/><stop offset="100%" stop-color="#000000" stop-opacity="0.6"/></radialGradient>
+          <linearGradient id="ceuJupiter" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e9d2ad"/><stop offset="20%" stop-color="#c98d5a"/><stop offset="35%" stop-color="#f2e2c4"/>
+            <stop offset="50%" stop-color="#b9774a"/><stop offset="65%" stop-color="#ecd7b4"/><stop offset="80%" stop-color="#c48a5b"/><stop offset="100%" stop-color="#e6cfa9"/>
+          </linearGradient>
+          <linearGradient id="ceuSaturno" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f4e2b0"/><stop offset="50%" stop-color="#d7b46f"/><stop offset="100%" stop-color="#f1dca4"/></linearGradient>
+          <linearGradient id="ceuAnel" x1="0" x2="1"><stop offset="0%" stop-color="#cdb27a" stop-opacity="0.2"/><stop offset="50%" stop-color="#f5e3b5"/><stop offset="100%" stop-color="#cdb27a" stop-opacity="0.2"/></linearGradient>
+          <filter id="ceuBorrao" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+        </defs>
+        <rect width="320" height="120" rx="12" fill="url(#ceuFundo)"/>
+        <ellipse cx="170" cy="60" rx="170" ry="16" fill="#ffffff" opacity="0.07" filter="url(#ceuBorrao)" transform="rotate(-12 170 60)"/>
+        ${estrelas(90, 320, 120, 3)}
+        <!-- Sol -->
+        <circle cx="34" cy="60" r="40" fill="url(#ceuSolHalo)"/>
+        <circle cx="34" cy="60" r="22" fill="url(#ceuSol)"/>
+        <!-- Terra -->
+        <circle cx="98" cy="60" r="9" fill="url(#ceuTerra)"/>
+        <path d="M93 56 q3 -3 6 0 q2 3 -1 5 q-3 1 -5 -2 Z M100 63 q3 -1 4 2 q-2 2 -4 0 Z" fill="#4fa34a" opacity="0.9"/>
+        <circle cx="98" cy="60" r="9" fill="url(#ceuSombra)"/>
+        <!-- Marte -->
+        <circle cx="130" cy="58" r="6" fill="url(#ceuMarte)"/>
+        <!-- Júpiter -->
+        <circle cx="180" cy="60" r="20" fill="url(#ceuJupiter)"/>
+        <ellipse cx="186" cy="66" rx="4" ry="2.4" fill="#b5503a" opacity="0.8"/>
+        <circle cx="180" cy="60" r="20" fill="url(#ceuSombra)"/>
+        <!-- Saturno com anéis (a parte de trás do anel fica atrás do planeta) -->
+        <ellipse cx="262" cy="60" rx="32" ry="8" fill="none" stroke="url(#ceuAnel)" stroke-width="5" transform="rotate(-14 262 60)"/>
+        <circle cx="262" cy="60" r="15" fill="url(#ceuSaturno)"/>
+        <circle cx="262" cy="60" r="15" fill="url(#ceuSombra)"/>
+        <path d="M230 60 A32 8 0 0 0 294 60" fill="none" stroke="url(#ceuAnel)" stroke-width="5" transform="rotate(-14 262 60)"/>`;
+    }
+
+        // A página é sugada para dentro do buraco negro
     async function sugarPagina() {
       const jogo = el("telaJogo");
       jogo.classList.add("sugada");
-      await esperar(1000);
+      await esperar(600);
     }
 
     // Errou: a alternativa escolhida explode em faíscas
@@ -810,23 +973,23 @@
       el("explicacao").textContent = perguntaAtual.explicacao;
       el("explicacao").hidden = false;
 
-      // Tempo para ler a mensagem e a explicação
-      await esperar(2200);
+      // Tempo curto para ver a mensagem de acerto
+      await esperar(900);
 
       const efeito = el("efeito");
       if (dePrimeira && nivel === "avancado") {
         // Avançado, de primeira: o foguete decola
         efeito.innerHTML = animacaoFoguete();
-        await esperar(2800);
+        await esperar(1900);
       } else if (dePrimeira) {
         // De primeira: a estrela explode, vira buraco negro e suga a página
         efeito.innerHTML = animacaoSupernova();
-        await esperar(1300);
+        await esperar(800);
         await sugarPagina();
       } else {
         // Depois de errar: o buraco negro suga a página
         efeito.innerHTML = animacaoBuracoNegro();
-        await esperar(400);
+        await esperar(300);
         await sugarPagina();
       }
       efeito.innerHTML = "";
@@ -938,6 +1101,9 @@
     });
 
     el("denovo").addEventListener("click", comecar);
+
+    // Céu da tela inicial
+    el("ceu").innerHTML = desenharCeu();
     el("mudarNivel").addEventListener("click", () => {
       el("telaFinal").hidden = true;
       el("telaInicio").hidden = false;
