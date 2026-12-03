@@ -178,12 +178,111 @@
       100% { transform: scale(1); }
     }
 
+    /* ===== Letras de LED (pedido do Grupo 1, prompt 3) ===== */
+    /* Painel escuro com pontinhos, e as letras acesas trocando de cor */
+    .painel-led {
+      justify-self: center;
+      padding: 0.35em 0.7em 0.45em;
+      border-radius: var(--canto);
+      background-color: var(--azul-noite);
+      background-image: radial-gradient(rgb(255 255 255 / 0.09) 1.4px, transparent 1.6px);
+      background-size: 8px 8px;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+    }
+
+    .painel-led .palavra > span {
+      color: var(--amarelo);
+      animation: pular 0.6s ease-out both, led 2.4s linear infinite;
+      animation-delay: calc(var(--i) * 45ms), calc(var(--i) * -120ms);
+    }
+
+    @keyframes led {
+      0%, 100% { color: var(--amarelo); text-shadow: 0 0 3px var(--amarelo), 0 0 10px var(--amarelo); }
+      33%      { color: var(--verde); text-shadow: 0 0 3px var(--verde), 0 0 10px var(--verde); }
+      66%      { color: var(--vermelho); text-shadow: 0 0 3px var(--vermelho), 0 0 10px var(--vermelho); }
+    }
+
+    /* ===== Gol! (pedido do Grupo 1, prompt 3) ===== */
+    .cena-gol {
+      width: min(100%, 22rem);
+      margin: 0 auto 0.5rem;
+    }
+
+    .cena-gol svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* A perna do jogador chuta */
+    .cena-gol .perna-chute {
+      transform-box: view-box;
+      transform-origin: 46px 104px;
+      animation: chutar 0.35s ease-in both;
+    }
+
+    @keyframes chutar {
+      0%   { transform: rotate(35deg); }
+      100% { transform: rotate(-55deg); }
+    }
+
+    /* A bola voa até o canto do gol */
+    .cena-gol .bola-gol {
+      animation: chute 0.7s cubic-bezier(0.2, 0.6, 0.4, 1) 0.25s both;
+    }
+
+    @keyframes chute {
+      0%   { transform: translate(0, 0); }
+      60%  { transform: translate(85px, -66px); }
+      100% { transform: translate(104px, -58px); }
+    }
+
+    /* O goleiro pula para o lado errado */
+    .cena-gol .goleiro {
+      transform-box: view-box;
+      transform-origin: 196px 116px;
+      animation: pulo-goleiro 0.45s ease-out 0.45s both;
+    }
+
+    @keyframes pulo-goleiro {
+      0%   { transform: translate(0, 0) rotate(0); }
+      100% { transform: translate(14px, -4px) rotate(55deg); }
+    }
+
+    /* A rede estufa com a bola */
+    .cena-gol .rede-gol {
+      transform-box: view-box;
+      transform-origin: 160px 80px;
+      animation: estufar 0.4s ease-out 0.85s both;
+    }
+
+    @keyframes estufar {
+      0%, 100% { transform: scale(1); }
+      40%      { transform: scale(0.96, 1.04); }
+    }
+
+    .cena-gol .grito-gol {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: grito-gol 0.4s ease-out 0.95s both;
+    }
+
+    @keyframes grito-gol {
+      0%   { transform: scale(0); opacity: 0; }
+      70%  { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
     /* Quem prefere menos movimento na tela fica sem os efeitos */
     @media (prefers-reduced-motion: reduce) {
       .pulando .palavra > span,
       .mensagem--acerto,
-      .explicacao {
-        animation: none;
+      .explicacao,
+      .cena-gol * {
+        animation: none !important;
+      }
+      .painel-led .palavra > span {
+        text-shadow: 0 0 6px var(--amarelo);
       }
     }
 
@@ -326,7 +425,7 @@
       <!-- Tela inicial: escolha do nível -->
       <div class="tela-centro" id="telaInicio">
         <div class="vitrine" id="vitrine" aria-hidden="true"></div>
-        <h2 id="tituloInicio">Bateu a fome de frações?</h2>
+        <h2 class="painel-led" id="tituloInicio">Bateu a fome de frações?</h2>
         <p>10 perguntas de <strong>frações</strong> com pizza, chocolate e brigadeiro. Escolha o nível e o cronômetro começa na hora!</p>
         <div class="niveis">
           <button class="nivel nivel--facil" data-nivel="facil">
@@ -383,6 +482,9 @@
         <div class="jogo__respostas">
           <div class="opcoes" id="opcoes"></div>
 
+          <!-- O gol aparece aqui quando o jogador acerta -->
+          <div class="cena-gol" id="cenaGol" aria-hidden="true"></div>
+
           <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
           <div aria-live="polite">
             <p class="mensagem" id="mensagem" hidden></p>
@@ -394,7 +496,7 @@
 
       <!-- Tela final -->
       <div class="tela-centro" id="telaFinal" hidden>
-        <h2 id="tituloFinal"></h2>
+        <h2 class="painel-led" id="tituloFinal"></h2>
         <p id="textoFinal"></p>
         <p id="tempoFinal"></p>
 
@@ -709,8 +811,8 @@
       const sobrou = nivel !== "facil" && Math.random() < 0.5;
       const a = sobrou ? partes - comidas : comidas; // numerador da resposta
       const explicacao = sobrou
-        ? `Foram comidas ${comidas} das ${partes} fatias, então sobraram ${a}: ${fr(a, partes)}${seSimplifica(a, partes)}.`
-        : `A pizza tem ${partes} fatias iguais e ${comidas} foram comidas: ${fr(a, partes)}${seSimplifica(a, partes)}.`;
+        ? `${comidas === 1 ? "Foi comida 1" : "Foram comidas " + comidas} das ${partes} fatias, então ${a === 1 ? "sobrou 1" : "sobraram " + a}: ${fr(a, partes)}${seSimplifica(a, partes)}.`
+        : `A pizza tem ${partes} fatias iguais e ${comidas === 1 ? "1 foi comida" : comidas + " foram comidas"}: ${fr(a, partes)}${seSimplifica(a, partes)}.`;
       return {
         id: `pizza-${partes}-${comidas}-${sobrou}`,
         texto: `Que fração da pizza ${sobrou ? "<strong>sobrou</strong>" : "foi <strong>comida</strong>"}?`,
@@ -731,8 +833,8 @@
       const sobrou = nivel !== "facil" && Math.random() < 0.5;
       const a = sobrou ? total - comidos : comidos;
       const explicacao = sobrou
-        ? `Foram comidos ${comidos} dos ${total} pedaços, então sobraram ${a}: ${fr(a, total)}${seSimplifica(a, total)}.`
-        : `A barra tem ${total} pedaços iguais e ${comidos} foram comidos: ${fr(a, total)}${seSimplifica(a, total)}.`;
+        ? `${comidos === 1 ? "Foi comido 1" : "Foram comidos " + comidos} dos ${total} pedaços, então ${a === 1 ? "sobrou 1" : "sobraram " + a}: ${fr(a, total)}${seSimplifica(a, total)}.`
+        : `A barra tem ${total} pedaços iguais e ${comidos === 1 ? "1 foi comido" : comidos + " foram comidos"}: ${fr(a, total)}${seSimplifica(a, total)}.`;
       return {
         id: `chocolate-${total}-${comidos}-${sobrou}`,
         texto: `Que fração da barra de chocolate ${sobrou ? "<strong>sobrou</strong>" : "foi <strong>comida</strong>"}?`,
@@ -762,7 +864,7 @@
       const resposta = sobrou ? (d - k) * m : k * m;
       const comida = umDe(COMIDAS_DO_PRATO);
       const explicacao = sobrou
-        ? `Se você comeu ${fr(k, d)}, sobraram ${fr(d - k, d)}. ${total} ÷ ${d} = ${parte}, e ${d - k} × ${parte} = ${resposta}.`
+        ? `Se você comeu ${fr(k, d)}, sobrou ${fr(d - k, d)}. ${total} ÷ ${d} = ${parte}, e ${d - k} × ${parte} = ${resposta}.`
         : `${total} ÷ ${d} = ${parte}, então ${fr(1, d)} de ${total} é ${parte}.` +
           (k > 1 ? ` E ${fr(k, d)} é ${k} × ${parte} = ${resposta}.` : "");
       return {
@@ -976,6 +1078,48 @@
       }
     }
 
+    // ===== Gol! (pedido do Grupo 1, prompt 3) =====
+    // Um jogador chuta a bola no canto do gol e o goleiro pula, mas não alcança.
+    function desenharGol() {
+      return `<svg viewBox="0 0 260 140" aria-hidden="true">
+        <!-- Gramado -->
+        <rect x="0" y="116" width="260" height="24" rx="4" fill="#5cb84a"/>
+        <line x1="0" y1="117" x2="260" y2="117" stroke="#ffffff" stroke-width="2"/>
+        <!-- Rede do gol -->
+        <g class="rede-gol">
+          <path d="M150 40 H244 V116 M150 40 L158 50 H236 L244 40 M158 50 V116 M236 50 V116" fill="none" stroke="#b9cdea" stroke-width="1.5"/>
+          <path d="M170 50 V116 M184 50 V116 M198 50 V116 M212 50 V116 M226 50 V116 M158 64 H236 M158 78 H236 M158 92 H236 M158 106 H236"
+                fill="none" stroke="#b9cdea" stroke-width="1"/>
+        </g>
+        <!-- Traves -->
+        <path d="M150 117 V40 H244 V117" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M150 117 V40 H244 V117" fill="none" stroke="#0c2a55" stroke-width="1"/>
+        <!-- Goleiro (camisa amarela) -->
+        <g class="goleiro">
+          <circle cx="196" cy="70" r="7" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.5"/>
+          <rect x="189" y="78" width="14" height="20" rx="4" fill="#ffd23f" stroke="#0c2a55" stroke-width="1.5"/>
+          <path d="M189 82 L178 72 M203 82 L214 72" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
+          <path d="M192 98 L189 116 M200 98 L203 116" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <!-- Jogador (camisa azul) -->
+        <g>
+          <circle cx="44" cy="74" r="8" fill="#c98b5e" stroke="#0c2a55" stroke-width="1.5"/>
+          <rect x="36" y="83" width="16" height="22" rx="4" fill="#1c4f96" stroke="#0c2a55" stroke-width="1.5"/>
+          <path d="M37 88 L26 98 M51 88 L62 80" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 104 L38 116" stroke="#0c2a55" stroke-width="3.5" stroke-linecap="round"/>
+          <path class="perna-chute" d="M46 104 L50 116" stroke="#0c2a55" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <!-- Bola -->
+        <g class="bola-gol">
+          <circle cx="62" cy="110" r="6" fill="#ffffff" stroke="#0c2a55" stroke-width="1.5"/>
+          <path d="M59 108 L62 106 L65 108 L64 112 L60 112 Z" fill="#0c2a55"/>
+        </g>
+        <!-- Grito -->
+        <text class="grito-gol" x="96" y="38" text-anchor="middle" font-size="30" font-weight="900"
+              fill="#ffd23f" stroke="#0c2a55" stroke-width="2" paint-order="stroke">GOL!</text>
+      </svg>`;
+    }
+
     // ===== Cronômetro =====
 
     function tempoPassado() {
@@ -1018,6 +1162,7 @@
       el("desenho").innerHTML = perguntaAtual.desenho;
       el("legenda").innerHTML = perguntaAtual.legenda;
 
+      el("cenaGol").innerHTML = "";
       el("mensagem").hidden = true;
       el("explicacao").hidden = true;
       el("proxima").hidden = true;
@@ -1048,6 +1193,7 @@
         el("placar").textContent = pontos;
         botao.classList.add("opcao--certa");
         tocarSomDeAcerto();
+        el("cenaGol").innerHTML = desenharGol();   // o jogador chuta e é gol!
         mensagem.className = "mensagem mensagem--acerto";
         mensagem.innerHTML = mensagemDePontos(dePrimeira, ganho);
         // Explicação depois do acerto, numa caixa própria (pedido do Grupo 1)
