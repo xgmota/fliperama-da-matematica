@@ -5,98 +5,758 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Pede aos sites de busca (Google etc.) para não listar esta página -->
   <meta name="robots" content="noindex, nofollow">
-  <title>Grupo 5 · Fliperama da Matemática</title>
-  <!-- Visual comum a todos os jogos (cores, cabeçalho e botões) -->
+  <!-- Conteúdo (aparece no cartão da página inicial). Decisão da professora: este jogo é sobre ping pong -->
+  <meta name="matematica" content="regras do ping pong (tênis de mesa)">
+  <title>Aprendendo Ping Pong · Fliperama da Matemática</title>
+  <!-- Visual comum a todos os jogos (cores, cabeçalho, botões e níveis) -->
   <link rel="stylesheet" href="../../estilo-comum.css">
   <style>
     /* ===== Estilo só deste jogo (Grupo 5) ===== */
 
-    .em-construcao {
+    .jogo {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 46rem);
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .jogo__topo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
       align-items: center;
-      gap: 2rem;
+      justify-content: space-between;
     }
 
-    .em-construcao__texto {
-      display: grid;
-      gap: 1rem;
-      max-width: 36rem;
+    .jogo__rodada {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
     }
 
-    .em-construcao h2 {
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
+    .jogo__placares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .pergunta {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.4vw, 2.1rem);
       font-weight: 900;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
     }
 
-    .em-construcao p {
+    /* As 4 respostas (são frases, então ficam um pouco menores) */
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .opcao {
+      min-height: 4rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.2rem;
+      line-height: 1.3;
+      background: var(--branco);
+      color: var(--texto-escuro);
+      box-shadow: inset 0 0 0 3px var(--azul-quadra), 0 4px 10px rgb(0 0 0 / 0.12);
+    }
+
+    .opcao:hover {
+      background: var(--amarelo);
+    }
+
+    /* Resposta certa e resposta errada (com palavras na mensagem também) */
+    .opcao--certa,
+    .opcao--certa:hover,
+    .opcao--certa:disabled {
+      background: var(--acerto-fundo);
+      box-shadow: inset 0 0 0 4px var(--acerto-linha);
+      color: var(--acerto-texto);
+      opacity: 1;
+    }
+
+    .opcao--errada,
+    .opcao--errada:hover,
+    .opcao--errada:disabled {
+      background: var(--erro-fundo);
+      box-shadow: inset 0 0 0 4px var(--erro-linha);
+      color: var(--erro-texto);
+      text-decoration: line-through;
+      opacity: 1;
+    }
+
+    .mensagem {
+      margin: 0;
+    }
+
+    .explicacao {
       margin: 0;
       font-size: 1.15rem;
+      line-height: 1.6;
     }
 
-    .em-construcao .botao {
+    .jogo #proxima {
       justify-self: start;
     }
 
-    /* Número do grupo pintado no chão */
-    .em-construcao .numero {
-      --cor-linha: var(--azul-garrafao);
-      height: clamp(7rem, 22vw, 13rem);
+    /* Mesa de ping pong desenhada na tela inicial */
+    .mesa {
+      width: min(100%, 20rem);
     }
 
-    /* Faixa listrada de "obra" pintada na quadra */
-    .faixa-obra {
-      height: 1.5rem;
-      margin: 0 0 2rem;
-      border-radius: 4px;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--amarelo) 0 22px,
-        var(--azul-noite) 22px 44px
-      );
+    .mesa svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* A bolinha quica de um lado para o outro da mesa */
+    .mesa .bolinha {
+      animation: quicar 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes quicar {
+      0%   { transform: translate(0, 0); }
+      25%  { transform: translate(40px, -30px); }
+      50%  { transform: translate(80px, 0); }
+      75%  { transform: translate(120px, -30px); }
+      100% { transform: translate(160px, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mesa .bolinha {
+        animation: none;
+      }
+    }
+
+    /* Tela inicial e tela final */
+    .tela-centro {
+      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* não deixa passar da largura da tela */
+      gap: 1rem;
+      justify-items: center;
+      padding-block: 2rem;
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    .tela-centro h2 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900;
+    }
+
+    .tela-centro p {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tela-centro h3 {
+      margin-top: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .tela-centro .dica-ranking {
+      font-size: 1rem;
+    }
+
+    .tela-centro .regras {
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .botoes-final {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     @media (max-width: 40rem) {
-      .em-construcao {
+      .opcoes {
         grid-template-columns: 1fr;
-      }
-      .em-construcao .numero {
-        order: -1;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Desenho dos algarismos (usados nos números de camisa) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="d0" viewBox="0 0 60 100"><path d="M8 8 H52 V92 H8 Z"/></symbol>
-    <symbol id="d5" viewBox="0 0 60 100"><path d="M52 8 H8 V50 H52 V92 H8"/></symbol>
-  </svg>
 
   <!-- Cabeçalho igual em todos os jogos -->
   <header class="cabecalho">
     <div class="cabecalho__dentro">
       <a class="botao botao--voltar" href="../../index.html">← Voltar ao início</a>
-      <h1 class="cabecalho__titulo">Jogo em construção</h1>
+      <h1 class="cabecalho__titulo">Aprendendo Ping Pong</h1>
       <p class="cabecalho__grupo">Feito pelo <strong>Grupo 5</strong></p>
     </div>
   </header>
 
   <main class="pagina-jogo">
-    <!-- Área do jogo: quando o grupo mandar o primeiro pedido, o jogo entra aqui -->
-    <section class="area-jogo" aria-labelledby="aviso">
-      <div class="faixa-obra" aria-hidden="true"></div>
-      <div class="em-construcao">
-        <div class="em-construcao__texto">
-          <h2 id="aviso">Este jogo ainda está em construção</h2>
-          <p>O Grupo 5 está treinando as jogadas. Logo, logo o jogo aparece aqui!</p>
-          <p>Enquanto isso, que tal jogar o jogo de outro grupo?</p>
-          <a class="botao" href="../../index.html">Ver os outros jogos</a>
+    <section class="area-jogo">
+
+      <!-- Tela inicial: escolha do nível -->
+      <div class="tela-centro" id="telaInicio">
+        <div class="mesa" aria-hidden="true">
+          <svg viewBox="0 0 240 110">
+            <!-- Tampo da mesa (verde-escuro com linhas brancas) -->
+            <path d="M20 62 L220 62 L232 78 L8 78 Z" fill="#1d6b46" stroke="#ffffff" stroke-width="2"/>
+            <line x1="120" y1="62" x2="120" y2="78" stroke="#ffffff" stroke-width="1.5"/>
+            <!-- Pés -->
+            <path d="M24 78 V104 M216 78 V104 M60 78 V98 M180 78 V98" stroke="#0c2a55" stroke-width="4"/>
+            <!-- Rede -->
+            <rect x="118" y="48" width="4" height="16" fill="#0c2a55"/>
+            <path d="M110 50 H130 V62 H110 Z" fill="none" stroke="#0c2a55" stroke-width="1.5"/>
+            <path d="M114 50 V62 M118 50 V62 M122 50 V62 M126 50 V62 M110 56 H130" stroke="#0c2a55" stroke-width="0.8"/>
+            <!-- Raquetes -->
+            <g transform="rotate(-20 14 40)">
+              <ellipse cx="14" cy="40" rx="11" ry="13" fill="#d62828" stroke="#0c2a55" stroke-width="1.5"/>
+              <rect x="11" y="52" width="6" height="14" rx="2" fill="#c98b5e" stroke="#0c2a55" stroke-width="1.5"/>
+            </g>
+            <g transform="rotate(20 226 40)">
+              <ellipse cx="226" cy="40" rx="11" ry="13" fill="#0c2a55" stroke="#0c2a55" stroke-width="1.5"/>
+              <rect x="223" y="52" width="6" height="14" rx="2" fill="#c98b5e" stroke="#0c2a55" stroke-width="1.5"/>
+            </g>
+            <!-- Bolinha -->
+            <circle class="bolinha" cx="40" cy="56" r="4.5" fill="#ff8a1f" stroke="#0c2a55" stroke-width="1"/>
+          </svg>
         </div>
-        <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 5"><use href="#d0" x="0" width="60" height="100"/><use href="#d5" x="76" width="60" height="100"/></svg>
+        <h2>Bora jogar ping pong?</h2>
+        <p><strong>10 perguntas</strong> sobre as regras e a história do ping pong (tênis de mesa). Escolha o nível e o cronômetro começa na hora!</p>
+        <div class="niveis">
+          <button class="nivel nivel--facil" data-nivel="facil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span></span>
+            <span class="nivel__nome">Fácil</span>
+            <span class="nivel__descricao">Pontos, saque e o básico do jogo.</span>
+          </button>
+          <button class="nivel nivel--medio" data-nivel="medio">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span></span></span>
+            <span class="nivel__nome">Médio</span>
+            <span class="nivel__descricao">Medidas da mesa, da bola e regras de duplas.</span>
+          </button>
+          <button class="nivel nivel--dificil" data-nivel="dificil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span></span>
+            <span class="nivel__nome">Difícil</span>
+            <span class="nivel__descricao">Detalhes das regras oficiais e história.</span>
+          </button>
+        </div>
+        <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50</p>
+        <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
       </div>
+
+      <!-- Tela do ranking (com abas dos níveis) -->
+      <div class="tela-centro" id="telaRanking" hidden>
+        <h2>Ranking</h2>
+        <p>Os 10 melhores deste computador.</p>
+        <div class="abas" role="tablist" aria-label="Nível do ranking">
+          <button class="aba" role="tab" data-aba="facil" aria-selected="false">Fácil</button>
+          <button class="aba" role="tab" data-aba="medio" aria-selected="false">Médio</button>
+          <button class="aba" role="tab" data-aba="dificil" aria-selected="false">Difícil</button>
+        </div>
+        <div id="tabelaRanking"></div>
+        <button class="botao" id="voltarDoRanking">Voltar</button>
+      </div>
+
+      <!-- Tela do jogo -->
+      <div class="jogo" id="telaJogo" hidden>
+        <div class="jogo__topo">
+          <p class="jogo__rodada" id="rodada">Pergunta 1 de 10</p>
+          <div class="jogo__placares">
+            <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
+            <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+        </div>
+
+        <h2 class="pergunta" id="pergunta"></h2>
+        <div class="opcoes" id="opcoes"></div>
+
+        <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
+        <div aria-live="polite">
+          <p class="mensagem" id="mensagem" hidden></p>
+        </div>
+        <p class="explicacao" id="explicacao" hidden></p>
+        <button class="botao" id="proxima" hidden>Próxima pergunta</button>
+      </div>
+
+      <!-- Tela final -->
+      <div class="tela-centro" id="telaFinal" hidden>
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <p id="tempoFinal"></p>
+
+        <!-- Entrar no ranking: só se o aluno quiser -->
+        <div class="caixa-ranking" id="caixaRanking">
+          <label for="nick">Quer entrar no ranking?</label>
+          <p class="dica-ranking">Só se quiser. Use o primeiro nome ou um apelido, sem sobrenome.</p>
+          <div class="caixa-ranking__linha" id="linhaRanking">
+            <input class="campo" id="nick" maxlength="20" autocomplete="off" placeholder="Nome ou apelido">
+            <button class="botao" id="salvarRanking">Salvar</button>
+            <button class="botao botao--secundario" id="pularRanking">Agora não</button>
+          </div>
+          <p class="mensagem" id="mensagemRanking" hidden></p>
+        </div>
+
+        <h3 id="tituloRankingFinal">Ranking</h3>
+        <div id="rankingFinal"></div>
+        <div class="botoes-final">
+          <button class="botao" id="denovo">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivel">Mudar de nível</button>
+        </div>
+      </div>
+
     </section>
   </main>
+
+  <!-- Ranking guardado só neste computador (igual em todos os jogos) -->
+  <script src="../../ranking-comum.js"></script>
+  <script>
+    // ===== Configuração =====
+    const TOTAL_PERGUNTAS = 10;
+    const NOMES_DOS_NIVEIS = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+
+    // Nome do jogo no ranking (cada jogo tem o seu)
+    const JOGO_ID = "grupo-05";
+    const NOME_DO_JOGO = "Aprendendo Ping Pong";
+
+    // ===================================================================
+    // BANCO DE PERGUNTAS (regras oficiais do tênis de mesa)
+    // Cada pergunta: texto, a resposta certa, 3 erradas e a explicação.
+    // Cada nível tem 12 perguntas; a partida sorteia 10 delas.
+    // ===================================================================
+    const PERGUNTAS = {
+      facil: [
+        {
+          texto: "Quantos pontos um jogador precisa fazer para ganhar um game (uma partida curta)?",
+          certa: "11 pontos", erradas: ["10 pontos", "15 pontos", "21 pontos"],
+          explicacao: "Ganha o game quem fizer 11 pontos primeiro (com 2 pontos de vantagem).",
+        },
+        {
+          texto: "Quantas vezes a bolinha pode quicar no seu lado da mesa antes de você rebater?",
+          certa: "Uma vez", erradas: ["Nenhuma vez", "Duas vezes", "Quantas quiser"],
+          explicacao: "A bolinha precisa quicar uma vez no seu lado, e só uma, antes de você rebater.",
+        },
+        {
+          texto: "Você pode rebater a bolinha antes de ela quicar no seu lado da mesa?",
+          certa: "Não, você perde o ponto", erradas: ["Sim, sempre", "Só no saque", "Só se ela estiver alta"],
+          explicacao: "No ping pong não vale rebater no ar antes do quique no seu lado: quem faz isso perde o ponto.",
+        },
+        {
+          texto: "Quantos saques seguidos cada jogador faz antes de passar o saque para o outro?",
+          certa: "2 saques", erradas: ["1 saque", "5 saques", "Até errar"],
+          explicacao: "O saque muda de jogador a cada 2 pontos (até o placar chegar a 10 a 10).",
+        },
+        {
+          texto: "O placar está 10 a 10. O que acontece?",
+          certa: "Ganha quem abrir 2 pontos de vantagem", erradas: ["Quem fizer o próximo ponto ganha", "O game termina empatado", "Começa um novo game"],
+          explicacao: "Com 10 a 10, o game continua até alguém ficar 2 pontos na frente, por exemplo 12 a 10.",
+        },
+        {
+          texto: "No saque, por onde a bolinha precisa quicar?",
+          certa: "Primeiro no seu lado, depois no lado do adversário", erradas: ["Só no lado do adversário", "Só no seu lado", "Em lugar nenhum, vai direto"],
+          explicacao: "No saque a bolinha quica uma vez no lado de quem saca e depois passa pela rede e quica no lado de quem recebe.",
+        },
+        {
+          texto: "Qual é o nome oficial do ping pong como esporte?",
+          certa: "Tênis de mesa", erradas: ["Tênis de quadra", "Badminton", "Mini tênis"],
+          explicacao: "O nome oficial do esporte é tênis de mesa. \"Ping pong\" é o apelido, por causa do barulho da bolinha.",
+        },
+        {
+          texto: "O que divide a mesa no meio?",
+          certa: "A rede", erradas: ["Uma linha pintada", "Uma parede", "Nada"],
+          explicacao: "A rede fica no meio da mesa e separa o lado de cada jogador.",
+        },
+        {
+          texto: "De que cores pode ser a bolinha oficial?",
+          certa: "Branca ou laranja", erradas: ["Verde ou azul", "Amarela ou rosa", "Só preta"],
+          explicacao: "A bolinha oficial é branca ou laranja, e o jogo usa a cor que aparece melhor naquela mesa.",
+        },
+        {
+          texto: "A bolinha bateu bem na quina de cima da mesa (na borda do tampo). O ponto vale?",
+          certa: "Sim, a bola foi boa", erradas: ["Não, foi fora", "Repete o ponto", "Só vale no saque"],
+          explicacao: "Se a bolinha toca a borda de cima do tampo, ela foi boa. Só não vale se bater na lateral da mesa, abaixo do tampo.",
+        },
+        {
+          texto: "O tênis de mesa é um esporte olímpico?",
+          certa: "Sim", erradas: ["Não", "Só nas Paralimpíadas", "Só para duplas"],
+          explicacao: "O tênis de mesa é esporte olímpico desde os Jogos de Seul, em 1988. Também está nas Paralimpíadas.",
+        },
+        {
+          texto: "O que o jogador segura para rebater a bolinha?",
+          certa: "A raquete", erradas: ["O taco", "A luva", "O bastão"],
+          explicacao: "Cada jogador usa uma raquete, que tem borracha nos dois lados.",
+        },
+      ],
+      medio: [
+        {
+          texto: "Qual é o comprimento oficial da mesa de tênis de mesa?",
+          certa: "2,74 metros", erradas: ["1,5 metro", "4 metros", "10 metros"],
+          explicacao: "A mesa oficial tem 2,74 m de comprimento e 1,525 m de largura.",
+        },
+        {
+          texto: "Qual é a altura da mesa, do chão até o tampo?",
+          certa: "76 centímetros", erradas: ["50 centímetros", "1 metro", "1,20 metro"],
+          explicacao: "O tampo da mesa fica a 76 cm do chão.",
+        },
+        {
+          texto: "Qual é o tamanho (diâmetro) da bolinha oficial?",
+          certa: "40 milímetros", erradas: ["20 milímetros", "60 milímetros", "10 centímetros"],
+          explicacao: "A bolinha oficial tem 40 mm de diâmetro, ou seja, 4 cm.",
+        },
+        {
+          texto: "No saque, a bolinha bateu na rede e depois caiu certo no lado do adversário. O que acontece?",
+          certa: "O saque é repetido", erradas: ["Ponto de quem sacou", "Ponto do adversário", "O game recomeça"],
+          explicacao: "Quando o saque toca a rede e cai certo do outro lado, é um \"let\": o saque é repetido, sem ponto para ninguém.",
+        },
+        {
+          texto: "Na hora do saque, a bolinha precisa ser jogada para cima no mínimo quantos centímetros?",
+          certa: "16 centímetros", erradas: ["2 centímetros", "50 centímetros", "1 metro"],
+          explicacao: "A regra manda jogar a bolinha quase na vertical, pelo menos 16 cm para cima, e bater nela só quando estiver caindo.",
+        },
+        {
+          texto: "Depois que o placar chega a 10 a 10, como fica o saque?",
+          certa: "Cada jogador saca 1 vez, alternando", erradas: ["Continua de 2 em 2", "Quem está perdendo saca sempre", "Quem está ganhando saca sempre"],
+          explicacao: "A partir de 10 a 10 o saque troca a cada ponto, até alguém abrir 2 de vantagem.",
+        },
+        {
+          texto: "Nas duplas, como os jogadores de um mesmo time rebatem a bolinha?",
+          certa: "Um de cada vez, alternando", erradas: ["Quem estiver mais perto", "Sempre o mesmo jogador", "Os dois juntos"],
+          explicacao: "Nas duplas os parceiros se revezam: um rebate, depois o outro, sempre alternando.",
+        },
+        {
+          texto: "Nas duplas, para onde vai o saque?",
+          certa: "Na diagonal, da metade direita para a metade direita", erradas: ["Para qualquer lugar da mesa", "Sempre reto, para a frente", "Só para o lado esquerdo"],
+          explicacao: "Nas duplas o saque é cruzado: sai da metade direita de quem saca e quica na metade direita de quem recebe.",
+        },
+        {
+          texto: "Durante o ponto, o jogador encostou a mão livre (a que não segura a raquete) no tampo da mesa. O que acontece?",
+          certa: "Ele perde o ponto", erradas: ["Nada", "O ponto é repetido", "Ele ganha o ponto"],
+          explicacao: "Se a mão livre toca o tampo da mesa durante o ponto, o jogador perde o ponto.",
+        },
+        {
+          texto: "Quais são as duas formas mais comuns de segurar a raquete?",
+          certa: "Clássica e caneta", erradas: ["Martelo e garfo", "Aberta e fechada", "Direita e esquerda"],
+          explicacao: "Na pegada clássica a mão aperta o cabo como num aperto de mão; na pegada caneta, a raquete é segurada como uma caneta.",
+        },
+        {
+          texto: "Quando os jogadores trocam de lado da mesa?",
+          certa: "No fim de cada game", erradas: ["A cada ponto", "Nunca", "Só no fim da partida"],
+          explicacao: "Os jogadores trocam de lado no fim de cada game (e também no meio do último game, quando alguém chega a 5 pontos).",
+        },
+        {
+          texto: "Uma partida oficial costuma ser decidida em \"melhor de\" quantos games?",
+          certa: "Melhor de 5 ou de 7 games", erradas: ["Só 1 game", "Melhor de 2 games", "Melhor de 20 games"],
+          explicacao: "As partidas oficiais costumam ser em melhor de 5 (ganha quem vencer 3 games) ou melhor de 7 (ganha quem vencer 4).",
+        },
+      ],
+      dificil: [
+        {
+          texto: "Qual é a altura oficial da rede?",
+          certa: "15,25 centímetros", erradas: ["5 centímetros", "30 centímetros", "50 centímetros"],
+          explicacao: "A rede tem 15,25 cm de altura, medida a partir do tampo da mesa.",
+        },
+        {
+          texto: "Qual é a largura oficial da mesa?",
+          certa: "1,525 metro", erradas: ["2,74 metros", "1 metro", "3 metros"],
+          explicacao: "A mesa tem 1,525 m de largura e 2,74 m de comprimento.",
+        },
+        {
+          texto: "Quanto pesa a bolinha oficial?",
+          certa: "2,7 gramas", erradas: ["10 gramas", "27 gramas", "100 gramas"],
+          explicacao: "A bolinha é bem leve: pesa 2,7 gramas.",
+        },
+        {
+          texto: "Antes de 2001, um game de tênis de mesa ia até quantos pontos?",
+          certa: "21 pontos", erradas: ["11 pontos", "15 pontos", "30 pontos"],
+          explicacao: "Até 2001 o game ia até 21 pontos. Depois a regra mudou para 11, para os games ficarem mais rápidos e emocionantes.",
+        },
+        {
+          texto: "Em que ano o tênis de mesa entrou nos Jogos Olímpicos?",
+          certa: "1988, em Seul", erradas: ["1896, em Atenas", "1950, no Rio de Janeiro", "2016, no Rio de Janeiro"],
+          explicacao: "O tênis de mesa estreou nas Olimpíadas em 1988, nos Jogos de Seul, na Coreia do Sul.",
+        },
+        {
+          texto: "Em que país o tênis de mesa surgiu, no fim do século 19?",
+          certa: "Inglaterra", erradas: ["China", "Brasil", "Estados Unidos"],
+          explicacao: "O jogo surgiu na Inglaterra, como uma brincadeira em cima da mesa de jantar. Depois ficou muito forte na Ásia, principalmente na China.",
+        },
+        {
+          texto: "Antes do saque, onde a bolinha deve ficar parada?",
+          certa: "Na palma da mão aberta", erradas: ["Presa entre os dedos", "Em cima da raquete", "Na mesa"],
+          explicacao: "No saque a bolinha começa parada na palma da mão livre, aberta e reta, e então é jogada para cima.",
+        },
+        {
+          texto: "Quanto tempo dura o pedido de tempo (time-out) que cada jogador pode fazer na partida?",
+          certa: "1 minuto, uma vez por partida", erradas: ["5 minutos, a cada game", "10 segundos, a cada ponto", "Não existe pedido de tempo"],
+          explicacao: "Cada jogador (ou dupla) pode pedir um tempo de até 1 minuto, só uma vez em toda a partida.",
+        },
+        {
+          texto: "No último game da partida, quando os jogadores trocam de lado da mesa?",
+          certa: "Quando alguém chega a 5 pontos", erradas: ["Quando alguém chega a 10 pontos", "Não trocam no último game", "A cada 2 pontos"],
+          explicacao: "No game decisivo os jogadores trocam de lado quando o primeiro deles chega a 5 pontos.",
+        },
+        {
+          texto: "Em 2000 a bolinha oficial mudou de tamanho. Ela passou de quanto para quanto?",
+          certa: "De 38 mm para 40 mm", erradas: ["De 40 mm para 38 mm", "De 30 mm para 50 mm", "Ela nunca mudou"],
+          explicacao: "Em 2000 a bolinha passou de 38 mm para 40 mm. Maior, ela fica um pouco mais lenta e mais fácil de acompanhar na TV.",
+        },
+        {
+          texto: "Quanto tempo de aquecimento os jogadores têm na mesa antes de uma partida oficial?",
+          certa: "Até 2 minutos", erradas: ["Até 20 minutos", "Não pode aquecer", "1 hora"],
+          explicacao: "Antes da partida os jogadores podem aquecer na mesa por até 2 minutos.",
+        },
+        {
+          texto: "A bolinha passou por fora da rede, contornando o poste, e caiu certo no lado do adversário (fora do saque). O ponto vale?",
+          certa: "Sim, a bola é boa", erradas: ["Não, é ponto do adversário", "Repete o ponto", "Só vale nas duplas"],
+          explicacao: "Durante o ponto (fora do saque), a bolinha pode passar por cima ou em volta da rede. Se cair certo do outro lado, vale.",
+        },
+      ],
+    };
+
+    // ===== Elementos da página =====
+    const el = (id) => document.getElementById(id);
+
+    // ===== Estado do jogo (fica só na memória da página) =====
+    let nivel = "facil";     // nível escolhido na tela inicial
+    let rodada = 0;
+    let acertos = 0;
+    let errouNestaRodada = false;
+    let perguntaAtual = null;
+    let pontos = 0;
+    let tempoDaPartida = 0;  // tempo total da última partida (para o ranking)
+    let inicio = 0;          // hora em que o jogo começou
+    let inicioPergunta = 0;  // hora em que a pergunta apareceu
+    let cronometro = null;   // o relógio que atualiza a tela
+    let partida = [];        // as 10 perguntas sorteadas desta partida
+
+    // Embaralha uma lista
+    function embaralhar(lista) {
+      return lista
+        .map((item) => [Math.random(), item])
+        .sort((a, b) => a[0] - b[0])
+        .map((par) => par[1]);
+    }
+
+    // ===== Pontuação (igual em todos os jogos do Fliperama) =====
+    // Acerto de primeira: 100 pontos. Acerto depois de errar: 50 pontos.
+    // Bônus de rapidez: até +50, perdendo 1 ponto a cada segundo de demora.
+    const PONTOS_ACERTO_PRIMEIRA = 100;
+    const PONTOS_ACERTO_DEPOIS = 50;
+    const BONUS_MAXIMO = 50;
+    const BONUS_PERDE_POR_SEGUNDO = 1;
+
+    function calcularPontos(acertouDePrimeira, segundosNaPergunta) {
+      const base = acertouDePrimeira ? PONTOS_ACERTO_PRIMEIRA : PONTOS_ACERTO_DEPOIS;
+      const bonus = Math.max(0, BONUS_MAXIMO - BONUS_PERDE_POR_SEGUNDO * segundosNaPergunta);
+      return { base, bonus, total: base + bonus };
+    }
+
+    // Mensagem de acerto com os pontos ganhos
+    function mensagemDePontos(acertouDePrimeira, ganho) {
+      const inicio = acertouDePrimeira ? "Ponto seu! Acertou de primeira!" : "Ponto seu! Acertou agora.";
+      const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
+      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Cronômetro =====
+
+    function tempoPassado() {
+      return Math.floor((Date.now() - inicio) / 1000);
+    }
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      return min + ":" + String(seg).padStart(2, "0");
+    }
+
+    function ligarCronometro() {
+      inicio = Date.now();
+      el("relogio").textContent = "0:00";
+      cronometro = setInterval(() => {
+        el("relogio").textContent = formatarTempo(tempoPassado());
+      }, 1000);
+    }
+
+    function desligarCronometro() {
+      clearInterval(cronometro);
+      return tempoPassado();
+    }
+
+    // ===== Rodadas =====
+    function novaRodada() {
+      rodada++;
+      errouNestaRodada = false;
+      inicioPergunta = Date.now();
+      perguntaAtual = partida[rodada - 1];
+
+      el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      el("pergunta").textContent = perguntaAtual.texto;
+      el("mensagem").hidden = true;
+      el("explicacao").hidden = true;
+      el("proxima").hidden = true;
+
+      // Cria os botões de resposta, em ordem misturada
+      const opcoes = el("opcoes");
+      opcoes.innerHTML = "";
+      embaralhar([perguntaAtual.certa, ...perguntaAtual.erradas]).forEach((texto) => {
+        const botao = document.createElement("button");
+        botao.className = "botao opcao";
+        botao.textContent = texto;
+        botao.addEventListener("click", () => responder(botao, texto));
+        opcoes.appendChild(botao);
+      });
+    }
+
+    function responder(botao, texto) {
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+
+      if (texto === perguntaAtual.certa) {
+        // Acertou!
+        const dePrimeira = !errouNestaRodada;
+        if (dePrimeira) acertos++;
+        const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
+        const ganho = calcularPontos(dePrimeira, segundos);
+        pontos += ganho.total;
+        el("placar").textContent = pontos;
+        botao.classList.add("opcao--certa");
+        mensagem.className = "mensagem mensagem--acerto";
+        mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
+        el("explicacao").textContent = perguntaAtual.explicacao;
+        el("explicacao").hidden = false;
+
+        // Trava as opções e mostra o botão de seguir
+        el("opcoes").querySelectorAll("button").forEach((b) => (b.disabled = true));
+        const proxima = el("proxima");
+        proxima.textContent = rodada < TOTAL_PERGUNTAS ? "Próxima pergunta" : "Ver resultado";
+        proxima.hidden = false;
+        proxima.focus();
+      } else {
+        // Errou: marca e deixa tentar de novo
+        errouNestaRodada = true;
+        botao.classList.add("opcao--errada");
+        botao.disabled = true;
+        mensagem.className = "mensagem mensagem--erro";
+        mensagem.textContent = `Bola na rede! "${texto}" não é a resposta. Tente de novo.`;
+      }
+    }
+
+    function mostrarFinal() {
+      const segundos = desligarCronometro();
+      el("telaJogo").hidden = true;
+      el("telaFinal").hidden = false;
+      el("tituloFinal").textContent =
+        acertos >= 8 ? "Que smash!" : acertos >= 5 ? "Mandou bem!" : "Bora treinar mais!";
+      el("textoFinal").innerHTML =
+        `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} de primeira.`;
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      el("tempoFinal").textContent =
+        "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      // Ranking: mostra a caixa para salvar e o ranking deste nível
+      tempoDaPartida = segundos;
+      el("nick").value = "";
+      el("linhaRanking").hidden = false;
+      el("caixaRanking").hidden = false;
+      el("mensagemRanking").hidden = true;
+      el("tituloRankingFinal").textContent = `Ranking · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel);
+    }
+
+    // ===== Ranking =====
+
+    function salvarNoRanking() {
+      const msg = el("mensagemRanking");
+      const conferido = Ranking.validarNick(el("nick").value);
+      msg.hidden = false;
+      if (!conferido.ok) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = conferido.erro;
+        return;
+      }
+      const nick = conferido.nick;
+      const r = Ranking.salvar({
+        jogo: JOGO_ID, nomeDoJogo: NOME_DO_JOGO, nivel, nick, pontos, tempo: tempoDaPartida,
+      });
+      if (!r.gravou) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = "Não deu para salvar neste navegador.";
+        return;
+      }
+      msg.className = "mensagem mensagem--acerto";
+      if (r.recorde && r.anterior) msg.textContent = `Novo recorde, ${nick}! Antes eram ${r.anterior.pontos} pontos.`;
+      else if (r.recorde) msg.textContent = `Pronto, ${nick}! Você entrou no ranking.`;
+      else msg.textContent = `Boa, ${nick}! Seu recorde continua ${r.atual.pontos} pontos.`;
+      el("linhaRanking").hidden = true; // salva só uma vez por partida
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel, nick);
+    }
+
+    // Abre a tela do ranking na aba do nível escolhido
+    function abrirRanking(nivelDaAba) {
+      document.querySelectorAll(".aba").forEach((aba) => {
+        aba.setAttribute("aria-selected", aba.dataset.aba === nivelDaAba ? "true" : "false");
+      });
+      Ranking.desenharTabela(el("tabelaRanking"), JOGO_ID, nivelDaAba);
+    }
+
+    el("salvarRanking").addEventListener("click", salvarNoRanking);
+    el("nick").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") salvarNoRanking();
+    });
+    el("pularRanking").addEventListener("click", () => {
+      el("caixaRanking").hidden = true;
+    });
+    el("verRanking").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaRanking").hidden = false;
+      abrirRanking(nivel);
+    });
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => abrirRanking(aba.dataset.aba));
+    });
+    el("voltarDoRanking").addEventListener("click", () => {
+      el("telaRanking").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    function comecar() {
+      // Sorteia 10 perguntas diferentes do nível escolhido
+      partida = embaralhar(PERGUNTAS[nivel]).slice(0, TOTAL_PERGUNTAS);
+      rodada = 0;
+      acertos = 0;
+      pontos = 0;
+      el("placar").textContent = "0";
+      el("telaInicio").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaJogo").hidden = false;
+      ligarCronometro();
+      novaRodada();
+    }
+
+    // Botões de nível: guardam o nível escolhido e começam o jogo
+    document.querySelectorAll(".nivel").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        nivel = botao.dataset.nivel;
+        comecar();
+      });
+    });
+
+    el("proxima").addEventListener("click", () => {
+      if (rodada < TOTAL_PERGUNTAS) novaRodada();
+      else mostrarFinal();
+    });
+    el("denovo").addEventListener("click", comecar);
+    el("mudarNivel").addEventListener("click", () => {
+      el("telaFinal").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+  </script>
 </body>
 </html>
