@@ -5,98 +5,942 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Pede aos sites de busca (Google etc.) para não listar esta página -->
   <meta name="robots" content="noindex, nofollow">
-  <title>Grupo 4 · Fliperama da Matemática</title>
-  <!-- Visual comum a todos os jogos (cores, cabeçalho e botões) -->
+  <!-- Conteúdo (aparece no cartão da página inicial) -->
+  <meta name="matematica" content="astronomia">
+  <title>Quiz de Astronomia · Fliperama da Matemática</title>
+  <!-- Visual comum a todos os jogos (cores, cabeçalho, botões e níveis) -->
   <link rel="stylesheet" href="../../estilo-comum.css">
   <style>
     /* ===== Estilo só deste jogo (Grupo 4) ===== */
 
-    .em-construcao {
+    /* A área do jogo guarda as animações por cima das perguntas */
+    #areaJogo {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .jogo {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 46rem);
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .jogo__topo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
       align-items: center;
-      gap: 2rem;
+      justify-content: space-between;
     }
 
-    .em-construcao__texto {
-      display: grid;
-      gap: 1rem;
-      max-width: 36rem;
+    .jogo__rodada {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
     }
 
-    .em-construcao h2 {
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
+    .jogo__placares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .pergunta {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.4vw, 2.1rem);
       font-weight: 900;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
     }
 
-    .em-construcao p {
+    /* As 4 respostas (são frases, então ficam um pouco menores) */
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .opcao {
+      position: relative;
+      min-height: 4rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.15rem;
+      line-height: 1.3;
+      background: var(--branco);
+      color: var(--texto-escuro);
+      box-shadow: inset 0 0 0 3px var(--azul-quadra), 0 4px 10px rgb(0 0 0 / 0.12);
+    }
+
+    .opcao:hover {
+      background: var(--amarelo);
+    }
+
+    .opcao--certa,
+    .opcao--certa:hover,
+    .opcao--certa:disabled {
+      background: var(--acerto-fundo);
+      box-shadow: inset 0 0 0 4px var(--acerto-linha);
+      color: var(--acerto-texto);
+      opacity: 1;
+    }
+
+    .mensagem {
+      margin: 0;
+    }
+
+    .explicacao {
       margin: 0;
       font-size: 1.15rem;
+      line-height: 1.6;
     }
 
-    .em-construcao .botao {
-      justify-self: start;
+    /* ----- 4 níveis (pedido do Grupo 4): cabe um a mais na fileira ----- */
+    .niveis--quatro {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      max-width: 62rem;
     }
 
-    /* Número do grupo pintado no chão */
-    .em-construcao .numero {
-      --cor-linha: var(--azul-garrafao);
-      height: clamp(7rem, 22vw, 13rem);
+    .nivel--avancado {
+      --cor-nivel: var(--azul-noite);
     }
 
-    /* Faixa listrada de "obra" pintada na quadra */
-    .faixa-obra {
-      height: 1.5rem;
-      margin: 0 0 2rem;
-      border-radius: 4px;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--amarelo) 0 22px,
-        var(--azul-noite) 22px 44px
-      );
+    .niveis--quatro .nivel__barras span:nth-child(1) { height: 30%; }
+    .niveis--quatro .nivel__barras span:nth-child(2) { height: 53%; }
+    .niveis--quatro .nivel__barras span:nth-child(3) { height: 76%; }
+    .niveis--quatro .nivel__barras span:nth-child(4) { height: 100%; }
+
+    @media (max-width: 56rem) {
+      .niveis--quatro {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 40rem) {
-      .em-construcao {
+      .niveis--quatro {
         grid-template-columns: 1fr;
       }
-      .em-construcao .numero {
-        order: -1;
+    }
+
+    /* ===== Errou: a alternativa escolhida explode ===== */
+    .opcao.explodindo {
+      animation: explodir 0.5s ease-out both;
+    }
+
+    @keyframes explodir {
+      0%   { transform: scale(1); background: var(--branco); }
+      25%  { transform: scale(1.12) rotate(-2deg); background: var(--amarelo); }
+      50%  { transform: scale(1.05) rotate(2deg); background: var(--laranja-novidade); }
+      100% { transform: scale(0.6); opacity: 0; }
+    }
+
+    .opcao.explodiu {
+      visibility: hidden;
+    }
+
+    /* Pedacinhos que voam da explosão */
+    .faisca {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 20;
+      animation: voar 0.7s ease-out both;
+    }
+
+    @keyframes voar {
+      from { transform: translate(0, 0) scale(1); opacity: 1; }
+      to   { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+    }
+
+    /* ===== Acertou: as animações do espaço aparecem por cima ===== */
+    .efeito {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .efeito svg {
+      width: min(80%, 22rem);
+      height: auto;
+    }
+
+    /* A página é sugada pelo buraco negro, girando e encolhendo */
+    .jogo.sugada {
+      animation: sugar 1s ease-in both;
+    }
+
+    @keyframes sugar {
+      to { transform: scale(0.02) rotate(540deg); opacity: 0; }
+    }
+
+    /* A nova pergunta aparece crescendo */
+    .jogo.surgindo {
+      animation: surgir 0.4s ease-out both;
+    }
+
+    @keyframes surgir {
+      from { transform: scale(0.9); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    /* Estrela que incha e explode (supernova) */
+    .efeito .estrela {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: inchar 0.6s ease-in both;
+    }
+
+    @keyframes inchar {
+      0%   { transform: scale(0.4); opacity: 0; }
+      30%  { opacity: 1; }
+      85%  { transform: scale(1.6); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .efeito .onda {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: onda 0.6s ease-out 0.5s both;
+    }
+
+    @keyframes onda {
+      from { transform: scale(0.2); opacity: 1; }
+      to   { transform: scale(4); opacity: 0; }
+    }
+
+    /* Buraco negro que aparece e fica girando */
+    .efeito .buraco {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: aparecer 0.4s ease-out var(--atraso, 0s) both;
+    }
+
+    @keyframes aparecer {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .efeito .disco {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: girar 1.2s linear infinite;
+    }
+
+    @keyframes girar {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Foguete saindo da Terra (Avançado, de primeira) */
+    .efeito .foguete {
+      animation: decolar 2.6s ease-in both;
+    }
+
+    @keyframes decolar {
+      0%   { transform: translate(0, 70px); }
+      15%  { transform: translate(0, 66px); }
+      100% { transform: translate(0, -30px); }
+    }
+
+    .efeito .fogo {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: chama 0.12s linear infinite alternate;
+    }
+
+    @keyframes chama {
+      from { transform: scaleY(0.8); }
+      to   { transform: scaleY(1.2); }
+    }
+
+    .efeito .balao {
+      animation: aparecer 0.3s ease-out 0.4s both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .efeito *,
+      .jogo.sugada,
+      .jogo.surgindo,
+      .opcao.explodindo,
+      .faisca {
+        animation: none !important;
+      }
+    }
+
+    /* Tela inicial e tela final */
+    .tela-centro {
+      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* não deixa passar da largura da tela */
+      gap: 1rem;
+      justify-items: center;
+      padding-block: 2rem;
+      max-width: 64rem;
+      margin: 0 auto;
+    }
+
+    .tela-centro h2 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900;
+    }
+
+    .tela-centro p {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tela-centro h3 {
+      margin-top: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .tela-centro .dica-ranking {
+      font-size: 1rem;
+    }
+
+    .tela-centro .regras {
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .ceu {
+      width: min(100%, 18rem);
+    }
+
+    .botoes-final {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 40rem) {
+      .opcoes {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Desenho dos algarismos (usados nos números de camisa) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="d0" viewBox="0 0 60 100"><path d="M8 8 H52 V92 H8 Z"/></symbol>
-    <symbol id="d4" viewBox="0 0 60 100"><path d="M8 8 V56 H52 M44 8 V92"/></symbol>
-  </svg>
 
   <!-- Cabeçalho igual em todos os jogos -->
   <header class="cabecalho">
     <div class="cabecalho__dentro">
       <a class="botao botao--voltar" href="../../index.html">← Voltar ao início</a>
-      <h1 class="cabecalho__titulo">Jogo em construção</h1>
+      <h1 class="cabecalho__titulo">Quiz de Astronomia</h1>
       <p class="cabecalho__grupo">Feito pelo <strong>Grupo 4</strong></p>
     </div>
   </header>
 
   <main class="pagina-jogo">
-    <!-- Área do jogo: quando o grupo mandar o primeiro pedido, o jogo entra aqui -->
-    <section class="area-jogo" aria-labelledby="aviso">
-      <div class="faixa-obra" aria-hidden="true"></div>
-      <div class="em-construcao">
-        <div class="em-construcao__texto">
-          <h2 id="aviso">Este jogo ainda está em construção</h2>
-          <p>O Grupo 4 está treinando as jogadas. Logo, logo o jogo aparece aqui!</p>
-          <p>Enquanto isso, que tal jogar o jogo de outro grupo?</p>
-          <a class="botao" href="../../index.html">Ver os outros jogos</a>
+    <section class="area-jogo" id="areaJogo">
+
+      <!-- Tela inicial: escolha do nível -->
+      <div class="tela-centro" id="telaInicio">
+        <svg class="ceu" viewBox="0 0 220 90" aria-hidden="true">
+          <rect width="220" height="90" rx="10" fill="#0c2a55"/>
+          <circle cx="20" cy="18" r="1.5" fill="#ffffff"/><circle cx="60" cy="70" r="1.2" fill="#ffffff"/>
+          <circle cx="110" cy="14" r="1.4" fill="#ffffff"/><circle cx="200" cy="72" r="1.5" fill="#ffffff"/>
+          <circle cx="160" cy="20" r="1" fill="#ffffff"/><circle cx="90" cy="80" r="1" fill="#ffffff"/>
+          <circle cx="40" cy="45" r="14" fill="#ffd23f"/>
+          <circle cx="95" cy="45" r="6" fill="#8fe04f"/>
+          <ellipse cx="150" cy="45" rx="24" ry="5" fill="none" stroke="#ffd23f" stroke-width="2"/>
+          <circle cx="150" cy="45" r="10" fill="#ff8a1f"/>
+          <circle cx="195" cy="40" r="5" fill="#7cc4ff"/>
+        </svg>
+        <h2>Pronto para o espaço?</h2>
+        <p><strong>10 perguntas</strong> de astronomia. Quanto mais rápido você acertar, mais pontos ganha. Escolha o nível!</p>
+        <div class="niveis niveis--quatro">
+          <button class="nivel nivel--facil" data-nivel="facil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span><span></span></span>
+            <span class="nivel__nome">Fácil</span>
+            <span class="nivel__descricao">Planetas e Sistema Solar (6º ano).</span>
+          </button>
+          <button class="nivel nivel--medio" data-nivel="medio">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span></span><span></span></span>
+            <span class="nivel__nome">Médio</span>
+            <span class="nivel__descricao">Planetas anões, Lua, eclipses e galáxias (7º ano).</span>
+          </button>
+          <button class="nivel nivel--dificil" data-nivel="dificil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span><span></span></span>
+            <span class="nivel__nome">Difícil</span>
+            <span class="nivel__descricao">Gravidade, luz e estrelas (9º ano).</span>
+          </button>
+          <button class="nivel nivel--avancado" data-nivel="avancado">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span></span>
+            <span class="nivel__nome">Avançado</span>
+            <span class="nivel__descricao">Leis de Kepler, buracos negros e Universo (ensino médio).</span>
+          </button>
         </div>
-        <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 4"><use href="#d0" x="0" width="60" height="100"/><use href="#d4" x="76" width="60" height="100"/></svg>
+        <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50</p>
+        <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
       </div>
+
+      <!-- Tela do ranking (com abas dos níveis) -->
+      <div class="tela-centro" id="telaRanking" hidden>
+        <h2>Ranking</h2>
+        <p>Os 10 melhores deste computador.</p>
+        <div class="abas" role="tablist" aria-label="Nível do ranking">
+          <button class="aba" role="tab" data-aba="facil" aria-selected="false">Fácil</button>
+          <button class="aba" role="tab" data-aba="medio" aria-selected="false">Médio</button>
+          <button class="aba" role="tab" data-aba="dificil" aria-selected="false">Difícil</button>
+          <button class="aba" role="tab" data-aba="avancado" aria-selected="false">Avançado</button>
+        </div>
+        <div id="tabelaRanking"></div>
+        <button class="botao" id="voltarDoRanking">Voltar</button>
+      </div>
+
+      <!-- Tela do jogo -->
+      <div class="jogo" id="telaJogo" hidden>
+        <div class="jogo__topo">
+          <p class="jogo__rodada" id="rodada">Pergunta 1 de 10</p>
+          <div class="jogo__placares">
+            <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
+            <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+        </div>
+
+        <h2 class="pergunta" id="pergunta"></h2>
+        <div class="opcoes" id="opcoes"></div>
+
+        <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
+        <div aria-live="polite">
+          <p class="mensagem" id="mensagem" hidden></p>
+        </div>
+        <p class="explicacao" id="explicacao" hidden></p>
+      </div>
+
+      <!-- As animações do espaço aparecem aqui, por cima de tudo -->
+      <div class="efeito" id="efeito" aria-hidden="true"></div>
+
+      <!-- Tela final -->
+      <div class="tela-centro" id="telaFinal" hidden>
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <p id="tempoFinal"></p>
+
+        <!-- Entrar no ranking: só se o aluno quiser -->
+        <div class="caixa-ranking" id="caixaRanking">
+          <label for="nick">Quer entrar no ranking?</label>
+          <p class="dica-ranking">Só se quiser. Use o primeiro nome ou um apelido, sem sobrenome.</p>
+          <div class="caixa-ranking__linha" id="linhaRanking">
+            <input class="campo" id="nick" maxlength="20" autocomplete="off" placeholder="Nome ou apelido">
+            <button class="botao" id="salvarRanking">Salvar</button>
+            <button class="botao botao--secundario" id="pularRanking">Agora não</button>
+          </div>
+          <p class="mensagem" id="mensagemRanking" hidden></p>
+        </div>
+
+        <h3 id="tituloRankingFinal">Ranking</h3>
+        <div id="rankingFinal"></div>
+        <div class="botoes-final">
+          <button class="botao" id="denovo">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivel">Mudar de nível</button>
+        </div>
+      </div>
+
     </section>
   </main>
+
+  <!-- Ranking guardado só neste computador (igual em todos os jogos) -->
+  <script src="../../ranking-comum.js"></script>
+  <script>
+    // ===== Configuração =====
+    const TOTAL_PERGUNTAS = 10;
+    const NOMES_DOS_NIVEIS = { facil: "Fácil", medio: "Médio", dificil: "Difícil", avancado: "Avançado" };
+
+    // Nome do jogo no ranking (cada jogo tem o seu)
+    const JOGO_ID = "grupo-04";
+    const NOME_DO_JOGO = "Quiz de Astronomia";
+
+    // ===================================================================
+    // BANCO DE PERGUNTAS — cada nível tem 12; a partida sorteia 10.
+    // Cada pergunta: texto, a resposta certa, 3 erradas e a explicação.
+    // ===================================================================
+    const PERGUNTAS = {
+      // Fácil: planetas e Sistema Solar (6º ano)
+      facil: [
+        { texto: "Qual é o planeta mais próximo do Sol?", certa: "Mercúrio", erradas: ["Vênus", "Terra", "Marte"],
+          explicacao: "A ordem a partir do Sol é: Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano e Netuno." },
+        { texto: "Qual é o maior planeta do Sistema Solar?", certa: "Júpiter", erradas: ["Saturno", "Terra", "Netuno"],
+          explicacao: "Júpiter é o maior planeta: caberiam mais de mil Terras dentro dele." },
+        { texto: "Quantos planetas tem o Sistema Solar?", certa: "8", erradas: ["9", "7", "10"],
+          explicacao: "São 8 planetas. Plutão era contado como o nono, mas desde 2006 é chamado de planeta anão." },
+        { texto: "Qual planeta é conhecido como \"planeta vermelho\"?", certa: "Marte", erradas: ["Júpiter", "Vênus", "Mercúrio"],
+          explicacao: "Marte é avermelhado por causa da ferrugem (óxido de ferro) que cobre o seu chão." },
+        { texto: "O Sol é...", certa: "uma estrela", erradas: ["um planeta", "um satélite", "um cometa"],
+          explicacao: "O Sol é uma estrela, a mais próxima da Terra. Ele produz a própria luz e o próprio calor." },
+        { texto: "Qual é o satélite natural da Terra?", certa: "A Lua", erradas: ["O Sol", "Marte", "A Estação Espacial"],
+          explicacao: "A Lua é o satélite natural da Terra. A Estação Espacial é um satélite artificial, feito por pessoas." },
+        { texto: "Quanto tempo a Terra leva para dar uma volta completa em torno do Sol?", certa: "Cerca de 365 dias", erradas: ["24 horas", "30 dias", "10 anos"],
+          explicacao: "Uma volta em torno do Sol (translação) leva cerca de 365 dias: é um ano." },
+        { texto: "O movimento da Terra girando em torno de si mesma, que forma o dia e a noite, se chama:", certa: "Rotação", erradas: ["Translação", "Eclipse", "Gravidade"],
+          explicacao: "A rotação leva cerca de 24 horas e faz o dia e a noite. A translação é a volta em torno do Sol." },
+        { texto: "Qual planeta tem os anéis mais famosos e fáceis de ver?", certa: "Saturno", erradas: ["Marte", "Mercúrio", "Terra"],
+          explicacao: "Saturno tem anéis enormes, feitos de gelo e pedaços de rocha." },
+        { texto: "Qual é o planeta mais quente do Sistema Solar?", certa: "Vênus", erradas: ["Mercúrio", "Marte", "Júpiter"],
+          explicacao: "Vênus é o mais quente, mesmo sendo o segundo do Sol: sua atmosfera grossa prende o calor (efeito estufa)." },
+        { texto: "Qual é o planeta mais distante do Sol?", certa: "Netuno", erradas: ["Urano", "Saturno", "Plutão"],
+          explicacao: "Netuno é o oitavo e último planeta. Plutão fica mais longe, mas é um planeta anão." },
+        { texto: "Quais são os 4 planetas mais próximos do Sol, em ordem?", certa: "Mercúrio, Vênus, Terra e Marte", erradas: ["Terra, Marte, Vênus e Júpiter", "Vênus, Mercúrio, Marte e Terra", "Mercúrio, Terra, Vênus e Marte"],
+          explicacao: "Os 4 primeiros são os planetas rochosos: Mercúrio, Vênus, Terra e Marte." },
+      ],
+      // Médio: planetas anões, Lua, eclipses, galáxias (7º ano)
+      medio: [
+        { texto: "O que é um planeta anão?", certa: "Um corpo que gira em torno do Sol e é quase redondo, mas não \"limpou\" a sua órbita", erradas: ["Um planeta que perdeu a sua lua", "Uma estrela pequena", "Um pedaço de cometa"],
+          explicacao: "Planeta anão gira em volta do Sol e é quase redondo, mas divide o caminho da sua órbita com outros corpos." },
+        { texto: "Qual destes é um planeta anão?", certa: "Plutão", erradas: ["A Lua", "Júpiter", "Mercúrio"],
+          explicacao: "Plutão é um planeta anão. Outros exemplos são Ceres, Éris, Haumea e Makemake." },
+        { texto: "Em que ano Plutão deixou de ser considerado planeta?", certa: "2006", erradas: ["1930", "1969", "2016"],
+          explicacao: "Em 2006 os astrônomos criaram a categoria \"planeta anão\", e Plutão passou para ela." },
+        { texto: "Onde fica o Cinturão de Asteroides?", certa: "Entre Marte e Júpiter", erradas: ["Entre a Terra e a Lua", "Depois de Netuno", "Em volta do Sol, antes de Mercúrio"],
+          explicacao: "O Cinturão de Asteroides fica entre Marte e Júpiter. O planeta anão Ceres fica lá." },
+        { texto: "O que causa as estações do ano?", certa: "A inclinação do eixo da Terra", erradas: ["A Terra ficar mais perto ou mais longe do Sol", "As fases da Lua", "As nuvens"],
+          explicacao: "O eixo da Terra é inclinado. Por isso, durante o ano, cada hemisfério recebe os raios do Sol mais diretos ou mais inclinados." },
+        { texto: "O que acontece num eclipse solar?", certa: "A Lua fica entre o Sol e a Terra e tapa o Sol", erradas: ["A Terra fica entre o Sol e a Lua", "O Sol se apaga por um tempo", "Uma nuvem enorme cobre o Sol"],
+          explicacao: "No eclipse solar a Lua passa na frente do Sol. No eclipse lunar é a Terra que fica entre o Sol e a Lua." },
+        { texto: "Por que a Lua tem fases (nova, crescente, cheia, minguante)?", certa: "Porque vemos partes diferentes do lado iluminado da Lua enquanto ela gira em volta da Terra", erradas: ["Porque a sombra da Terra cobre a Lua", "Porque a Lua muda de tamanho", "Porque as nuvens tapam a Lua"],
+          explicacao: "Metade da Lua está sempre iluminada pelo Sol. Conforme ela anda em volta da Terra, vemos mais ou menos dessa metade." },
+        { texto: "O que é uma galáxia?", certa: "Um conjunto enorme de estrelas, gás e poeira unidos pela gravidade", erradas: ["Um planeta muito grande", "Um grupo de nuvens", "Uma estrela muito brilhante"],
+          explicacao: "Uma galáxia reúne bilhões de estrelas. O Sol é só uma das estrelas da nossa galáxia." },
+        { texto: "Como se chama a nossa galáxia?", certa: "Via Láctea", erradas: ["Andrômeda", "Sistema Solar", "Órion"],
+          explicacao: "Moramos na Via Láctea. Andrômeda é a grande galáxia vizinha." },
+        { texto: "O que é um cometa?", certa: "Um corpo de gelo e poeira que forma uma cauda quando chega perto do Sol", erradas: ["Uma estrela caindo", "Um planeta pegando fogo", "Um pedaço da Lua"],
+          explicacao: "Perto do Sol, o gelo do cometa vira gás e forma a cauda brilhante." },
+        { texto: "Quanto tempo a Lua leva para passar por todas as fases (de uma lua nova até a outra)?", certa: "Cerca de 29 dias e meio", erradas: ["7 dias", "365 dias", "24 horas"],
+          explicacao: "O ciclo das fases da Lua dura cerca de 29,5 dias, mais ou menos um mês." },
+        { texto: "Um ano-luz é uma medida de...", certa: "distância", erradas: ["tempo", "peso", "temperatura"],
+          explicacao: "Apesar do nome, ano-luz é distância: é o quanto a luz anda em um ano, cerca de 9,5 trilhões de km." },
+      ],
+      // Difícil: gravidade, luz e estrelas (9º ano)
+      dificil: [
+        { texto: "Qual força mantém os planetas girando em volta do Sol?", certa: "A gravidade", erradas: ["O magnetismo", "O vento solar", "O atrito"],
+          explicacao: "A gravidade do Sol puxa os planetas e mantém cada um na sua órbita." },
+        { texto: "Quanto tempo a luz do Sol leva para chegar à Terra?", certa: "Cerca de 8 minutos", erradas: ["Cerca de 8 segundos", "Cerca de 8 horas", "Cerca de 8 dias"],
+          explicacao: "O Sol está a cerca de 150 milhões de km. A luz leva uns 8 minutos e 20 segundos para chegar aqui." },
+        { texto: "Qual é, aproximadamente, a velocidade da luz no vácuo?", certa: "300 mil km por segundo", erradas: ["300 km por hora", "300 mil km por hora", "3 mil km por segundo"],
+          explicacao: "A luz anda cerca de 300 mil km a cada segundo. Daria mais de 7 voltas na Terra em 1 segundo." },
+        { texto: "Por que os astronautas parecem flutuar dentro da Estação Espacial?", certa: "Porque eles e a estação estão em queda livre em volta da Terra", erradas: ["Porque no espaço não existe gravidade", "Porque a estação tem ímãs", "Porque eles usam roupas especiais"],
+          explicacao: "A gravidade lá em cima ainda é quase igual à daqui. A estação e os astronautas estão sempre caindo em volta da Terra, por isso flutuam." },
+        { texto: "Depois do Sol, qual é a estrela mais próxima da Terra?", certa: "Próxima Centauri", erradas: ["Sirius", "Estrela Polar", "Betelgeuse"],
+          explicacao: "Próxima Centauri fica a cerca de 4,2 anos-luz. Sirius é a mais brilhante do céu noturno, mas está mais longe." },
+        { texto: "Por que vemos sempre o mesmo lado da Lua?", certa: "Porque ela leva o mesmo tempo para girar em si mesma e para dar a volta na Terra", erradas: ["Porque a Lua não gira", "Porque o outro lado está sempre escuro", "Porque a Terra tapa o outro lado"],
+          explicacao: "A Lua gira, sim! Mas o tempo de uma volta em si mesma é igual ao tempo de uma volta em torno da Terra." },
+        { texto: "Na Lua, o seu peso seria mais ou menos quanto do peso na Terra?", certa: "Um sexto (1/6)", erradas: ["O dobro", "O mesmo", "Zero"],
+          explicacao: "A gravidade da Lua é cerca de 1/6 da gravidade da Terra. A massa do seu corpo continua a mesma." },
+        { texto: "O que acontece no centro do Sol para ele produzir tanta energia?", certa: "Fusão nuclear: hidrogênio vira hélio", erradas: ["Queima de carvão", "Explosões de gás de cozinha", "Reflexo da luz de outras estrelas"],
+          explicacao: "No centro do Sol, núcleos de hidrogênio se juntam formando hélio. Isso libera muita energia: é a fusão nuclear." },
+        { texto: "O que a cor de uma estrela indica?", certa: "A temperatura dela", erradas: ["A idade do planeta mais próximo", "A distância até a Terra", "Se ela tem lua"],
+          explicacao: "Estrelas azuladas são as mais quentes; as avermelhadas são as mais frias. O Sol é amarelado, no meio do caminho." },
+        { texto: "Qual planeta gira \"deitado\", com o eixo muito inclinado?", certa: "Urano", erradas: ["Júpiter", "Marte", "Mercúrio"],
+          explicacao: "O eixo de Urano é inclinado quase 98 graus: ele parece rolar de lado em volta do Sol." },
+        { texto: "Em qual planeta a gravidade é mais forte?", certa: "Júpiter", erradas: ["Terra", "Marte", "Mercúrio"],
+          explicacao: "Júpiter tem muita massa, e a gravidade lá é mais que o dobro da gravidade da Terra." },
+        { texto: "Um ano-luz é a distância que...", certa: "a luz percorre em um ano", erradas: ["a Terra percorre em um ano", "um foguete percorre em um ano", "a Lua percorre em um mês"],
+          explicacao: "Ano-luz é a distância que a luz percorre em um ano: cerca de 9,5 trilhões de quilômetros." },
+      ],
+      // Avançado: ensino médio (2º e 3º ano)
+      avancado: [
+        { texto: "O que diz a 1ª Lei de Kepler?", certa: "As órbitas dos planetas são elipses, com o Sol em um dos focos", erradas: ["As órbitas são círculos perfeitos com o Sol no centro", "O Sol gira em torno da Terra", "Os planetas andam sempre com a mesma velocidade"],
+          explicacao: "Kepler mostrou que as órbitas são elipses (um pouco achatadas), e o Sol fica em um dos focos." },
+        { texto: "Pela 2ª Lei de Kepler, quando o planeta está mais perto do Sol ele...", certa: "anda mais rápido", erradas: ["anda mais devagar", "para por um instante", "anda com a mesma velocidade"],
+          explicacao: "A linha Sol–planeta varre áreas iguais em tempos iguais. Por isso o planeta anda mais rápido perto do Sol." },
+        { texto: "O que diz a 3ª Lei de Kepler?", certa: "O quadrado do período é proporcional ao cubo do raio médio da órbita", erradas: ["O período é igual ao raio da órbita", "Todos os planetas têm o mesmo período", "O período não depende da distância ao Sol"],
+          explicacao: "T² é proporcional a a³: quanto mais longe do Sol, mais tempo o planeta leva para dar uma volta." },
+        { texto: "Se a distância entre dois corpos dobra, o que acontece com a força gravitacional entre eles?", certa: "Fica 4 vezes menor", erradas: ["Fica 2 vezes menor", "Fica 2 vezes maior", "Não muda"],
+          explicacao: "Pela lei de Newton, a força é inversamente proporcional ao quadrado da distância: 2² = 4, então fica 4 vezes menor." },
+        { texto: "O que é o horizonte de eventos de um buraco negro?", certa: "O limite a partir do qual nem a luz consegue escapar", erradas: ["A superfície sólida do buraco negro", "A estrela que gira em volta dele", "O brilho que ele emite"],
+          explicacao: "Depois de passar do horizonte de eventos, nada escapa da gravidade do buraco negro, nem mesmo a luz." },
+        { texto: "Como o Sol deve terminar a vida, daqui a bilhões de anos?", certa: "Como gigante vermelha e depois anã branca", erradas: ["Como buraco negro", "Explodindo em supernova", "Virando um planeta"],
+          explicacao: "O Sol não tem massa suficiente para virar buraco negro. Ele vai inchar como gigante vermelha e depois virar uma anã branca." },
+        { texto: "O que a luz de galáxias distantes \"desviada para o vermelho\" (redshift) mostra?", certa: "Que elas estão se afastando de nós: o Universo está em expansão", erradas: ["Que elas são muito quentes", "Que elas estão se aproximando", "Que elas são feitas de ferro"],
+          explicacao: "Quanto mais longe, mais a galáxia se afasta e mais a sua luz fica \"esticada\" para o vermelho. Foi assim que Hubble viu o Universo se expandindo." },
+        { texto: "Qual é a idade estimada do Universo?", certa: "Cerca de 13,8 bilhões de anos", erradas: ["Cerca de 4,6 bilhões de anos", "Cerca de 6 mil anos", "Cerca de 100 bilhões de anos"],
+          explicacao: "O Universo tem cerca de 13,8 bilhões de anos. Os 4,6 bilhões de anos são a idade do Sistema Solar." },
+        { texto: "O que é uma Unidade Astronômica (UA)?", certa: "A distância média entre a Terra e o Sol, cerca de 150 milhões de km", erradas: ["A distância entre a Terra e a Lua", "A distância que a luz anda em um ano", "O tamanho da Via Láctea"],
+          explicacao: "1 UA é a distância média Terra–Sol, cerca de 150 milhões de km. É usada para medir distâncias no Sistema Solar." },
+        { texto: "Qual é a velocidade de escape da Terra (a mínima para um foguete sair sem voltar)?", certa: "Cerca de 11,2 km por segundo", erradas: ["Cerca de 340 metros por segundo", "Cerca de 300 mil km por segundo", "Cerca de 1 km por hora"],
+          explicacao: "Sem motor ligado, seria preciso sair a cerca de 11,2 km/s para escapar da gravidade da Terra." },
+        { texto: "O que é uma estrela de nêutrons?", certa: "O núcleo muito denso que sobra depois da explosão de uma estrela grande", erradas: ["Uma estrela recém-nascida", "Uma estrela feita só de gelo", "Um planeta que brilha"],
+          explicacao: "Depois de uma supernova, o núcleo pode ficar tão apertado que uma colher dele pesaria milhões de toneladas." },
+        { texto: "O que é um exoplaneta?", certa: "Um planeta que gira em volta de outra estrela, e não do Sol", erradas: ["Um planeta sem atmosfera", "Um planeta anão", "Um planeta que saiu do Sistema Solar"],
+          explicacao: "Exoplanetas são planetas de outras estrelas. Já foram descobertos milhares deles." },
+      ],
+    };
+
+    // ===== Elementos da página =====
+    const el = (id) => document.getElementById(id);
+
+    // ===== Estado do jogo (fica só na memória da página) =====
+    let nivel = "facil";     // nível escolhido na tela inicial
+    let rodada = 0;
+    let acertos = 0;
+    let errouNestaRodada = false;
+    let perguntaAtual = null;
+    let pontos = 0;
+    let tempoDaPartida = 0;  // tempo total da última partida (para o ranking)
+    let inicio = 0;          // hora em que o jogo começou
+    let inicioPergunta = 0;  // hora em que a pergunta apareceu
+    let cronometro = null;   // o relógio que atualiza a tela
+    let partida = [];        // as 10 perguntas sorteadas desta partida
+
+    // Quem prefere menos movimento: as animações viram uma pausa curta
+    const poucoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Embaralha uma lista
+    function embaralhar(lista) {
+      return lista
+        .map((item) => [Math.random(), item])
+        .sort((a, b) => a[0] - b[0])
+        .map((par) => par[1]);
+    }
+
+    // Espera alguns milissegundos (para encadear as animações)
+    const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, poucoMovimento ? Math.min(ms, 400) : ms));
+
+    // ===================================================================
+    // ANIMAÇÕES (desenhadas em SVG, sem internet)
+    // ===================================================================
+
+    // Buraco negro: disco laranja girando e o centro preto
+    function svgBuracoNegro(atraso = 0) {
+      return `<g class="buraco" style="--atraso: ${atraso}s">
+        <defs>
+          <radialGradient id="brilho${String(atraso).replace(".", "")}">
+            <stop offset="35%" stop-color="#ff8a1f" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#ff8a1f" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Brilho do gás quente girando em volta -->
+        <circle cx="100" cy="100" r="72" fill="url(#brilho${String(atraso).replace(".", "")})"/>
+        <g class="disco">
+          <ellipse cx="100" cy="100" rx="58" ry="20" fill="none" stroke="#ff8a1f" stroke-width="8" opacity="0.9"/>
+          <ellipse cx="100" cy="100" rx="44" ry="14" fill="none" stroke="#ffd23f" stroke-width="4"/>
+        </g>
+        <circle cx="100" cy="100" r="26" fill="#000000" stroke="#ff8a1f" stroke-width="2"/>
+      </g>`;
+    }
+
+    // Acertou depois de errar: só o buraco negro sugando a página
+    function animacaoBuracoNegro() {
+      return `<svg viewBox="0 0 200 200">${svgBuracoNegro(0)}</svg>`;
+    }
+
+    // Acertou de primeira: estrela explode (supernova) e vira buraco negro
+    function animacaoSupernova() {
+      return `<svg viewBox="0 0 200 200">
+        <circle class="estrela" cx="100" cy="100" r="30" fill="#ffd23f" stroke="#ff8a1f" stroke-width="6"/>
+        <circle class="onda" cx="100" cy="100" r="22" fill="none" stroke="#ffffff" stroke-width="8"/>
+        ${svgBuracoNegro(0.95)}
+        <text x="100" y="186" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd23f" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">SUPERNOVA!</text>
+      </svg>`;
+    }
+
+    // Avançado, de primeira: foguete saindo da Terra com alguém na janela
+    function animacaoFoguete() {
+      return `<svg viewBox="0 0 220 220">
+        <rect width="220" height="220" rx="14" fill="#0c2a55"/>
+        <circle cx="30" cy="30" r="1.5" fill="#ffffff"/><circle cx="190" cy="50" r="1.5" fill="#ffffff"/>
+        <circle cx="160" cy="20" r="1" fill="#ffffff"/><circle cx="50" cy="90" r="1" fill="#ffffff"/>
+        <circle cx="200" cy="120" r="1.2" fill="#ffffff"/><circle cx="20" cy="140" r="1.2" fill="#ffffff"/>
+        <!-- Terra lá embaixo -->
+        <circle cx="110" cy="300" r="110" fill="#1c4f96"/>
+        <path d="M30 230 Q60 200 90 214 Q110 222 130 206 Q160 196 186 224" fill="#3d8f12"/>
+        <g class="foguete">
+          <!-- Fogo -->
+          <path class="fogo" d="M100 170 L110 200 L120 170 Z" fill="#ff8a1f"/>
+          <!-- Corpo do foguete -->
+          <path d="M110 60 Q128 90 126 170 H94 Q92 90 110 60 Z" fill="#ffffff" stroke="#0c2a55" stroke-width="2"/>
+          <path d="M94 140 L82 172 L95 166 Z M126 140 L138 172 L125 166 Z" fill="#d62828" stroke="#0c2a55" stroke-width="1.5"/>
+          <!-- Janela com o astronauta -->
+          <circle cx="110" cy="104" r="14" fill="#7cc4ff" stroke="#0c2a55" stroke-width="2"/>
+          <circle cx="110" cy="102" r="7" fill="#c98b5e"/>
+          <path d="M106 104 Q110 107 114 104" fill="none" stroke="#0c2a55" stroke-width="1.2"/>
+          <circle cx="107.5" cy="100.5" r="1" fill="#0c2a55"/><circle cx="112.5" cy="100.5" r="1" fill="#0c2a55"/>
+          <!-- Balão de fala -->
+          <g class="balao">
+            <path d="M132 70 H214 V102 H150 L138 112 L142 102 H132 Z" fill="#ffffff" stroke="#0c2a55" stroke-width="1.5"/>
+            <text x="173" y="84" text-anchor="middle" font-size="10" font-weight="900" fill="#0c2a55">Parabéns,</text>
+            <text x="173" y="96" text-anchor="middle" font-size="10" font-weight="900" fill="#0c2a55">você acertou!</text>
+          </g>
+        </g>
+      </svg>`;
+    }
+
+    // A página é sugada para dentro do buraco negro
+    async function sugarPagina() {
+      const jogo = el("telaJogo");
+      jogo.classList.add("sugada");
+      await esperar(1000);
+    }
+
+    // Errou: a alternativa escolhida explode em faíscas
+    function explodir(botao) {
+      botao.classList.add("explodindo");
+      const caixa = botao.getBoundingClientRect();
+      const cores = ["#ffd23f", "#ff8a1f", "#d62828", "#ffffff"];
+      for (let i = 0; i < 16; i++) {
+        const faisca = document.createElement("span");
+        faisca.className = "faisca";
+        const angulo = (i / 16) * Math.PI * 2;
+        const distancia = 60 + Math.random() * 60;
+        faisca.style.left = caixa.left + caixa.width / 2 + "px";
+        faisca.style.top = caixa.top + caixa.height / 2 + "px";
+        faisca.style.background = cores[i % cores.length];
+        faisca.style.setProperty("--dx", Math.cos(angulo) * distancia + "px");
+        faisca.style.setProperty("--dy", Math.sin(angulo) * distancia + "px");
+        document.body.appendChild(faisca);
+        setTimeout(() => faisca.remove(), 800);
+      }
+      setTimeout(() => botao.classList.add("explodiu"), 500);
+    }
+
+    // ===== Pontuação (igual em todos os jogos do Fliperama) =====
+    // Acerto de primeira: 100 pontos. Acerto depois de errar: 50 pontos.
+    // Bônus de rapidez: até +50, perdendo 1 ponto a cada segundo de demora.
+    // (É isso que faz "quanto menos tempo, mais pontos", como o Grupo 4 pediu.)
+    const PONTOS_ACERTO_PRIMEIRA = 100;
+    const PONTOS_ACERTO_DEPOIS = 50;
+    const BONUS_MAXIMO = 50;
+    const BONUS_PERDE_POR_SEGUNDO = 1;
+
+    function calcularPontos(acertouDePrimeira, segundosNaPergunta) {
+      const base = acertouDePrimeira ? PONTOS_ACERTO_PRIMEIRA : PONTOS_ACERTO_DEPOIS;
+      const bonus = Math.max(0, BONUS_MAXIMO - BONUS_PERDE_POR_SEGUNDO * segundosNaPergunta);
+      return { base, bonus, total: base + bonus };
+    }
+
+    // Mensagem de acerto com os pontos ganhos
+    function mensagemDePontos(acertouDePrimeira, ganho) {
+      const inicio = acertouDePrimeira ? "Acertou! Na primeira!" : "Acertou! Agora foi.";
+      const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
+      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Cronômetro =====
+
+    function tempoPassado() {
+      return Math.floor((Date.now() - inicio) / 1000);
+    }
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      return min + ":" + String(seg).padStart(2, "0");
+    }
+
+    function ligarCronometro() {
+      inicio = Date.now();
+      el("relogio").textContent = "0:00";
+      cronometro = setInterval(() => {
+        el("relogio").textContent = formatarTempo(tempoPassado());
+      }, 1000);
+    }
+
+    function desligarCronometro() {
+      clearInterval(cronometro);
+      return tempoPassado();
+    }
+
+    // ===== Rodadas =====
+    function novaRodada() {
+      rodada++;
+      errouNestaRodada = false;
+      perguntaAtual = partida[rodada - 1];
+
+      el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      el("pergunta").textContent = perguntaAtual.texto;
+      el("mensagem").hidden = true;
+      el("explicacao").hidden = true;
+
+      // Cria os botões de resposta, em ordem misturada
+      const opcoes = el("opcoes");
+      opcoes.innerHTML = "";
+      embaralhar([perguntaAtual.certa, ...perguntaAtual.erradas]).forEach((texto) => {
+        const botao = document.createElement("button");
+        botao.className = "botao opcao";
+        botao.textContent = texto;
+        botao.addEventListener("click", () => responder(botao, texto));
+        opcoes.appendChild(botao);
+      });
+
+      // A nova pergunta aparece crescendo
+      const jogo = el("telaJogo");
+      jogo.classList.remove("sugada");
+      jogo.classList.add("surgindo");
+      setTimeout(() => jogo.classList.remove("surgindo"), 450);
+      inicioPergunta = Date.now();
+    }
+
+    async function responder(botao, texto) {
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+
+      if (texto !== perguntaAtual.certa) {
+        // Errou: a alternativa explode e a pessoa tenta de novo
+        errouNestaRodada = true;
+        botao.disabled = true;
+        explodir(botao);
+        mensagem.className = "mensagem mensagem--erro";
+        mensagem.textContent = `Explodiu! "${texto}" não é a resposta. Tente de novo.`;
+        return;
+      }
+
+      // Acertou!
+      const dePrimeira = !errouNestaRodada;
+      if (dePrimeira) acertos++;
+      const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
+      const ganho = calcularPontos(dePrimeira, segundos);
+      pontos += ganho.total;
+      el("placar").textContent = pontos;
+      botao.classList.add("opcao--certa");
+      el("opcoes").querySelectorAll("button").forEach((b) => (b.disabled = true));
+      mensagem.className = "mensagem mensagem--acerto";
+      mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
+      el("explicacao").textContent = perguntaAtual.explicacao;
+      el("explicacao").hidden = false;
+
+      // Tempo para ler a mensagem e a explicação
+      await esperar(2200);
+
+      const efeito = el("efeito");
+      if (dePrimeira && nivel === "avancado") {
+        // Avançado, de primeira: o foguete decola
+        efeito.innerHTML = animacaoFoguete();
+        await esperar(2800);
+      } else if (dePrimeira) {
+        // De primeira: a estrela explode, vira buraco negro e suga a página
+        efeito.innerHTML = animacaoSupernova();
+        await esperar(1300);
+        await sugarPagina();
+      } else {
+        // Depois de errar: o buraco negro suga a página
+        efeito.innerHTML = animacaoBuracoNegro();
+        await esperar(400);
+        await sugarPagina();
+      }
+      efeito.innerHTML = "";
+
+      // Passa sozinho para a próxima pergunta (ou para o resultado)
+      if (rodada < TOTAL_PERGUNTAS) novaRodada();
+      else mostrarFinal();
+    }
+
+    function mostrarFinal() {
+      const segundos = desligarCronometro();
+      el("telaJogo").classList.remove("sugada");
+      el("telaJogo").hidden = true;
+      el("telaFinal").hidden = false;
+      el("tituloFinal").textContent =
+        acertos >= 8 ? "Você é um astro!" : acertos >= 5 ? "Mandou bem!" : "Bora estudar o céu!";
+      el("textoFinal").innerHTML =
+        `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} de primeira.`;
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      el("tempoFinal").textContent =
+        "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      // Ranking: mostra a caixa para salvar e o ranking deste nível
+      tempoDaPartida = segundos;
+      el("nick").value = "";
+      el("linhaRanking").hidden = false;
+      el("caixaRanking").hidden = false;
+      el("mensagemRanking").hidden = true;
+      el("tituloRankingFinal").textContent = `Ranking · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel);
+    }
+
+    // ===== Ranking =====
+
+    function salvarNoRanking() {
+      const msg = el("mensagemRanking");
+      const conferido = Ranking.validarNick(el("nick").value);
+      msg.hidden = false;
+      if (!conferido.ok) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = conferido.erro;
+        return;
+      }
+      const nick = conferido.nick;
+      const r = Ranking.salvar({
+        jogo: JOGO_ID, nomeDoJogo: NOME_DO_JOGO, nivel, nick, pontos, tempo: tempoDaPartida,
+      });
+      if (!r.gravou) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = "Não deu para salvar neste navegador.";
+        return;
+      }
+      msg.className = "mensagem mensagem--acerto";
+      if (r.recorde && r.anterior) msg.textContent = `Novo recorde, ${nick}! Antes eram ${r.anterior.pontos} pontos.`;
+      else if (r.recorde) msg.textContent = `Pronto, ${nick}! Você entrou no ranking.`;
+      else msg.textContent = `Boa, ${nick}! Seu recorde continua ${r.atual.pontos} pontos.`;
+      el("linhaRanking").hidden = true; // salva só uma vez por partida
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel, nick);
+    }
+
+    // Abre a tela do ranking na aba do nível escolhido
+    function abrirRanking(nivelDaAba) {
+      document.querySelectorAll(".aba").forEach((aba) => {
+        aba.setAttribute("aria-selected", aba.dataset.aba === nivelDaAba ? "true" : "false");
+      });
+      Ranking.desenharTabela(el("tabelaRanking"), JOGO_ID, nivelDaAba);
+    }
+
+    el("salvarRanking").addEventListener("click", salvarNoRanking);
+    el("nick").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") salvarNoRanking();
+    });
+    el("pularRanking").addEventListener("click", () => {
+      el("caixaRanking").hidden = true;
+    });
+    el("verRanking").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaRanking").hidden = false;
+      abrirRanking(nivel);
+    });
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => abrirRanking(aba.dataset.aba));
+    });
+    el("voltarDoRanking").addEventListener("click", () => {
+      el("telaRanking").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    function comecar() {
+      // Sorteia 10 perguntas diferentes do nível escolhido
+      partida = embaralhar(PERGUNTAS[nivel]).slice(0, TOTAL_PERGUNTAS);
+      rodada = 0;
+      acertos = 0;
+      pontos = 0;
+      el("placar").textContent = "0";
+      el("telaInicio").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaJogo").hidden = false;
+      ligarCronometro();
+      novaRodada();
+    }
+
+    // Botões de nível: guardam o nível escolhido e começam o jogo
+    document.querySelectorAll(".nivel").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        nivel = botao.dataset.nivel;
+        comecar();
+      });
+    });
+
+    el("denovo").addEventListener("click", comecar);
+    el("mudarNivel").addEventListener("click", () => {
+      el("telaFinal").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+  </script>
 </body>
 </html>
