@@ -261,6 +261,60 @@
       40%      { transform: scale(0.96, 1.04); }
     }
 
+    /* ===== Bola isolada no pênalti (pedido do Grupo 1, prompt 4) ===== */
+    /* Errou: a bola sobe por cima do travessão e vai embora */
+    .cena-gol--erro .bola-gol {
+      animation: isolar 0.8s cubic-bezier(0.2, 0.6, 0.4, 1) 0.25s both;
+    }
+
+    @keyframes isolar {
+      0%   { transform: translate(0, 0); }
+      50%  { transform: translate(72px, -96px); }
+      100% { transform: translate(140px, -150px); opacity: 0; }
+    }
+
+    /* O goleiro só olha a bola passar, e a rede fica parada */
+    .cena-gol--erro .goleiro,
+    .cena-gol--erro .rede-gol {
+      animation: none;
+    }
+
+    /* ===== Tempo para responder (pedido do Grupo 1, prompt 4) ===== */
+    .contagem {
+      flex-basis: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .contagem__trilho {
+      height: 0.9rem;
+      border-radius: 999px;
+      background: var(--linha-piso-claro);
+      overflow: hidden;
+    }
+
+    .contagem__barra {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--acerto-linha);
+      transition: width 0.1s linear;
+    }
+
+    .contagem__barra.pouco {
+      background: var(--erro-linha);
+    }
+
+    .contagem__numero {
+      min-width: 6.5rem;
+      margin: 0;
+      font-weight: 900;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
     .cena-gol .grito-gol {
       transform-box: fill-box;
       transform-origin: center;
@@ -445,6 +499,7 @@
           </button>
         </div>
         <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50</p>
+        <p class="regras">Tempo para cada pergunta: Fácil 20 s · Médio 30 s · Difícil 45 s</p>
         <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
       </div>
 
@@ -468,6 +523,11 @@
           <div class="jogo__placares">
             <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
             <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+          <!-- Tempo para responder esta pergunta (muda com o nível) -->
+          <div class="contagem">
+            <div class="contagem__trilho" aria-hidden="true"><div class="contagem__barra" id="barraTempo"></div></div>
+            <p class="contagem__numero" id="segundosRestantes">20 s</p>
           </div>
         </div>
 
@@ -872,7 +932,7 @@
         texto: `Num prato há <strong>${total} ${comida.nome}</strong>. Você comeu <strong>${fr(k, d)}</strong> deles. ` +
           (sobrou ? "Quantos <strong>sobraram</strong>?" : `Quantos ${comida.nome} você <strong>comeu</strong>?`),
         desenho: desenharPrato(d, m, comida.tipo),
-        legenda: `Cada fileira é ${fr(1, d)} do prato.`,
+        legenda: `<span>Cada fileira é ${fr(1, d)} do prato.</span>`,
         resposta,
         erradas: [parte, sobrou ? k * m : (d - k) * m, resposta + parte, resposta - parte,
           total, resposta + 1, resposta - 1, k * d, total - k],
@@ -1080,8 +1140,9 @@
 
     // ===== Gol! (pedido do Grupo 1, prompt 3) =====
     // Um jogador chuta a bola no canto do gol e o goleiro pula, mas não alcança.
-    function desenharGol() {
-      return `<svg viewBox="0 0 260 140" aria-hidden="true">
+    // errou = true: o jogador isola a bola por cima do gol (pedido do Grupo 1, prompt 4)
+    function desenharGol(errou = false) {
+      return `<svg class="${errou ? "cena-gol--erro" : ""}" viewBox="0 0 260 140" aria-hidden="true">
         <!-- Gramado -->
         <rect x="0" y="116" width="260" height="24" rx="4" fill="#5cb84a"/>
         <line x1="0" y1="117" x2="260" y2="117" stroke="#ffffff" stroke-width="2"/>
@@ -1116,8 +1177,53 @@
         </g>
         <!-- Grito -->
         <text class="grito-gol" x="96" y="38" text-anchor="middle" font-size="30" font-weight="900"
-              fill="#ffd23f" stroke="#0c2a55" stroke-width="2" paint-order="stroke">GOL!</text>
+              fill="${errou ? "#d62828" : "#ffd23f"}" stroke="#0c2a55" stroke-width="2" paint-order="stroke">${errou ? "ISOLOU!" : "GOL!"}</text>
       </svg>`;
+    }
+
+    // ===== Tempo para responder (pedido do Grupo 1, prompt 4) =====
+    // Fácil tem pouco tempo e Difícil tem mais tempo, porque as contas são maiores.
+    const SEGUNDOS_POR_NIVEL = { facil: 20, medio: 30, dificil: 45 };
+    let contagem = null;
+
+    function ligarContagem() {
+      clearInterval(contagem);
+      atualizarContagem();
+      contagem = setInterval(atualizarContagem, 100);
+    }
+
+    function pararContagem() {
+      clearInterval(contagem);
+    }
+
+    function atualizarContagem() {
+      const limite = SEGUNDOS_POR_NIVEL[nivel];
+      const faltam = Math.max(0, limite - (Date.now() - inicioPergunta) / 1000);
+      const barra = el("barraTempo");
+      barra.style.width = (faltam / limite) * 100 + "%";
+      barra.classList.toggle("pouco", faltam <= 5);
+      el("segundosRestantes").textContent = `Faltam ${Math.ceil(faltam)} s`;
+      if (faltam <= 0) tempoEsgotado();
+    }
+
+    // Acabou o tempo: a bola é isolada, aparece a resposta certa e não ganha pontos
+    function tempoEsgotado() {
+      pararContagem();
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+      mensagem.className = "mensagem mensagem--erro";
+      mensagem.textContent = `O tempo acabou! A resposta era ${emTexto(perguntaAtual.resposta)}. Nesta não ganhou pontos.`;
+      el("cenaGol").innerHTML = desenharGol(true);
+      el("opcoes").querySelectorAll("button").forEach((b) => {
+        if (mesmoValor(b.valor, perguntaAtual.resposta)) b.classList.add("opcao--certa");
+        b.disabled = true;
+      });
+      el("explicacao").innerHTML = `<span class="explicacao__titulo">Entenda a conta:</span>${perguntaAtual.explicacao}`;
+      el("explicacao").hidden = false;
+      const proxima = el("proxima");
+      proxima.textContent = rodada < TOTAL_PERGUNTAS ? "Próxima pergunta" : "Ver resultado";
+      proxima.hidden = false;
+      proxima.focus();
     }
 
     // ===== Cronômetro =====
@@ -1174,9 +1280,14 @@
         const botao = document.createElement("button");
         botao.className = "botao opcao";
         botao.innerHTML = mostrar(valor);
+        botao.valor = valor;
         botao.addEventListener("click", () => responder(botao, valor));
         opcoes.appendChild(botao);
       });
+
+      // O tempo da pergunta começa agora
+      inicioPergunta = Date.now();
+      ligarContagem();
     }
 
     function responder(botao, valor) {
@@ -1185,6 +1296,7 @@
 
       if (mesmoValor(valor, perguntaAtual.resposta)) {
         // Acertou!
+        pararContagem();
         const dePrimeira = !errouNestaRodada;
         if (dePrimeira) acertos++;
         const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
@@ -1211,12 +1323,14 @@
         errouNestaRodada = true;
         botao.classList.add("opcao--errada");
         botao.disabled = true;
+        el("cenaGol").innerHTML = desenharGol(true);   // isolou o pênalti!
         mensagem.className = "mensagem mensagem--erro";
-        mensagem.textContent = `Ainda não! ${emTexto(valor)} não é a resposta. Tente de novo.`;
+        mensagem.textContent = `Isolou! ${emTexto(valor)} não é a resposta. Tente de novo.`;
       }
     }
 
     function mostrarFinal() {
+      pararContagem();
       const segundos = desligarCronometro();
       el("telaJogo").hidden = true;
       el("telaFinal").hidden = false;
