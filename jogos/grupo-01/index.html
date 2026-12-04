@@ -215,69 +215,156 @@
       height: auto;
     }
 
-    /* A perna do jogador chuta */
+    /* O jogador dá dois passinhos e chuta */
+    .cena-gol .jogador-gol {
+      animation: corrida 0.3s ease-out both;
+    }
+
+    @keyframes corrida {
+      from { transform: translateX(-14px); }
+      to   { transform: translateX(0); }
+    }
+
     .cena-gol .perna-chute {
       transform-box: view-box;
       transform-origin: 46px 104px;
-      animation: chutar 0.35s ease-in both;
+      animation: chutar 0.38s cubic-bezier(0.5, 0, 0.2, 1) 0.12s both;
     }
 
     @keyframes chutar {
-      0%   { transform: rotate(35deg); }
-      100% { transform: rotate(-55deg); }
+      0%   { transform: rotate(0); }
+      45%  { transform: rotate(45deg); }     /* puxa a perna para trás */
+      100% { transform: rotate(-60deg); }    /* e chuta forte */
     }
 
-    /* A bola voa até o canto do gol */
+    /* Os braços balançam para dar equilíbrio */
+    .cena-gol .bracos-jogador {
+      transform-box: view-box;
+      transform-origin: 44px 86px;
+      animation: equilibrio 0.38s ease-in-out 0.12s both;
+    }
+
+    @keyframes equilibrio {
+      0%, 100% { transform: rotate(0); }
+      50%      { transform: rotate(-12deg); }
+    }
+
+    /* A bola faz uma curva até o canto do gol, girando */
     .cena-gol .bola-gol {
-      animation: chute 0.7s cubic-bezier(0.2, 0.6, 0.4, 1) 0.25s both;
+      animation: chute 0.62s cubic-bezier(0.15, 0.7, 0.35, 1) 0.36s both;
     }
 
     @keyframes chute {
       0%   { transform: translate(0, 0); }
-      60%  { transform: translate(85px, -66px); }
-      100% { transform: translate(104px, -58px); }
+      55%  { transform: translate(78px, -64px); }
+      85%  { transform: translate(102px, -60px); }
+      100% { transform: translate(106px, -54px); }   /* a rede segura a bola */
     }
 
-    /* O goleiro pula para o lado errado */
+    .cena-gol .bola-gol__giro {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: girar-bola 0.62s linear 0.36s both;
+    }
+
+    @keyframes girar-bola {
+      to { transform: rotate(720deg); }
+    }
+
+    /* A sombra da bola anda no chão e fica fraquinha quando a bola sobe */
+    .cena-gol .sombra-bola {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sombra-chute 0.62s cubic-bezier(0.15, 0.7, 0.35, 1) 0.36s both;
+    }
+
+    @keyframes sombra-chute {
+      0%   { transform: translateX(0) scale(1); opacity: 0.3; }
+      55%  { transform: translateX(78px) scale(0.5); opacity: 0.12; }
+      100% { transform: translateX(106px) scale(0.6); opacity: 0.15; }
+    }
+
+    /* O goleiro se estica todo para o lado errado */
     .cena-gol .goleiro {
       transform-box: view-box;
       transform-origin: 196px 116px;
-      animation: pulo-goleiro 0.45s ease-out 0.45s both;
+      animation: pulo-goleiro 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) 0.48s both;
     }
 
     @keyframes pulo-goleiro {
       0%   { transform: translate(0, 0) rotate(0); }
-      100% { transform: translate(14px, -4px) rotate(55deg); }
+      30%  { transform: translate(2px, 2px) rotate(0); }     /* agacha para pegar impulso */
+      100% { transform: translate(16px, -6px) rotate(62deg); }
     }
 
-    /* A rede estufa com a bola */
+    .cena-gol .bracos-goleiro {
+      transform-box: view-box;
+      transform-origin: 196px 80px;
+      animation: esticar-bracos 0.45s ease-out 0.48s both;
+    }
+
+    @keyframes esticar-bracos {
+      to { transform: scale(1.15, 1.25); }
+    }
+
+    /* A rede estufa e balança quando a bola entra */
     .cena-gol .rede-gol {
       transform-box: view-box;
-      transform-origin: 160px 80px;
-      animation: estufar 0.4s ease-out 0.85s both;
+      transform-origin: 232px 84px;
+      animation: estufar 0.6s ease-out 0.86s both;
     }
 
     @keyframes estufar {
-      0%, 100% { transform: scale(1); }
-      40%      { transform: scale(0.96, 1.04); }
+      0%   { transform: scale(1); }
+      30%  { transform: scale(1.06, 1.02); }
+      60%  { transform: scale(0.98, 1); }
+      100% { transform: scale(1); }
+    }
+
+    /* A torcida pula na hora do gol */
+    .cena-gol .torcedor-ponto {
+      animation: torcida-pula 0.25s ease-in-out 0.95s 4 alternate;
+    }
+
+    @keyframes torcida-pula {
+      to { transform: translateY(-2px); }
     }
 
     /* ===== Bola isolada no pênalti (pedido do Grupo 1, prompt 4) ===== */
     /* Errou: a bola sobe por cima do travessão e vai embora */
     .cena-gol--erro .bola-gol {
-      animation: isolar 0.8s cubic-bezier(0.2, 0.6, 0.4, 1) 0.25s both;
+      animation: isolar 0.8s cubic-bezier(0.2, 0.6, 0.4, 1) 0.36s both;
     }
 
     @keyframes isolar {
-      0%   { transform: translate(0, 0); }
-      50%  { transform: translate(72px, -96px); }
-      100% { transform: translate(140px, -150px); opacity: 0; }
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(72px, -96px) scale(0.85); }
+      100% { transform: translate(140px, -150px) scale(0.6); opacity: 0; }
     }
 
-    /* O goleiro só olha a bola passar, e a rede fica parada */
+    .cena-gol--erro .sombra-bola {
+      animation: sombra-isolar 0.8s ease-out 0.36s both;
+    }
+
+    @keyframes sombra-isolar {
+      to { transform: translateX(110px) scale(0.3); opacity: 0; }
+    }
+
+    /* O goleiro só olha a bola passar, a rede e a torcida ficam paradas */
     .cena-gol--erro .goleiro,
-    .cena-gol--erro .rede-gol {
+    .cena-gol--erro .bracos-goleiro,
+    .cena-gol--erro .rede-gol,
+    .cena-gol--erro .torcedor-ponto {
       animation: none;
+    }
+
+    /* O jogador põe as mãos na cabeça */
+    .cena-gol--erro .bracos-jogador {
+      animation: maos-na-cabeca 0.3s ease-out 0.9s both;
+    }
+
+    @keyframes maos-na-cabeca {
+      to { transform: rotate(-150deg) translate(-2px, 6px); }
     }
 
     /* ===== Tempo para responder (pedido do Grupo 1, prompt 4) ===== */
@@ -1143,43 +1230,100 @@
     // Um jogador chuta a bola no canto do gol e o goleiro pula, mas não alcança.
     // errou = true: o jogador isola a bola por cima do gol (pedido do Grupo 1, prompt 4)
     function desenharGol(errou = false) {
+      // Mesmo desenho para o gol (acerto) e para a bola isolada (erro); só a animação muda.
       return `<svg class="${errou ? "cena-gol--erro" : ""}" viewBox="0 0 260 140" aria-hidden="true">
-        <!-- Gramado -->
-        <rect x="0" y="116" width="260" height="24" rx="4" fill="#5cb84a"/>
-        <line x1="0" y1="117" x2="260" y2="117" stroke="#ffffff" stroke-width="2"/>
-        <!-- Rede do gol -->
-        <g class="rede-gol">
-          <path d="M150 40 H244 V116 M150 40 L158 50 H236 L244 40 M158 50 V116 M236 50 V116" fill="none" stroke="#b9cdea" stroke-width="1.5"/>
-          <path d="M170 50 V116 M184 50 V116 M198 50 V116 M212 50 V116 M226 50 V116 M158 64 H236 M158 78 H236 M158 92 H236 M158 106 H236"
-                fill="none" stroke="#b9cdea" stroke-width="1"/>
-        </g>
-        <!-- Traves -->
-        <path d="M150 117 V40 H244 V117" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M150 117 V40 H244 V117" fill="none" stroke="#0c2a55" stroke-width="1"/>
-        <!-- Goleiro (camisa amarela) -->
-        <g class="goleiro">
-          <circle cx="196" cy="70" r="7" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.5"/>
-          <rect x="189" y="78" width="14" height="20" rx="4" fill="#ffd23f" stroke="#0c2a55" stroke-width="1.5"/>
-          <path d="M189 82 L178 72 M203 82 L214 72" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
-          <path d="M192 98 L189 116 M200 98 L203 116" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
-        </g>
-        <!-- Jogador (camisa azul) -->
-        <g>
-          <circle cx="44" cy="74" r="8" fill="#c98b5e" stroke="#0c2a55" stroke-width="1.5"/>
-          <rect x="36" y="83" width="16" height="22" rx="4" fill="#1c4f96" stroke="#0c2a55" stroke-width="1.5"/>
-          <path d="M37 88 L26 98 M51 88 L62 80" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
-          <path d="M42 104 L38 116" stroke="#0c2a55" stroke-width="3.5" stroke-linecap="round"/>
-          <path class="perna-chute" d="M46 104 L50 116" stroke="#0c2a55" stroke-width="3.5" stroke-linecap="round"/>
-        </g>
-        <!-- Bola -->
-        <g class="bola-gol">
-          <circle cx="62" cy="110" r="6" fill="#ffffff" stroke="#0c2a55" stroke-width="1.5"/>
-          <path d="M59 108 L62 106 L65 108 L64 112 L60 112 Z" fill="#0c2a55"/>
+        <defs>
+          <linearGradient id="golGrama" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3f9a3a"/><stop offset="100%" stop-color="#2d7a2a"/></linearGradient>
+          <linearGradient id="golArquibancada" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0c2a55"/><stop offset="100%" stop-color="#1c4f96"/></linearGradient>
+          <linearGradient id="golTrave" x1="0" x2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#c9d3e0"/></linearGradient>
+          <radialGradient id="golBola" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e6ebf2"/><stop offset="100%" stop-color="#9aa6b8"/></radialGradient>
+          <linearGradient id="golCamisaAzul" x1="0" x2="1"><stop offset="0%" stop-color="#2a66c2"/><stop offset="100%" stop-color="#143d78"/></linearGradient>
+          <linearGradient id="golCamisaAmarela" x1="0" x2="1"><stop offset="0%" stop-color="#ffe066"/><stop offset="100%" stop-color="#e0a800"/></linearGradient>
+          <pattern id="golRede" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M0 0 H7 M0 0 V7" stroke="#e8eef6" stroke-width="0.8" fill="none"/>
+          </pattern>
+          <clipPath id="golQuadro"><rect width="260" height="140" rx="10"/></clipPath>
+        </defs>
+        <g clip-path="url(#golQuadro)">
+          <!-- Arquibancada com a torcida (pontinhos coloridos) -->
+          <rect width="260" height="44" fill="url(#golArquibancada)"/>
+          ${torcidaDoEstadio()}
+          <rect y="40" width="260" height="4" fill="#ffd23f"/>
+          <!-- Gramado com as faixas do cortador de grama -->
+          <rect y="44" width="260" height="96" fill="url(#golGrama)"/>
+          <path d="M0 44 H40 L20 140 H0 Z M80 44 H120 L110 140 H60 Z M160 44 H200 L220 140 H170 Z M240 44 H260 V140 H250 Z" fill="#ffffff" opacity="0.06"/>
+          <!-- Linhas da grande área e marca do pênalti -->
+          <path d="M120 117 H260 M132 117 L140 66" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+          <ellipse cx="62" cy="117" rx="3" ry="1" fill="#ffffff"/>
+          <!-- Rede do gol (fundo) -->
+          <g class="rede-gol">
+            <path d="M150 40 L162 52 H232 L244 40 Z" fill="url(#golRede)"/>
+            <rect x="162" y="52" width="70" height="64" fill="url(#golRede)"/>
+            <path d="M150 40 L162 52 V116 L150 117 Z M244 40 L232 52 V116 L244 117 Z" fill="url(#golRede)" opacity="0.8"/>
+          </g>
+          <!-- Traves (com sombra de um lado, para parecer redonda) -->
+          <path d="M150 117 V40 H244 V117" fill="none" stroke="url(#golTrave)" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M152 117 V42 H242 V117" fill="none" stroke="#9aa6b8" stroke-width="1" opacity="0.7"/>
+          <!-- Goleiro (camisa amarela, luvas verdes) -->
+          <ellipse cx="196" cy="117" rx="10" ry="2" fill="#000000" opacity="0.25"/>
+          <g class="goleiro">
+            <path d="M192 98 L189 116 M200 98 L203 116" stroke="#0c2a55" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="189" y="96" width="14" height="6" rx="2" fill="#0c2a55"/>
+            <rect x="189" y="78" width="14" height="20" rx="4" fill="url(#golCamisaAmarela)" stroke="#0c2a55" stroke-width="1.2"/>
+            <g class="bracos-goleiro">
+              <path d="M189 82 L178 72 M203 82 L214 72" stroke="#e0a800" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="178" cy="71" r="3" fill="#3d8f12"/><circle cx="214" cy="71" r="3" fill="#3d8f12"/>
+            </g>
+            <circle cx="196" cy="70" r="7" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.2"/>
+            <path d="M190 67 Q196 61 202 67" fill="#5a3220"/>
+          </g>
+          <!-- Jogador (camisa azul, número 1) -->
+          <ellipse cx="44" cy="117" rx="11" ry="2" fill="#000000" opacity="0.25"/>
+          <g class="jogador-gol">
+            <path d="M42 104 L38 116" stroke="#f2c09a" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M38 114 L34 117" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
+            <rect x="37" y="100" width="14" height="6" rx="2" fill="#ffffff" stroke="#0c2a55" stroke-width="0.8"/>
+            <rect x="36" y="83" width="16" height="20" rx="4" fill="url(#golCamisaAzul)" stroke="#0c2a55" stroke-width="1.2"/>
+            <text x="44" y="97" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">1</text>
+            <g class="bracos-jogador">
+              <path d="M37 88 L26 98 M51 88 L62 80" stroke="#c98b5e" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <circle cx="44" cy="74" r="8" fill="#c98b5e" stroke="#0c2a55" stroke-width="1.2"/>
+            <path d="M36.5 71 Q44 63 51.5 71" fill="#2b1a10"/>
+            <g class="perna-chute">
+              <path d="M46 104 L50 116" stroke="#c98b5e" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M49 114 L54 117" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+          <!-- Sombra da bola no chão -->
+          <ellipse class="sombra-bola" cx="62" cy="117" rx="6" ry="1.6" fill="#000000" opacity="0.3"/>
+          <!-- Bola (gira enquanto voa) -->
+          <g class="bola-gol">
+            <g class="bola-gol__giro">
+              <circle cx="62" cy="110" r="6" fill="url(#golBola)" stroke="#5b667a" stroke-width="0.8"/>
+              <path d="M60 108 L62 106.6 L64 108 L63.2 110.4 L60.8 110.4 Z" fill="#0c2a55"/>
+              <path d="M57 111 L59 112.5 M67 111 L65 112.5 M62 115.5 V113.5" stroke="#0c2a55" stroke-width="0.8"/>
+            </g>
+          </g>
         </g>
         <!-- Grito -->
-        <text class="grito-gol" x="96" y="38" text-anchor="middle" font-size="30" font-weight="900"
-              fill="${errou ? "#d62828" : "#ffd23f"}" stroke="#0c2a55" stroke-width="2" paint-order="stroke">${errou ? "ISOLOU!" : "GOL!"}</text>
+        <text class="grito-gol" x="96" y="36" text-anchor="middle" font-size="30" font-weight="900"
+              fill="${errou ? "#ff5a5a" : "#ffd23f"}" stroke="#0c2a55" stroke-width="2.5" paint-order="stroke">${errou ? "ISOLOU!" : "GOL!"}</text>
       </svg>`;
+    }
+
+    // Torcida na arquibancada: pontinhos de várias cores (sempre no mesmo lugar)
+    function torcidaDoEstadio() {
+      const cores = ["#ffd23f", "#ffffff", "#ff8f8f", "#8fe04f", "#7cc4ff"];
+      let s = "";
+      for (let fileira = 0; fileira < 4; fileira++) {
+        for (let i = 0; i < 37; i++) {
+          const x = 4 + i * 7 + (fileira % 2) * 3.5;
+          const y = 8 + fileira * 8;
+          s += `<circle class="torcedor-ponto" cx="${x}" cy="${y}" r="2.2" fill="${cores[(i * 7 + fileira * 3) % cores.length]}" opacity="0.85"/>`;
+        }
+      }
+      return s;
     }
 
     // ===== Tempo para responder (pedido do Grupo 1, prompt 4) =====

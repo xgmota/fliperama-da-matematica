@@ -233,6 +233,42 @@
       to   { transform: translateX(1px); }
     }
 
+    /* A aura pulsa enquanto o personagem junta força */
+    .cena .aura {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: aura 0.35s ease-in-out 4 alternate both;
+    }
+
+    @keyframes aura {
+      from { transform: scale(0.85); opacity: 0.6; }
+      to   { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Faíscas que voam junto com o raio */
+    .cena .faisca-energia {
+      animation: faisca-energia 0.5s ease-out both;
+    }
+
+    @keyframes faisca-energia {
+      from { transform: translateX(-20px); opacity: 0; }
+      40%  { opacity: 1; }
+      to   { transform: translateX(30px); opacity: 0; }
+    }
+
+    /* Linhas de drama em volta do rival */
+    .cena .drama {
+      transform-box: view-box;
+      transform-origin: 130px 62px;
+      animation: drama 1.2s linear both;
+    }
+
+    @keyframes drama {
+      from { transform: rotate(0) scale(0.8); opacity: 0; }
+      20%  { opacity: 1; }
+      to   { transform: rotate(25deg) scale(1.05); opacity: 1; }
+    }
+
     /* Errou: o rival grita para o céu e o grito treme */
     .cena .rival {
       transform-box: fill-box;
@@ -585,63 +621,115 @@
     // ===== Herói e rival (pedido do Grupo 2, prompt 3) =====
     // Personagens inventados para o jogo (inspirados em desenho animado de luta).
 
-    // Acertou: o herói solta uma onda de energia
-    function desenharHeroi() {
-      return `<svg viewBox="0 0 260 140" aria-hidden="true">
-        <g class="heroi">
-          <!-- Cabelo espetado -->
-          <path d="M30 40 L22 18 L36 30 L38 8 L48 28 L58 10 L60 32 L74 22 L66 42 Z" fill="#0c2a55"/>
-          <!-- Rosto -->
-          <circle cx="48" cy="46" r="13" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.5"/>
-          <path d="M42 42 L47 44 M54 42 L49 44" stroke="#0c2a55" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="44" cy="47" r="1.6" fill="#0c2a55"/><circle cx="53" cy="47" r="1.6" fill="#0c2a55"/>
-          <path d="M44 54 H53" stroke="#0c2a55" stroke-width="1.8" stroke-linecap="round"/>
-          <!-- Corpo (roupa azul com faixa amarela) -->
-          <path d="M34 60 H62 L66 96 H30 Z" fill="#1c4f96" stroke="#0c2a55" stroke-width="1.5"/>
-          <rect x="31" y="84" width="34" height="6" fill="#ffd23f" stroke="#0c2a55" stroke-width="1"/>
-          <!-- Braços esticados para a frente -->
-          <path d="M60 66 L82 76 M58 74 L82 82" stroke="#f2c09a" stroke-width="6" stroke-linecap="round"/>
-          <path d="M60 66 L82 76 M58 74 L82 82" stroke="#0c2a55" stroke-width="1" stroke-linecap="round" fill="none"/>
-          <!-- Pernas -->
-          <path d="M38 96 L32 124 M58 96 L66 124" stroke="#1c4f96" stroke-width="8" stroke-linecap="round"/>
-        </g>
-        <!-- Raio de energia -->
-        <rect class="energia-raio" x="88" y="70" width="170" height="18" rx="9" fill="#7cc4ff" opacity="0.85"/>
-        <rect class="energia-raio" x="88" y="75" width="170" height="8" rx="4" fill="#ffffff"/>
-        <!-- Bola de energia nas mãos -->
-        <circle class="energia-bola" cx="88" cy="79" r="13" fill="#7cc4ff" stroke="#ffffff" stroke-width="3"/>
-        <!-- Grito -->
-        <text class="grito" x="172" y="38" text-anchor="middle" font-size="13" font-weight="900"
-              fill="#7cc4ff" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">ONDA DE ENERGIAAAA!</text>
-      </svg>`;
+    // Cada desenho ganha nomes próprios para as cores (degradês), senão o
+    // navegador pega as cores do desenho escondido da tela inicial.
+    let contadorDeDesenhos = 0;
+    function comNomesProprios(svg) {
+      const sufixo = "d" + ++contadorDeDesenhos + "_";
+      return svg.replace(/id="ah/g, `id="ah${sufixo}`).replace(/url\(#ah/g, `url(#ah${sufixo}`);
     }
 
-    // Errou: o rival aparece com os braços para cima gritando "Por quê?!"
-    function desenharRival() {
-      return `<svg viewBox="0 0 260 140" aria-hidden="true">
-        <g class="rival">
-          <!-- Cabelo em pé, como chama -->
-          <path d="M112 40 L106 12 L118 24 L122 2 L130 22 L138 2 L142 24 L154 12 L148 40 Z" fill="#0c2a55"/>
-          <!-- Rosto bravo e triste ao mesmo tempo -->
-          <circle cx="130" cy="46" r="13" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.5"/>
-          <path d="M121 39 L127 43 M139 39 L133 43" stroke="#0c2a55" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="125" cy="46" r="1.6" fill="#0c2a55"/><circle cx="135" cy="46" r="1.6" fill="#0c2a55"/>
-          <ellipse cx="130" cy="54" rx="4" ry="3.5" fill="#0c2a55"/>
-          <!-- Corpo (roupa vermelha) -->
-          <path d="M116 60 H144 L148 98 H112 Z" fill="#d62828" stroke="#0c2a55" stroke-width="1.5"/>
-          <!-- Braços para o céu, punhos fechados -->
-          <path d="M118 64 L100 34 M142 64 L160 34" stroke="#f2c09a" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="100" cy="32" r="5" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.2"/>
-          <circle cx="160" cy="32" r="5" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.2"/>
-          <!-- Pernas -->
-          <path d="M120 98 L116 126 M140 98 L144 126" stroke="#d62828" stroke-width="8" stroke-linecap="round"/>
+    // Acertou: o herói carrega a energia e solta uma onda (com brilho e faíscas)
+    function desenharHeroi() {
+      let faiscas = "";
+      for (let i = 0; i < 8; i++) {
+        const x = 110 + i * 18, y = 70 + (i % 2 ? -10 : 18);
+        faiscas += `<circle class="faisca-energia" style="animation-delay: ${0.55 + i * 0.04}s" cx="${x}" cy="${y}" r="${1.5 + (i % 3)}" fill="#e8f7ff"/>`;
+      }
+      return comNomesProprios(`<svg viewBox="0 0 260 140" aria-hidden="true">
+        <defs>
+          <radialGradient id="ahFundo" cx="25%" cy="55%" r="80%"><stop offset="0%" stop-color="#2b5fb8"/><stop offset="100%" stop-color="#0c1d40"/></radialGradient>
+          <radialGradient id="ahAura"><stop offset="0%" stop-color="#7cc4ff" stop-opacity="0.7"/><stop offset="100%" stop-color="#7cc4ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="ahBola"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#bfe6ff"/><stop offset="100%" stop-color="#3ea8ff"/></radialGradient>
+          <linearGradient id="ahRaio" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3ea8ff" stop-opacity="0.2"/><stop offset="35%" stop-color="#9fdcff"/><stop offset="50%" stop-color="#ffffff"/><stop offset="65%" stop-color="#9fdcff"/><stop offset="100%" stop-color="#3ea8ff" stop-opacity="0.2"/></linearGradient>
+          <linearGradient id="ahRoupa" x1="0" x2="1"><stop offset="0%" stop-color="#2a66c2"/><stop offset="100%" stop-color="#102f63"/></linearGradient>
+          <linearGradient id="ahCabelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b2c52"/><stop offset="100%" stop-color="#060b18"/></linearGradient>
+          <filter id="ahBrilho" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+          <clipPath id="ahQuadro"><rect width="260" height="140" rx="10"/></clipPath>
+        </defs>
+        <g clip-path="url(#ahQuadro)">
+          <rect width="260" height="140" fill="url(#ahFundo)"/>
+          <!-- Chão de pedra rachando com a força -->
+          <rect y="124" width="260" height="16" fill="#3a3f4a"/>
+          <path d="M30 124 L40 132 L36 140 M64 124 L58 133 M48 124 L52 130" stroke="#1a1d24" stroke-width="1.5" fill="none"/>
+          <!-- Aura de energia em volta do herói -->
+          <ellipse class="aura" cx="48" cy="72" rx="42" ry="58" fill="url(#ahAura)"/>
+          <g class="heroi">
+            <!-- Cabelo espetado -->
+            <path d="M30 40 L20 16 L36 30 L38 6 L48 27 L58 8 L60 31 L76 20 L66 42 Z" fill="url(#ahCabelo)"/>
+            <!-- Rosto -->
+            <circle cx="48" cy="46" r="13" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.2"/>
+            <path d="M42 42 L47 44 M54 42 L49 44" stroke="#0c2a55" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="44" cy="47" r="1.6" fill="#0c2a55"/><circle cx="53" cy="47" r="1.6" fill="#0c2a55"/>
+            <path d="M44 54 H53" stroke="#0c2a55" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Corpo (roupa azul com faixa amarela) -->
+            <path d="M34 60 H62 L66 96 H30 Z" fill="url(#ahRoupa)" stroke="#0c2a55" stroke-width="1.2"/>
+            <path d="M40 60 L48 72 L56 60" fill="none" stroke="#ffd23f" stroke-width="2"/>
+            <rect x="31" y="84" width="34" height="6" fill="#ffd23f" stroke="#0c2a55" stroke-width="0.8"/>
+            <!-- Braços esticados para a frente -->
+            <path d="M60 66 L82 76 M58 74 L82 82" stroke="#f2c09a" stroke-width="6" stroke-linecap="round"/>
+            <!-- Pernas abertas, firmes no chão -->
+            <path d="M38 96 L30 124 M58 96 L68 124" stroke="url(#ahRoupa)" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <!-- Raio de energia (brilho grande borrado + raio + miolo branco) -->
+          <rect class="energia-raio" x="88" y="64" width="176" height="30" rx="15" fill="#7cc4ff" filter="url(#ahBrilho)" opacity="0.8"/>
+          <rect class="energia-raio" x="88" y="70" width="176" height="18" rx="9" fill="url(#ahRaio)"/>
+          ${faiscas}
+          <!-- Bola de energia nas mãos -->
+          <circle class="energia-bola" cx="88" cy="79" r="20" fill="#7cc4ff" filter="url(#ahBrilho)" opacity="0.7"/>
+          <circle class="energia-bola" cx="88" cy="79" r="13" fill="url(#ahBola)"/>
         </g>
         <!-- Grito -->
-        <text class="grito-tremido" x="208" y="74" text-anchor="middle" font-size="18" font-weight="900"
-              fill="#d62828" stroke="#0c2a55" stroke-width="1.2" paint-order="stroke">POR QUÊÊÊ?!</text>
-        <text class="grito-tremido" x="50" y="74" text-anchor="middle" font-size="18" font-weight="900"
-              fill="#d62828" stroke="#0c2a55" stroke-width="1.2" paint-order="stroke">NÃÃÃO!</text>
-      </svg>`;
+        <text class="grito" x="172" y="38" text-anchor="middle" font-size="13" font-weight="900"
+              fill="#bfe6ff" stroke="#0c2a55" stroke-width="2" paint-order="stroke">ONDA DE ENERGIAAAA!</text>
+      </svg>`);
+    }
+
+    // Errou: o rival aparece com os braços para o céu gritando "Por quê?!"
+    function desenharRival() {
+      let linhas = "";
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        linhas += `<line x1="${(130 + Math.cos(a) * 60).toFixed(1)}" y1="${(62 + Math.sin(a) * 60).toFixed(1)}" x2="${(130 + Math.cos(a) * 120).toFixed(1)}" y2="${(62 + Math.sin(a) * 120).toFixed(1)}" stroke="#ffb3b3" stroke-width="2" opacity="0.35"/>`;
+      }
+      return comNomesProprios(`<svg viewBox="0 0 260 140" aria-hidden="true">
+        <defs>
+          <radialGradient id="ahFundoRival" cx="50%" cy="45%" r="75%"><stop offset="0%" stop-color="#7a1d1d"/><stop offset="100%" stop-color="#1a0a14"/></radialGradient>
+          <radialGradient id="ahAuraRival"><stop offset="0%" stop-color="#ff5a3d" stop-opacity="0.75"/><stop offset="100%" stop-color="#ff5a3d" stop-opacity="0"/></radialGradient>
+          <linearGradient id="ahRoupaRival" x1="0" x2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#8f1414"/></linearGradient>
+          <linearGradient id="ahCabeloRival" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a1030"/><stop offset="100%" stop-color="#05030a"/></linearGradient>
+          <clipPath id="ahQuadroRival"><rect width="260" height="140" rx="10"/></clipPath>
+        </defs>
+        <g clip-path="url(#ahQuadroRival)">
+          <rect width="260" height="140" fill="url(#ahFundoRival)"/>
+          <!-- Linhas de "drama" saindo do rival -->
+          <g class="drama">${linhas}</g>
+          <rect y="124" width="260" height="16" fill="#2a1a22"/>
+          <ellipse class="aura" cx="130" cy="66" rx="46" ry="62" fill="url(#ahAuraRival)"/>
+          <g class="rival">
+            <!-- Cabelo em pé, como chama -->
+            <path d="M112 40 L104 10 L118 24 L122 0 L130 22 L138 0 L142 24 L156 10 L148 40 Z" fill="url(#ahCabeloRival)"/>
+            <!-- Rosto bravo e triste ao mesmo tempo -->
+            <circle cx="130" cy="46" r="13" fill="#f2c09a" stroke="#0c2a55" stroke-width="1.2"/>
+            <path d="M121 39 L127 43 M139 39 L133 43" stroke="#0c2a55" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="125" cy="46" r="1.6" fill="#0c2a55"/><circle cx="135" cy="46" r="1.6" fill="#0c2a55"/>
+            <ellipse cx="130" cy="54" rx="4" ry="3.5" fill="#3a0d0d"/>
+            <!-- Corpo (roupa vermelha) -->
+            <path d="M116 60 H144 L148 98 H112 Z" fill="url(#ahRoupaRival)" stroke="#0c2a55" stroke-width="1.2"/>
+            <!-- Braços para o céu, punhos fechados -->
+            <path d="M118 64 L100 34 M142 64 L160 34" stroke="#f2c09a" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="100" cy="32" r="5" fill="#f2c09a" stroke="#0c2a55" stroke-width="1"/>
+            <circle cx="160" cy="32" r="5" fill="#f2c09a" stroke="#0c2a55" stroke-width="1"/>
+            <!-- Pernas -->
+            <path d="M120 98 L116 124 M140 98 L144 124" stroke="url(#ahRoupaRival)" stroke-width="8" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- Grito -->
+        <text class="grito-tremido" x="206" y="78" text-anchor="middle" font-size="16" font-weight="900"
+              fill="#ffb3b3" stroke="#0c2a55" stroke-width="2" paint-order="stroke">POR QUÊÊÊ?!</text>
+        <text class="grito-tremido" x="52" y="78" text-anchor="middle" font-size="16" font-weight="900"
+              fill="#ffb3b3" stroke="#0c2a55" stroke-width="2" paint-order="stroke">NÃÃÃO!</text>
+      </svg>`);
     }
 
     // Carinha triste: balança a cabeça e cai uma lágrima

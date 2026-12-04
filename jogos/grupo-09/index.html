@@ -157,7 +157,7 @@
       30%  { transform: translate(-75px, -30px); }
       50%  { transform: translate(-30px, -45px); }
       70%  { transform: translate(0, -8px); }
-      85%  { transform: translate(0, 22px); }
+      85%  { transform: translate(0, 22px) scale(0.92, 1.05); }
       100% { transform: translate(0, 48px); opacity: 0; }
     }
 
@@ -311,6 +311,47 @@
 
     .cena--parada .palmas {
       display: none;
+    }
+
+    /* A sombra da bola anda no piso junto com a bola */
+    .cena .sombra-bola {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .cena--arremesso .sombra-bola {
+      animation: sombra-arremesso 1s cubic-bezier(0.3, 0, 0.6, 1) both;
+    }
+
+    @keyframes sombra-arremesso {
+      0%   { transform: translateX(-125px) scale(1); opacity: 0.35; }
+      50%  { transform: translateX(-30px) scale(0.5); opacity: 0.12; }
+      100% { transform: translateX(0) scale(0.8); opacity: 0.3; }
+    }
+
+    .cena--erro .sombra-bola {
+      animation: sombra-erro 1.1s cubic-bezier(0.3, 0, 0.6, 1) both;
+    }
+
+    @keyframes sombra-erro {
+      0%   { transform: translateX(-125px) scale(1); opacity: 0.35; }
+      50%  { transform: translateX(-40px) scale(0.5); opacity: 0.12; }
+      100% { transform: translateX(-95px) scale(1); opacity: 0.35; }
+    }
+
+    .cena--enterrada .sombra-bola {
+      animation: sombra-enterrada 1.1s cubic-bezier(0.3, 0, 0.6, 1) both;
+    }
+
+    @keyframes sombra-enterrada {
+      0%   { transform: translateX(-80px) scale(1); opacity: 0.35; }
+      55%  { transform: translateX(0) scale(0.6); opacity: 0.15; }
+      100% { transform: translateX(0) scale(1); opacity: 0.3; }
+    }
+
+    .cena--parada .sombra-bola {
+      animation: none;
+      opacity: 0;
     }
 
     /* Na tela inicial a cena fica parada, com a bola dentro da rede */
@@ -1065,43 +1106,79 @@
     // tipo "arremesso": a bola faz o arco e cai na cesta (acerto depois de errar)
     // tipo "enterrada": um jogador pula e enterra a bola (acerto de primeira, prompt 3)
     // tipo "erro": a bola bate no aro e não entra (prompt 2)
+    // Cada desenho ganha nomes próprios para as cores (degradês), senão o
+    // navegador pega as cores do desenho escondido da tela inicial.
+    let contadorDeDesenhos = 0;
+
     function desenharCesta(tipo = "arremesso") {
+      const sufixo = "d" + ++contadorDeDesenhos + "_";
+      return desenharCestaBase(tipo).replace(/id="bq/g, `id="bq${sufixo}`).replace(/url\(#bq/g, `url(#bq${sufixo}`);
+    }
+
+    function desenharCestaBase(tipo) {
       const errou = tipo === "erro";
       const enterrada = tipo === "enterrada";
       const grito = errou ? "ERROU!" : enterrada ? "ENTERRADA!" : "CESTA!";
       return `<svg class="cena--${tipo}" viewBox="0 0 220 196" aria-hidden="true">
-        <!-- Tabela e poste -->
-        <rect x="196" y="10" width="8" height="140" fill="#9aa9c2"/>
-        <rect x="150" y="10" width="52" height="64" rx="4" fill="#ffffff" stroke="#0c2a55" stroke-width="4"/>
-        <rect x="163" y="36" width="26" height="22" fill="none" stroke="#e2571e" stroke-width="3"/>
-        <!-- Parte de trás do aro -->
-        <path d="M118 66 A22 6 0 0 1 162 66" fill="none" stroke="#b8441a" stroke-width="4"/>
-        <!-- Jogador que enterra (só na enterrada) -->
-        ${enterrada ? `<g class="jogador">
-          <circle cx="120" cy="36" r="7" fill="#c98b5e" stroke="#0c2a55" stroke-width="1.5"/>
-          <rect x="113" y="44" width="14" height="22" rx="4" fill="#1c4f96" stroke="#0c2a55" stroke-width="1.5"/>
-          <text x="120" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">9</text>
-          <path d="M125 48 L136 42 M114 49 L106 60" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
-          <path d="M116 66 L111 84 M124 66 L130 82" stroke="#0c2a55" stroke-width="3.5" stroke-linecap="round"/>
-        </g>` : ""}
-        <!-- Bola (a animação parte do aro) -->
-        <g class="bola">
-          <g class="bola__giro">
-            <circle cx="140" cy="58" r="12" fill="#f08a24" stroke="#8a3b0c" stroke-width="2"/>
-            <path d="M128 58 H152 M140 46 V70 M131 49 Q140 58 131 67 M149 49 Q140 58 149 67" fill="none" stroke="#8a3b0c" stroke-width="1.6"/>
+        <defs>
+          <linearGradient id="bqParede" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0c2a55"/><stop offset="100%" stop-color="#1c4f96"/></linearGradient>
+          <radialGradient id="bqLuz" cx="50%" cy="0%" r="80%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="bqPiso" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0a96d"/><stop offset="100%" stop-color="#b9783f"/></linearGradient>
+          <linearGradient id="bqPoste" x1="0" x2="1"><stop offset="0%" stop-color="#7d8aa0"/><stop offset="50%" stop-color="#dfe5ee"/><stop offset="100%" stop-color="#6c788c"/></linearGradient>
+          <linearGradient id="bqVidro" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="60%" stop-color="#e6f2ff" stop-opacity="0.85"/><stop offset="100%" stop-color="#c7dcf5" stop-opacity="0.9"/></linearGradient>
+          <linearGradient id="bqAro" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7a3d"/><stop offset="100%" stop-color="#b8441a"/></linearGradient>
+          <radialGradient id="bqBola" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffb066"/><stop offset="60%" stop-color="#f07a1a"/><stop offset="100%" stop-color="#a8470d"/></radialGradient>
+          <linearGradient id="bqCamisa" x1="0" x2="1"><stop offset="0%" stop-color="#2a66c2"/><stop offset="100%" stop-color="#143d78"/></linearGradient>
+          <clipPath id="bqQuadro"><rect width="220" height="196" rx="10"/></clipPath>
+        </defs>
+        <g clip-path="url(#bqQuadro)">
+          <!-- Ginásio: parede com holofote e piso de madeira -->
+          <rect width="220" height="152" fill="url(#bqParede)"/>
+          <rect width="220" height="152" fill="url(#bqLuz)"/>
+          <rect y="138" width="220" height="18" fill="url(#bqPiso)"/>
+          <path d="M0 144 H220 M0 150 H220" stroke="#8a5a30" stroke-width="0.6" opacity="0.5"/>
+          <path d="M20 138 V156 M70 138 V156 M120 138 V156 M170 138 V156" stroke="#8a5a30" stroke-width="0.5" opacity="0.4"/>
+          <!-- Poste e tabela de vidro -->
+          <rect x="196" y="10" width="9" height="130" fill="url(#bqPoste)"/>
+          <rect x="150" y="10" width="54" height="64" rx="4" fill="url(#bqVidro)" stroke="#0c2a55" stroke-width="3"/>
+          <path d="M156 14 L172 14 L160 40 Z" fill="#ffffff" opacity="0.5"/>
+          <rect x="164" y="36" width="26" height="22" fill="none" stroke="#e2571e" stroke-width="3"/>
+          <rect x="157" y="62" width="8" height="5" fill="#5b667a"/>
+          <!-- Parte de trás do aro -->
+          <path d="M118 66 A22 6 0 0 1 162 66" fill="none" stroke="#8a3412" stroke-width="4"/>
+          <!-- Sombra da bola no piso -->
+          <ellipse class="sombra-bola" cx="140" cy="146" rx="11" ry="2.4" fill="#000000" opacity="0.3"/>
+          <!-- Jogador que enterra (só na enterrada) -->
+          ${enterrada ? `<g class="jogador">
+            <path d="M116 64 L111 84 M124 64 L130 82" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/>
+            <path d="M109 84 L114 85 M128 83 L133 82" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <rect x="113" y="58" width="14" height="9" rx="2" fill="#ffffff" stroke="#0c2a55" stroke-width="0.8"/>
+            <rect x="113" y="43" width="14" height="19" rx="4" fill="url(#bqCamisa)" stroke="#0c2a55" stroke-width="1.2"/>
+            <text x="120" y="57" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">9</text>
+            <path d="M125 47 L136 40 M114 48 L106 58" stroke="#8a5a3c" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="120" cy="35" r="7" fill="#8a5a3c" stroke="#0c2a55" stroke-width="1.2"/>
+            <path d="M113 33 Q120 25 127 33" fill="#1a0f08"/>
+          </g>` : ""}
+          <!-- Bola (a animação parte do aro) -->
+          <g class="bola">
+            <g class="bola__giro">
+              <circle cx="140" cy="58" r="12" fill="url(#bqBola)" stroke="#6b2c08" stroke-width="1.2"/>
+              <path d="M128 58 H152 M140 46 V70 M131 49 Q140 58 131 67 M149 49 Q140 58 149 67" fill="none" stroke="#5a2406" stroke-width="1.3"/>
+              <ellipse cx="135" cy="52" rx="4" ry="2.5" fill="#ffffff" opacity="0.35"/>
+            </g>
           </g>
+          <!-- Rede (trançada em losangos) -->
+          <g class="rede">
+            <path d="M118 66 L124 98 L156 98 L162 66" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M118 66 L132 82 L124 98 M126 67 L140 82 L130 98 M134 68 L148 82 L140 98 M146 68 L132 82 M154 67 L140 82 M162 66 L148 82 L156 98 M140 82 L150 98 M132 82 L140 98"
+                  fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.9"/>
+          </g>
+          <!-- Frente do aro (passa por cima da bola) -->
+          <path class="aro" d="M118 66 A22 6 0 0 0 162 66" fill="none" stroke="url(#bqAro)" stroke-width="5"/>
         </g>
-        <!-- Rede -->
-        <g class="rede">
-          <path d="M118 66 L124 98 L156 98 L162 66 M126 67 L130 98 M134 68 L136 98 M146 68 L144 98 M154 67 L150 98 M121 80 L159 80 M123 90 L157 90"
-                fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M118 66 L124 98 L156 98 L162 66" fill="none" stroke="#9aa9c2" stroke-width="1"/>
-        </g>
-        <!-- Frente do aro (passa por cima da bola) -->
-        <path class="aro" d="M118 66 A22 6 0 0 0 162 66" fill="none" stroke="#e2571e" stroke-width="5"/>
         <!-- Grito de comemoração -->
         <text class="grito" x="${enterrada ? 66 : 58}" y="40" text-anchor="middle" font-size="${enterrada ? 19 : 28}" font-weight="900"
-              fill="${errou ? "#d62828" : "#e2571e"}" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">${grito}</text>
+              fill="${errou ? "#ff5a5a" : "#ffb000"}" stroke="#0c2a55" stroke-width="2" paint-order="stroke">${grito}</text>
         ${desenharTorcida(!errou)}
       </svg>`;
     }

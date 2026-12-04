@@ -173,6 +173,31 @@
       100% { transform: translate(225px, 5px); opacity: 0; }
     }
 
+    /* O quique da bolinha deixa uma marquinha que some */
+    .cena .quique {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: quique 0.4s ease-out 0.7s both;
+    }
+
+    @keyframes quique {
+      from { transform: scale(0.3); opacity: 1; }
+      to   { transform: scale(2.2); opacity: 0; }
+    }
+
+    /* Na bola na rede, a rede balança com a batida */
+    .cena--rede .rede-pp {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: rede-balanca 0.4s ease-out 0.72s both;
+    }
+
+    @keyframes rede-balanca {
+      0%, 100% { transform: skewX(0); }
+      35% { transform: skewX(8deg); }
+      70% { transform: skewX(-4deg); }
+    }
+
     /* Corte errado (prompt 3): a bolinha bate na rede e cai */
     .cena--rede .bolinha-corte {
       animation: bolinha-rede 0.7s ease-in 0.35s both;
@@ -611,31 +636,63 @@
     // Um jogador dá um corte (smash): a raquete desce forte e a bolinha voa para o outro lado.
     // naRede = true: o corte não entra, a bolinha bate na rede (prompt 3)
     function desenharCorte(naRede = false) {
+      // Rastro da bolinha: 3 "fantasmas" que vão atrás dela, cada vez mais fracos
+      const rastro = [0.06, 0.12, 0.18].map((atraso, i) =>
+        `<circle class="bolinha-corte" style="animation-delay: ${0.35 + atraso}s" cx="70" cy="40" r="${4 - i * 0.6}" fill="#ffb066" opacity="${0.45 - i * 0.12}"/>`
+      ).join("");
       return `<svg class="${naRede ? "cena--rede" : ""}" viewBox="0 0 260 130" aria-hidden="true">
-        <!-- Mesa -->
-        <path d="M60 86 L236 86 L248 100 L48 100 Z" fill="#1d6b46" stroke="#ffffff" stroke-width="2"/>
-        <line x1="148" y1="86" x2="148" y2="100" stroke="#ffffff" stroke-width="1.5"/>
-        <path d="M64 100 V126 M230 100 V126" stroke="#0c2a55" stroke-width="4"/>
-        <!-- Rede -->
-        <path d="M138 72 H158 V86 H138 Z" fill="none" stroke="#0c2a55" stroke-width="1.5"/>
-        <path d="M142 72 V86 M146 72 V86 M150 72 V86 M154 72 V86 M138 79 H158" stroke="#0c2a55" stroke-width="0.8"/>
-        <!-- Jogador (camisa vermelha, número 5) -->
-        <circle cx="34" cy="40" r="8" fill="#c98b5e" stroke="#0c2a55" stroke-width="1.5"/>
-        <rect x="26" y="49" width="16" height="26" rx="4" fill="#d62828" stroke="#0c2a55" stroke-width="1.5"/>
-        <text x="34" y="66" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">5</text>
-        <path d="M28 54 L18 66" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
-        <path d="M30 75 L24 100 M38 75 L46 100" stroke="#0c2a55" stroke-width="3.5" stroke-linecap="round"/>
-        <!-- Braço com a raquete (gira no ombro) -->
-        <g class="braco-corte">
-          <path d="M40 52 L56 44" stroke="#0c2a55" stroke-width="3" stroke-linecap="round"/>
-          <rect x="54" y="42" width="5" height="10" rx="2" fill="#c98b5e" stroke="#0c2a55" stroke-width="1" transform="rotate(-25 56 46)"/>
-          <ellipse cx="64" cy="38" rx="8" ry="10" fill="#0c2a55" transform="rotate(-25 64 38)"/>
+        <defs>
+          <linearGradient id="ppFundo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14305f"/><stop offset="100%" stop-color="#1c4f96"/></linearGradient>
+          <linearGradient id="ppMesa" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f7a52"/><stop offset="100%" stop-color="#145a3b"/></linearGradient>
+          <linearGradient id="ppBorda" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f3f2a"/><stop offset="100%" stop-color="#0a2b1d"/></linearGradient>
+          <radialGradient id="ppBola" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff1dc"/><stop offset="55%" stop-color="#ff9a3d"/><stop offset="100%" stop-color="#d9600a"/></radialGradient>
+          <linearGradient id="ppCamisa" x1="0" x2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#a31616"/></linearGradient>
+          <radialGradient id="ppRaquete" cx="35%" cy="30%"><stop offset="0%" stop-color="#3a3f4a"/><stop offset="100%" stop-color="#0d0f14"/></radialGradient>
+          <clipPath id="ppQuadro"><rect width="260" height="130" rx="10"/></clipPath>
+        </defs>
+        <g clip-path="url(#ppQuadro)">
+          <!-- Ginásio e piso -->
+          <rect width="260" height="130" fill="url(#ppFundo)"/>
+          <rect y="108" width="260" height="22" fill="#c98d5a"/>
+          <rect y="108" width="260" height="2" fill="#8a5a30" opacity="0.5"/>
+          <!-- Mesa: tampo verde com linhas brancas e a borda -->
+          <path d="M60 86 L236 86 L248 100 L48 100 Z" fill="url(#ppMesa)"/>
+          <path d="M60 86 L236 86 L248 100 L48 100 Z M148 86 V100" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="48" y="100" width="200" height="4" fill="url(#ppBorda)"/>
+          <path d="M66 104 V124 M230 104 V124 M110 104 V120 M186 104 V120" stroke="#2b3342" stroke-width="3.5"/>
+          <ellipse cx="148" cy="124" rx="96" ry="3" fill="#000000" opacity="0.2"/>
+          <!-- Rede -->
+          <g class="rede-pp">
+            <rect x="138" y="72" width="20" height="14" fill="#0c2a55" opacity="0.35"/>
+            <path d="M142 72 V86 M146 72 V86 M150 72 V86 M154 72 V86 M138 76.5 H158 M138 81 H158" stroke="#dfe7f3" stroke-width="0.6"/>
+            <rect x="138" y="71" width="20" height="2" fill="#ffffff"/>
+            <path d="M137 70 V87 M159 70 V87" stroke="#2b3342" stroke-width="2"/>
+          </g>
+          <!-- Jogador (camisa vermelha, número 5) -->
+          <ellipse cx="35" cy="110" rx="13" ry="2.5" fill="#000000" opacity="0.25"/>
+          <path d="M30 75 L24 100 M38 75 L46 100" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/>
+          <path d="M21 101 L27 102 M44 101 L50 100" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="27" y="70" width="15" height="9" rx="2" fill="#0c2a55"/>
+          <rect x="26" y="49" width="17" height="25" rx="5" fill="url(#ppCamisa)" stroke="#0c2a55" stroke-width="1.2"/>
+          <text x="34.5" y="66" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">5</text>
+          <path d="M28 54 L18 66" stroke="#8a5a3c" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="34" cy="40" r="8" fill="#8a5a3c" stroke="#0c2a55" stroke-width="1.2"/>
+          <path d="M26.5 38 Q34 29 41.5 38" fill="#1a0f08"/>
+          <!-- Braço com a raquete (gira no ombro) -->
+          <g class="braco-corte">
+            <path d="M40 52 L56 44" stroke="#8a5a3c" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="54" y="42" width="5" height="10" rx="2" fill="#c98b5e" stroke="#0c2a55" stroke-width="0.8" transform="rotate(-25 56 46)"/>
+            <ellipse cx="64" cy="38" rx="8" ry="10" fill="url(#ppRaquete)" stroke="#d62828" stroke-width="1.5" transform="rotate(-25 64 38)"/>
+          </g>
+          <!-- Rastro e bolinha -->
+          ${rastro}
+          <circle class="bolinha-corte" cx="70" cy="40" r="4.5" fill="url(#ppBola)" stroke="#a84a08" stroke-width="0.6"/>
+          <!-- Marca do quique na mesa (só no corte certo) -->
+          ${naRede ? "" : `<ellipse class="quique" cx="220" cy="90" rx="7" ry="1.6" fill="none" stroke="#ffffff" stroke-width="1.2"/>`}
         </g>
-        <!-- Bolinha -->
-        <circle class="bolinha-corte" cx="70" cy="40" r="4.5" fill="#ff8a1f" stroke="#0c2a55" stroke-width="1"/>
         <!-- Grito -->
-        <text class="grito" x="150" y="40" text-anchor="middle" font-size="26" font-weight="900"
-              fill="${naRede ? "#d62828" : "#ff8a1f"}" stroke="#0c2a55" stroke-width="1.5" paint-order="stroke">${naRede ? "NA REDE!" : "CORTOU!"}</text>
+        <text class="grito" x="150" y="38" text-anchor="middle" font-size="26" font-weight="900"
+              fill="${naRede ? "#ff5a5a" : "#ffb000"}" stroke="#0c2a55" stroke-width="2" paint-order="stroke">${naRede ? "NA REDE!" : "CORTOU!"}</text>
       </svg>`;
     }
 
