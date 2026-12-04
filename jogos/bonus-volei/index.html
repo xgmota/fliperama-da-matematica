@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Pede aos sites de busca (Google etc.) para não listar esta página -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Conteúdo e área (aparecem no cartão da página inicial) -->
+  <meta name="conteudo" content="vôlei: posições, funções, fundamentos e regras">
+  <meta name="area" content="Educação Física">
+  <title>Vôlei: Quem Faz o Quê? · Fliperama do Saber</title>
+  <!-- Visual comum a todos os jogos (cores, cabeçalho, botões e níveis) -->
+  <link rel="stylesheet" href="../../estilo-comum.css">
+  <style>
+    /* ===== Estilo só deste jogo ===== */
+
+    /* Pergunta à esquerda e a imagem dela à direita */
+    .jogo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      grid-template-areas:
+        "topo     topo"
+        "tema     imagem"
+        "pergunta imagem"
+        "respostas imagem";
+      grid-template-rows: auto auto auto 1fr;
+      gap: 1rem 2.5rem;
+      align-items: start;
+    }
+
+    .jogo__topo {
+      grid-area: topo;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .jogo__rodada {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .jogo__placares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .tema {
+      grid-area: tema;
+      justify-self: start;
+      margin: 0;
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      background: var(--azul-noite);
+      color: var(--branco);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .pergunta {
+      grid-area: pergunta;
+      margin: 0;
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+    }
+
+    .jogo__respostas {
+      grid-area: respostas;
+      display: grid;
+      gap: 1rem;
+    }
+
+    /* A imagem da pergunta, numa moldura */
+    .imagem {
+      grid-area: imagem;
+      margin: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .imagem svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.2);
+    }
+
+    .imagem figcaption {
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .opcao {
+      min-height: 4rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.15rem;
+      line-height: 1.3;
+      background: var(--branco);
+      color: var(--texto-escuro);
+      box-shadow: inset 0 0 0 3px var(--azul-quadra), 0 4px 10px rgb(0 0 0 / 0.12);
+    }
+
+    .opcao:hover {
+      background: var(--amarelo);
+    }
+
+    .opcao--certa,
+    .opcao--certa:hover,
+    .opcao--certa:disabled {
+      background: var(--acerto-fundo);
+      box-shadow: inset 0 0 0 4px var(--acerto-linha);
+      color: var(--acerto-texto);
+      opacity: 1;
+    }
+
+    .opcao--errada,
+    .opcao--errada:hover,
+    .opcao--errada:disabled {
+      background: var(--erro-fundo);
+      box-shadow: inset 0 0 0 4px var(--erro-linha);
+      color: var(--erro-texto);
+      text-decoration: line-through;
+      opacity: 1;
+    }
+
+    .mensagem {
+      margin: 0;
+    }
+
+    .explicacao {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.6;
+    }
+
+    .jogo__respostas #proxima {
+      justify-self: start;
+    }
+
+    /* ===== A jogada: cortada (acerto) ou bloqueio (erro) ===== */
+    .lance {
+      justify-self: center;
+      width: min(100%, 22rem);
+    }
+
+    .lance:empty {
+      display: none;
+    }
+
+    .lance svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    /* O atacante corre, pula e bate na bola */
+    .lance .atacante {
+      animation: salto 0.9s cubic-bezier(0.3, 0, 0.4, 1) both;
+    }
+
+    @keyframes salto {
+      0%   { transform: translate(-30px, 0); }
+      30%  { transform: translate(0, 4px); }          /* agacha para pular */
+      55%  { transform: translate(6px, -38px); }      /* lá no alto */
+      100% { transform: translate(10px, 0); }         /* cai de volta */
+    }
+
+    .lance .braco-ataque {
+      transform-box: view-box;
+      transform-origin: 72px 96px;
+      animation: bater 0.9s ease-in both;
+    }
+
+    @keyframes bater {
+      0%, 40% { transform: rotate(-60deg); }          /* braço armado para trás */
+      58%     { transform: rotate(40deg); }           /* pá! */
+      100%    { transform: rotate(20deg); }
+    }
+
+    /* Acerto: a bola desce forte e crava na quadra do outro lado */
+    .lance .bola-volei {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: cortada 1.1s cubic-bezier(0.4, 0, 0.6, 1) both;
+    }
+
+    @keyframes cortada {
+      0%   { transform: translate(0, 40px) rotate(0); }       /* levantamento sobe */
+      50%  { transform: translate(6px, -40px) rotate(180deg); }
+      62%  { transform: translate(60px, 10px) rotate(360deg); }
+      74%  { transform: translate(120px, 62px) rotate(540deg); }  /* crava no chão */
+      88%  { transform: translate(140px, 40px) rotate(600deg); }
+      100% { transform: translate(160px, 62px) rotate(660deg); }
+    }
+
+    /* Erro: a bola bate no bloqueio e volta para o lado de quem atacou */
+    .lance--erro .bola-volei {
+      animation: bloqueada 1.1s cubic-bezier(0.4, 0, 0.6, 1) both;
+    }
+
+    @keyframes bloqueada {
+      0%   { transform: translate(0, 40px) rotate(0); }
+      50%  { transform: translate(6px, -40px) rotate(180deg); }
+      62%  { transform: translate(52px, -24px) rotate(300deg); }  /* bate nas mãos */
+      82%  { transform: translate(-10px, 30px) rotate(140deg); }
+      100% { transform: translate(-30px, 62px) rotate(90deg); }
+    }
+
+    /* O bloqueador do outro lado pula com os braços para cima */
+    .lance .bloqueador {
+      animation: bloqueio 0.8s ease-out 0.25s both;
+    }
+
+    @keyframes bloqueio {
+      0%   { transform: translateY(0); }
+      45%  { transform: translateY(-30px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* A marca da bola na quadra */
+    .lance .marca {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: marca 0.5s ease-out 0.8s both;
+    }
+
+    @keyframes marca {
+      from { transform: scale(0.2); opacity: 1; }
+      to   { transform: scale(2.2); opacity: 0; }
+    }
+
+    .lance .grito {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: grito 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) 0.85s both;
+    }
+
+    @keyframes grito {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lance * {
+        animation: none !important;
+      }
+    }
+
+    /* Tela inicial e tela final */
+    .tela-centro {
+      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* não deixa passar da largura da tela */
+      gap: 1rem;
+      justify-items: center;
+      padding-block: 2rem;
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    .tela-centro h2 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900;
+    }
+
+    .tela-centro p {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tela-centro h3 {
+      margin-top: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .tela-centro .dica-ranking {
+      font-size: 1rem;
+    }
+
+    .tela-centro .regras {
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .tela-centro .quadra-inicio {
+      width: min(100%, 22rem);
+    }
+
+    .tela-centro .quadra-inicio svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+    }
+
+    .botoes-final {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 48rem) {
+      .jogo {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "topo" "tema" "pergunta" "imagem" "respostas";
+        grid-template-rows: auto;
+      }
+      .imagem {
+        max-width: 22rem;
+        justify-self: center;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      .opcoes {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho igual em todos os jogos -->
+  <header class="cabecalho">
+    <div class="cabecalho__dentro">
+      <a class="botao botao--voltar" href="../../index.html">← Voltar ao início</a>
+      <h1 class="cabecalho__titulo">Vôlei: Quem Faz o Quê?</h1>
+      <p class="cabecalho__grupo">Jogo <strong>bônus</strong></p>
+    </div>
+  </header>
+
+  <main class="pagina-jogo">
+    <section class="area-jogo">
+
+      <!-- Tela inicial: escolha do nível -->
+      <div class="tela-centro" id="telaInicio">
+        <div class="quadra-inicio" id="quadraInicio" aria-hidden="true"></div>
+        <h2>Entre em quadra!</h2>
+        <p><strong>10 perguntas</strong> sobre as posições do vôlei e o que cada jogador faz. Acertou, é <strong>cortada</strong>! Errou, leva <strong>bloqueio</strong>!</p>
+        <div class="niveis">
+          <button class="nivel nivel--facil" data-nivel="facil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span></span>
+            <span class="nivel__nome">Fácil</span>
+            <span class="nivel__descricao">As posições e os fundamentos básicos.</span>
+          </button>
+          <button class="nivel nivel--medio" data-nivel="medio">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span></span></span>
+            <span class="nivel__nome">Médio</span>
+            <span class="nivel__descricao">O que cada posição faz e as zonas da quadra.</span>
+          </button>
+          <button class="nivel nivel--dificil" data-nivel="dificil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span></span>
+            <span class="nivel__nome">Difícil</span>
+            <span class="nivel__descricao">Rodízio, regras do líbero e regras do jogo.</span>
+          </button>
+        </div>
+        <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50</p>
+        <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
+      </div>
+
+      <!-- Tela do ranking (com abas dos níveis) -->
+      <div class="tela-centro" id="telaRanking" hidden>
+        <h2>Ranking</h2>
+        <p>Os 10 melhores deste computador.</p>
+        <div class="abas" role="tablist" aria-label="Nível do ranking">
+          <button class="aba" role="tab" data-aba="facil" aria-selected="false">Fácil</button>
+          <button class="aba" role="tab" data-aba="medio" aria-selected="false">Médio</button>
+          <button class="aba" role="tab" data-aba="dificil" aria-selected="false">Difícil</button>
+        </div>
+        <div id="tabelaRanking"></div>
+        <button class="botao" id="voltarDoRanking">Voltar</button>
+      </div>
+
+      <!-- Tela do jogo -->
+      <div class="jogo" id="telaJogo" hidden>
+        <div class="jogo__topo">
+          <p class="jogo__rodada" id="rodada">Pergunta 1 de 10</p>
+          <div class="jogo__placares">
+            <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
+            <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+        </div>
+
+        <p class="tema" id="tema"></p>
+        <h2 class="pergunta" id="pergunta"></h2>
+
+        <!-- A imagem ligada à pergunta -->
+        <figure class="imagem" id="imagem">
+          <div id="desenho"></div>
+          <figcaption id="legenda"></figcaption>
+        </figure>
+
+        <div class="jogo__respostas">
+          <div class="opcoes" id="opcoes"></div>
+          <!-- A cortada (acerto) ou o bloqueio (erro) aparecem aqui -->
+          <div class="lance" id="lance" aria-hidden="true"></div>
+          <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
+          <div aria-live="polite">
+            <p class="mensagem" id="mensagem" hidden></p>
+          </div>
+          <p class="explicacao" id="explicacao" hidden></p>
+          <button class="botao" id="proxima" hidden>Próxima pergunta</button>
+        </div>
+      </div>
+
+      <!-- Tela final -->
+      <div class="tela-centro" id="telaFinal" hidden>
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <p id="tempoFinal"></p>
+
+        <!-- Entrar no ranking: só se o aluno quiser -->
+        <div class="caixa-ranking" id="caixaRanking">
+          <label for="nick">Quer entrar no ranking?</label>
+          <p class="dica-ranking">Só se quiser. Use o primeiro nome ou um apelido, sem sobrenome.</p>
+          <div class="caixa-ranking__linha" id="linhaRanking">
+            <input class="campo" id="nick" maxlength="20" autocomplete="off" placeholder="Nome ou apelido">
+            <button class="botao" id="salvarRanking">Salvar</button>
+            <button class="botao botao--secundario" id="pularRanking">Agora não</button>
+          </div>
+          <p class="mensagem" id="mensagemRanking" hidden></p>
+        </div>
+
+        <h3 id="tituloRankingFinal">Ranking</h3>
+        <div id="rankingFinal"></div>
+        <div class="botoes-final">
+          <button class="botao" id="denovo">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivel">Mudar de nível</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Ranking guardado só neste computador (igual em todos os jogos) -->
+  <script src="../../ranking-comum.js"></script>
+  <script>
+    // ===== Configuração =====
+    const TOTAL_PERGUNTAS = 10;
+    const NOMES_DOS_NIVEIS = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+
+    // Nome do jogo no ranking (cada jogo tem o seu)
+    const JOGO_ID = "bonus-volei";
+    const NOME_DO_JOGO = "Vôlei: Quem Faz o Quê?";
+
+    const TEMAS = { posicoes: "Posições", fundamentos: "Fundamentos", regras: "Regras" };
+
+    // ===================================================================
+    // BANCO DE PERGUNTAS — cada nível tem 13; a partida sorteia 10.
+    // imagem: "quadra-X" mostra a quadra com a posição X destacada;
+    // as outras imagens mostram um fundamento (manchete, toque...).
+    // ===================================================================
+    const PERGUNTAS = {
+      facil: [
+        { tema: "regras", imagem: "quadra-todos", texto: "Quantos jogadores de cada time ficam em quadra no vôlei?", certa: "6", erradas: ["5", "11", "4"],
+          explicacao: "Cada time tem 6 jogadores em quadra: 3 na frente, perto da rede, e 3 no fundo." },
+        { tema: "posicoes", imagem: "quadra-levantador", texto: "Qual jogador faz o levantamento, deixando a bola no jeito para o ataque?", certa: "O levantador", erradas: ["O líbero", "O central", "O juiz"],
+          explicacao: "O levantador recebe o passe e levanta a bola para os atacantes. Ele é o \"cérebro\" do time." },
+        { tema: "posicoes", imagem: "quadra-libero", texto: "Qual jogador usa uma camisa de cor diferente do resto do time?", certa: "O líbero", erradas: ["O levantador", "O oposto", "O ponteiro"],
+          explicacao: "O líbero usa camisa de cor diferente para o juiz saber quem ele é, porque ele tem regras especiais." },
+        { tema: "posicoes", imagem: "quadra-libero", texto: "O líbero é o especialista em...", certa: "defesa e recepção", erradas: ["ataque e bloqueio", "saque e ataque", "levantamento"],
+          explicacao: "O líbero joga no fundo da quadra, defendendo os ataques e recebendo os saques." },
+        { tema: "posicoes", imagem: "quadra-central", texto: "Qual jogador fica no meio da rede e é o principal bloqueador?", certa: "O central", erradas: ["O líbero", "O levantador", "O ponteiro"],
+          explicacao: "O central joga no meio da rede (zona 3): bloqueia muito e faz ataques rápidos pelo meio." },
+        { tema: "fundamentos", imagem: "manchete", texto: "Como se chama o fundamento de tocar a bola com os antebraços juntos?", certa: "Manchete", erradas: ["Toque", "Cortada", "Saque"],
+          explicacao: "Na manchete a bola bate nos antebraços, com as mãos juntas. É muito usada na recepção e na defesa." },
+        { tema: "fundamentos", imagem: "toque", texto: "Como se chama o fundamento de tocar a bola com as pontas dos dedos, acima da testa?", certa: "Toque", erradas: ["Manchete", "Bloqueio", "Saque"],
+          explicacao: "O toque é feito com as pontas dos dedos, acima da cabeça. É o jeito mais usado pelo levantador." },
+        { tema: "fundamentos", imagem: "cortada", texto: "Como se chama o ataque em que o jogador pula e bate forte na bola para baixo?", certa: "Cortada", erradas: ["Manchete", "Toque", "Recepção"],
+          explicacao: "A cortada (ou ataque) é o golpe forte para baixo, que tenta fazer a bola cair na quadra adversária." },
+        { tema: "fundamentos", imagem: "bloqueio", texto: "Como se chama quando jogadores pulam perto da rede com os braços para cima para parar o ataque?", certa: "Bloqueio", erradas: ["Saque", "Manchete", "Levantamento"],
+          explicacao: "No bloqueio, os jogadores da frente pulam junto da rede para barrar a cortada do adversário." },
+        { tema: "fundamentos", imagem: "saque", texto: "Qual fundamento começa cada jogada?", certa: "O saque", erradas: ["O bloqueio", "A cortada", "O levantamento"],
+          explicacao: "Toda jogada começa com o saque, feito de trás da linha de fundo." },
+        { tema: "regras", imagem: "rede", texto: "Quantos toques na bola cada time pode dar antes de passar para o outro lado?", certa: "Até 3", erradas: ["Até 1", "Até 5", "Quantos quiser"],
+          explicacao: "Cada time pode tocar até 3 vezes (o toque do bloqueio não conta). Geralmente: passe, levantamento e ataque." },
+        { tema: "posicoes", imagem: "quadra-ponteiro", texto: "Qual jogador ataca pela ponta esquerda da rede e também ajuda na recepção?", certa: "O ponteiro", erradas: ["O levantador", "O líbero", "O central"],
+          explicacao: "O ponteiro ataca pela entrada de rede (zona 4) e também recebe saques e defende. É um jogador completo." },
+        { tema: "regras", imagem: "rede", texto: "Um jogador pode tocar a bola duas vezes seguidas?", certa: "Não, é falta (dois toques)", erradas: ["Sim, sempre", "Sim, só o líbero", "Sim, só no saque"],
+          explicacao: "O mesmo jogador não pode tocar duas vezes seguidas. A exceção é quando o primeiro toque foi no bloqueio." },
+      ],
+      medio: [
+        { tema: "posicoes", imagem: "quadra-oposto", texto: "Qual jogador fica no lado oposto ao levantador e costuma ser o que mais faz pontos de ataque?", certa: "O oposto", erradas: ["O líbero", "O central", "O ponteiro"],
+          explicacao: "O oposto ataca pela saída de rede (zona 2) e também do fundo. Normalmente não faz recepção: a função dele é atacar." },
+        { tema: "posicoes", imagem: "quadra-levantador", texto: "Em geral, qual toque da jogada é do levantador?", certa: "O segundo toque", erradas: ["O primeiro toque", "O terceiro toque", "Nenhum"],
+          explicacao: "Geralmente o primeiro toque é o passe, o segundo é o levantamento e o terceiro é o ataque." },
+        { tema: "posicoes", imagem: "quadra-central", texto: "Além de bloquear, o central costuma fazer que tipo de ataque?", certa: "Ataques rápidos pelo meio da rede", erradas: ["Saques por baixo", "Ataques do fundo da quadra", "Nenhum ataque"],
+          explicacao: "O central faz bolas rápidas pelo meio, como a \"bola de tempo\", para pegar o bloqueio adversário desprevenido." },
+        { tema: "posicoes", imagem: "quadra-libero", texto: "O líbero pode atacar a bola acima da altura da rede?", certa: "Não, ele não pode", erradas: ["Sim, sempre", "Só no último set", "Só se o técnico deixar"],
+          explicacao: "O líbero é um jogador de defesa: não pode atacar a bola acima da altura da rede nem bloquear." },
+        { tema: "posicoes", imagem: "quadra-libero", texto: "Em que parte da quadra o líbero joga?", certa: "Só no fundo da quadra", erradas: ["Só na rede", "Em qualquer lugar", "Fora da quadra"],
+          explicacao: "O líbero joga só nas posições do fundo (zonas 1, 5 e 6)." },
+        { tema: "regras", imagem: "quadra-zonas", texto: "De qual zona da quadra é feito o saque?", certa: "Zona 1 (fundo, à direita)", erradas: ["Zona 3 (meio da rede)", "Zona 4 (frente, à esquerda)", "Zona 6 (meio do fundo)"],
+          explicacao: "Quem está na zona 1 vai para trás da linha de fundo e saca." },
+        { tema: "regras", imagem: "quadra-zonas", texto: "Quais zonas ficam perto da rede?", certa: "Zonas 2, 3 e 4", erradas: ["Zonas 1, 5 e 6", "Zonas 1, 2 e 3", "Só a zona 6"],
+          explicacao: "As zonas 2, 3 e 4 ficam na frente, perto da rede. As zonas 1, 6 e 5 ficam no fundo." },
+        { tema: "posicoes", imagem: "quadra-ponteiro", texto: "Em que zona o ponteiro costuma atacar?", certa: "Zona 4 (entrada de rede, à esquerda)", erradas: ["Zona 1 (fundo, à direita)", "Zona 6 (meio do fundo)", "Zona 5 (fundo, à esquerda)"],
+          explicacao: "O ponteiro ataca pela entrada de rede, na zona 4, do lado esquerdo de quem olha para a rede." },
+        { tema: "posicoes", imagem: "quadra-oposto", texto: "Em que zona o oposto costuma atacar quando está na rede?", certa: "Zona 2 (saída de rede, à direita)", erradas: ["Zona 4 (entrada de rede)", "Zona 3 (meio)", "Zona 5 (fundo)"],
+          explicacao: "O oposto ataca pela saída de rede, na zona 2, do lado direito." },
+        { tema: "fundamentos", imagem: "manchete", texto: "Qual fundamento é mais usado para receber um saque forte?", certa: "Manchete", erradas: ["Toque de cabeça", "Cortada", "Bloqueio"],
+          explicacao: "A manchete é mais segura para bolas fortes e baixas, por isso é a mais usada na recepção do saque." },
+        { tema: "fundamentos", imagem: "toque", texto: "Por que o levantador usa mais o toque do que a manchete?", certa: "Porque o toque dá mais precisão para levantar a bola", erradas: ["Porque a manchete é proibida para ele", "Porque o toque é mais forte", "Porque o toque vale 2 pontos"],
+          explicacao: "Com as pontas dos dedos dá para controlar bem a altura e a direção da bola para o atacante." },
+        { tema: "regras", imagem: "rede", texto: "O toque do bloqueio conta como um dos 3 toques do time?", certa: "Não, o bloqueio não conta", erradas: ["Sim, conta como 1", "Sim, conta como 2", "Depende do juiz"],
+          explicacao: "O toque no bloqueio não conta: depois dele o time ainda tem 3 toques." },
+        { tema: "regras", imagem: "rede", texto: "O que acontece se um jogador encostar na fita de cima da rede durante a jogada?", certa: "É falta, e o outro time ganha o ponto", erradas: ["Nada", "A jogada é repetida", "O time ganha o ponto"],
+          explicacao: "Encostar na parte de cima da rede (a fita) durante a jogada é falta de rede." },
+      ],
+      dificil: [
+        { tema: "regras", imagem: "rodizio", texto: "Quando o time faz o rodízio (gira as posições)?", certa: "Quando ganha o direito de sacar", erradas: ["A cada ponto", "Só no fim do set", "Quando o técnico pede"],
+          explicacao: "Quando o time recupera o saque, os jogadores giram uma posição no sentido horário." },
+        { tema: "regras", imagem: "rodizio", texto: "Para que lado os jogadores giram no rodízio?", certa: "No sentido horário", erradas: ["No sentido anti-horário", "Para a frente", "Cada um escolhe"],
+          explicacao: "No rodízio os jogadores andam no sentido horário: quem estava na zona 2 vai para a zona 1 e saca." },
+        { tema: "regras", imagem: "rede", texto: "Até quantos pontos vai um set normal de vôlei?", certa: "25 pontos, com 2 de vantagem", erradas: ["11 pontos", "21 pontos", "30 pontos"],
+          explicacao: "Ganha o set quem fizer 25 pontos com 2 de vantagem. Se ficar 24 a 24, continua até alguém abrir 2." },
+        { tema: "regras", imagem: "rede", texto: "Até quantos pontos vai o 5º set (o tie-break)?", certa: "15 pontos", erradas: ["25 pontos", "10 pontos", "21 pontos"],
+          explicacao: "O tie-break é mais curto: vai até 15 pontos, também com 2 de vantagem." },
+        { tema: "regras", imagem: "rede", texto: "Uma partida de vôlei é disputada em melhor de quantos sets?", certa: "Melhor de 5 (ganha quem vencer 3)", erradas: ["Melhor de 3 (ganha quem vencer 2)", "Melhor de 7", "Um set só"],
+          explicacao: "Nas partidas oficiais, ganha quem vencer 3 sets primeiro." },
+        { tema: "regras", imagem: "rede", texto: "Qual é a altura da rede no vôlei masculino adulto?", certa: "2,43 metros", erradas: ["2,24 metros", "1,80 metro", "3,05 metros"],
+          explicacao: "A rede masculina tem 2,43 m. A feminina tem 2,24 m. (3,05 m é a altura da cesta de basquete!)" },
+        { tema: "regras", imagem: "rede", texto: "Qual é a altura da rede no vôlei feminino adulto?", certa: "2,24 metros", erradas: ["2,43 metros", "2,00 metros", "2,60 metros"],
+          explicacao: "No vôlei feminino adulto, a rede fica a 2,24 m do chão." },
+        { tema: "posicoes", imagem: "quadra-libero", texto: "Nas regras oficiais internacionais, o líbero pode sacar?", certa: "Não", erradas: ["Sim, sempre", "Só no tie-break", "Só se for o capitão"],
+          explicacao: "Pelas regras da FIVB, o líbero não saca, não bloqueia e não ataca acima da altura da rede. (Alguns campeonatos têm regras próprias.)" },
+        { tema: "posicoes", imagem: "quadra-libero", texto: "As trocas do líbero contam como substituições normais?", certa: "Não, ele entra e sai sem contar como substituição", erradas: ["Sim, cada troca conta", "Ele não pode sair", "Só pode trocar uma vez por set"],
+          explicacao: "O líbero pode entrar e sair várias vezes no lugar de um jogador do fundo, sem gastar substituições." },
+        { tema: "posicoes", imagem: "quadra-libero", texto: "O líbero costuma entrar no lugar de qual jogador quando ele vai para o fundo?", certa: "Do central", erradas: ["Do levantador", "Do oposto", "Do técnico"],
+          explicacao: "O central é ótimo na rede mas costuma ser alto e menos ágil no fundo; aí entra o líbero para defender." },
+        { tema: "regras", imagem: "quadra-zonas", texto: "Um jogador do fundo pode atacar a bola acima da rede?", certa: "Sim, mas pulando de trás da linha de 3 metros", erradas: ["Não, nunca", "Sim, de qualquer lugar", "Só o líbero pode"],
+          explicacao: "Jogadores do fundo podem atacar, desde que pulem de trás da linha de 3 metros. É o \"ataque de fundo\"." },
+        { tema: "posicoes", imagem: "quadra-todos", texto: "No sistema 5x1, o que quer dizer o \"1\"?", certa: "Um levantador no time", erradas: ["Um líbero no time", "Um set vencido", "Um ponto de vantagem"],
+          explicacao: "No 5x1, o time tem 5 jogadores que atacam e 1 levantador. É o sistema mais usado pelas seleções." },
+        { tema: "fundamentos", imagem: "saque", texto: "No saque, de onde o jogador precisa bater na bola?", certa: "De trás da linha de fundo", erradas: ["De dentro da quadra", "Perto da rede", "De qualquer lugar"],
+          explicacao: "O sacador fica atrás da linha de fundo; pisar na linha na hora de sacar é falta." },
+      ],
+    };
+
+    // ===== Elementos da página =====
+    const el = (id) => document.getElementById(id);
+
+    // ===== Estado do jogo (fica só na memória da página) =====
+    let nivel = "facil";
+    let rodada = 0;
+    let acertos = 0;
+    let errouNestaRodada = false;
+    let perguntaAtual = null;
+    let pontos = 0;
+    let tempoDaPartida = 0;
+    let inicio = 0;
+    let inicioPergunta = 0;
+    let cronometro = null;
+    let partida = [];
+
+    function embaralhar(lista) {
+      return lista
+        .map((item) => [Math.random(), item])
+        .sort((a, b) => a[0] - b[0])
+        .map((par) => par[1]);
+    }
+
+    // Cada desenho ganha nomes próprios para as cores (degradês)
+    let contadorDeDesenhos = 0;
+    const novoNome = () => "v" + ++contadorDeDesenhos;
+
+    // ===================================================================
+    // IMAGENS (desenhadas em SVG, sem internet)
+    // ===================================================================
+
+    // Uma pessoa jogando vôlei (corpo simples com uniforme)
+    // pose: posição dos braços · cor: cor da camisa · numero: número na camisa
+    function jogador(x, y, cor, numero, bracos, pele = "#c98b5e", nome = "") {
+      return `<g>
+        <ellipse cx="${x}" cy="${y + 44}" rx="13" ry="3" fill="#000000" opacity="0.2"/>
+        <path d="M${x - 4} ${y + 22} L${x - 7} ${y + 44} M${x + 4} ${y + 22} L${x + 7} ${y + 44}" stroke="${pele}" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M${x - 9} ${y + 44} H${x - 3} M${x + 3} ${y + 44} H${x + 10}" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="${x - 8}" y="${y + 16}" width="16" height="9" rx="2" fill="#0c2a55"/>
+        <rect x="${x - 9}" y="${y - 2}" width="18" height="20" rx="5" fill="${cor}" stroke="#0c2a55" stroke-width="1"/>
+        <text x="${x}" y="${y + 12}" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">${numero}</text>
+        <path d="${bracos}" stroke="${pele}" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <circle cx="${x}" cy="${y - 10}" r="7.5" fill="${pele}" stroke="#0c2a55" stroke-width="1"/>
+        <path d="M${x - 7} ${y - 12} Q${x} ${y - 21} ${x + 7} ${y - 12}" fill="#1a0f08"/>
+        ${nome ? `<text x="${x}" y="${y + 60}" text-anchor="middle" font-size="10" font-weight="800" fill="#0c2a55">${nome}</text>` : ""}
+      </g>`;
+    }
+
+    // A bola de vôlei com as faixas coloridas
+    function bolaDeVolei(cx, cy, r, n) {
+      return `<g>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${n}bola)" stroke="#1c4f96" stroke-width="1"/>
+        <path d="M${cx - r} ${cy} Q${cx} ${cy - r * 0.6} ${cx + r * 0.6} ${cy - r * 0.8} M${cx - r * 0.5} ${cy + r * 0.85} Q${cx - r * 0.2} ${cy} ${cx + r * 0.95} ${cy + r * 0.3} M${cx - r * 0.2} ${cy - r} Q${cx + r * 0.3} ${cy - r * 0.1} ${cx + r * 0.1} ${cy + r}" fill="none" stroke="#1c4f96" stroke-width="${(r * 0.14).toFixed(1)}"/>
+        <path d="M${cx - r * 0.8} ${cy + r * 0.55} Q${cx - r * 0.1} ${cy + r * 0.35} ${cx + r * 0.5} ${cy + r * 0.85}" fill="none" stroke="#ffd23f" stroke-width="${(r * 0.22).toFixed(1)}" opacity="0.9"/>
+      </g>`;
+    }
+
+    function defsComuns(n) {
+      return `<radialGradient id="${n}bola" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffffff"/><stop offset="75%" stop-color="#eef3fa"/><stop offset="100%" stop-color="#aeb9c9"/></radialGradient>
+        <linearGradient id="${n}piso" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f08a3e"/><stop offset="100%" stop-color="#c96420"/></linearGradient>
+        <linearGradient id="${n}ginasio" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c4f96"/><stop offset="100%" stop-color="#7cb0e8"/></linearGradient>`;
+    }
+
+    // Quadra vista de cima, com as 6 zonas e as posições
+    // destaque: qual posição aparece em amarelo ("levantador", "libero"...)
+    const POSICOES = [
+      // [nome, zona, x, y, cor da camisa]
+      ["ponteiro", 4, 62, 62, "#2a66c2"],
+      ["central", 3, 130, 62, "#2a66c2"],
+      ["oposto", 2, 198, 62, "#2a66c2"],
+      ["libero", 5, 62, 170, "#ff8a1f"],
+      ["ponteiro2", 6, 130, 170, "#2a66c2"],
+      ["levantador", 1, 198, 170, "#2a66c2"],
+    ];
+    const NOME_POSICAO = { ponteiro: "Ponteiro", central: "Central", oposto: "Oposto", libero: "Líbero", ponteiro2: "Ponteiro", levantador: "Levantador" };
+
+    function desenharQuadra(destaque) {
+      const n = novoNome();
+      const mostrarZonas = destaque === "zonas";
+      let jogadores = "";
+      POSICOES.forEach(([nome, zona, x, y, cor]) => {
+        const ativo = destaque === nome || destaque === "todos";
+        const corCamisa = destaque === nome ? "#ffd23f" : cor;
+        jogadores += `<g opacity="${mostrarZonas ? 0.25 : ativo || !destaque ? 1 : 0.4}">
+          ${destaque === nome ? `<circle cx="${x}" cy="${y}" r="22" fill="#ffd23f" opacity="0.35"/>` : ""}
+          <circle cx="${x}" cy="${y}" r="14" fill="${corCamisa}" stroke="#0c2a55" stroke-width="2"/>
+          <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="${destaque === nome ? "#0c2a55" : "#ffffff"}">${zona}</text>
+          ${ativo ? `<text x="${x}" y="${y + 30}" text-anchor="middle" font-size="11" font-weight="900" fill="#0c2a55" stroke="#ffffff" stroke-width="3" paint-order="stroke">${NOME_POSICAO[nome]}</text>` : ""}
+        </g>`;
+      });
+      return `<svg viewBox="0 0 260 240">
+        <defs>${defsComuns(n)}</defs>
+        <rect width="260" height="240" fill="#2b6b3e"/>
+        <rect x="20" y="20" width="220" height="210" fill="url(#${n}piso)" stroke="#ffffff" stroke-width="3"/>
+        <!-- Rede (em cima) e linha dos 3 metros -->
+        <rect x="14" y="14" width="232" height="8" fill="#0c2a55"/>
+        <path d="M14 18 H246" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="130" y="11" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">REDE</text>
+        <path d="M20 96 H240" stroke="#ffffff" stroke-width="2"/>
+        <text x="24" y="108" font-size="8" font-weight="800" fill="#ffffff">linha de 3 m</text>
+        ${mostrarZonas ? [[4, 62, 62], [3, 130, 62], [2, 198, 62], [5, 62, 170], [6, 130, 170], [1, 198, 170]].map(([z, x, y]) =>
+          `<text x="${x}" y="${y + 14}" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff" opacity="0.9">${z}</text>`).join("") : ""}
+        ${mostrarZonas ? `<path d="M196 214 V236" stroke="#ffd23f" stroke-width="3"/><text x="214" y="236" font-size="9" font-weight="900" fill="#ffd23f">saque</text>` : ""}
+        ${jogadores}
+      </svg>`;
+    }
+
+    // Rodízio: as zonas com setas no sentido horário
+    function desenharRodizio() {
+      const n = novoNome();
+      const pts = { 1: [198, 170], 2: [198, 62], 3: [130, 62], 4: [62, 62], 5: [62, 170], 6: [130, 170] };
+      const ordem = [2, 1, 6, 5, 4, 3, 2]; // caminho de cada jogador no rodízio
+      let setas = "";
+      for (let i = 0; i < 6; i++) {
+        const [x1, y1] = pts[ordem[i]];
+        const [x2, y2] = pts[ordem[i + 1]];
+        setas += `<path d="M${x1 + (x2 - x1) * 0.25} ${y1 + (y2 - y1) * 0.25} L${x1 + (x2 - x1) * 0.75} ${y1 + (y2 - y1) * 0.75}" stroke="#ffd23f" stroke-width="4" marker-end="url(#${n}seta)"/>`;
+      }
+      return `<svg viewBox="0 0 260 240">
+        <defs>${defsComuns(n)}<marker id="${n}seta" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ffd23f"/></marker></defs>
+        <rect width="260" height="240" fill="#2b6b3e"/>
+        <rect x="20" y="20" width="220" height="210" fill="url(#${n}piso)" stroke="#ffffff" stroke-width="3"/>
+        <rect x="14" y="14" width="232" height="8" fill="#0c2a55"/>
+        <text x="130" y="11" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">REDE</text>
+        ${setas}
+        ${Object.entries(pts).map(([z, [x, y]]) => `<circle cx="${x}" cy="${y}" r="15" fill="#2a66c2" stroke="#0c2a55" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">${z}</text>`).join("")}
+        <text x="130" y="122" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff" stroke="#0c2a55" stroke-width="3" paint-order="stroke">sentido horário ↻</text>
+      </svg>`;
+    }
+
+    // Um fundamento: uma pessoa fazendo o movimento, num ginásio
+    function desenharFundamento(tipo) {
+      const n = novoNome();
+      const cena = {
+        manchete: {
+          // braços esticados juntos para a frente, bola batendo nos antebraços
+          pessoa: jogador(110, 110, "#2a66c2", 7, "M101 108 L128 124 M119 108 L132 120"),
+          bola: bolaDeVolei(138, 108, 10, n),
+          rotulo: "Manchete: bola nos antebraços",
+        },
+        toque: {
+          // mãos acima da testa
+          pessoa: jogador(110, 110, "#2a66c2", 10, "M101 104 L104 86 M119 104 L116 86"),
+          bola: bolaDeVolei(110, 70, 10, n),
+          rotulo: "Toque: pontas dos dedos, acima da testa",
+        },
+        cortada: {
+          // pulando, braço lá em cima batendo na bola
+          pessoa: `<g transform="translate(0 -26)">${jogador(110, 110, "#2a66c2", 9, "M101 104 L94 118 M119 104 L128 76")}</g>`,
+          bola: bolaDeVolei(136, 46, 10, n),
+          rotulo: "Cortada: pula e bate forte para baixo",
+        },
+        bloqueio: {
+          // dois braços esticados para cima junto da rede
+          pessoa: `<g transform="translate(0 -20)">${jogador(150, 110, "#d62828", 3, "M141 104 L140 76 M159 104 L160 76")}</g>`,
+          bola: bolaDeVolei(118, 62, 10, n),
+          rotulo: "Bloqueio: braços para cima, junto da rede",
+        },
+        saque: {
+          // jogando a bola para cima com uma mão e preparando a outra
+          pessoa: jogador(110, 110, "#2a66c2", 1, "M101 106 L94 82 M119 106 L130 92"),
+          bola: bolaDeVolei(94, 64, 10, n),
+          rotulo: "Saque: de trás da linha de fundo",
+        },
+      }[tipo];
+      const comRede = tipo === "bloqueio";
+      return `<svg viewBox="0 0 260 240">
+        <defs>${defsComuns(n)}<radialGradient id="${n}luz" cx="50%" cy="0%" r="80%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+        <rect width="260" height="240" fill="url(#${n}ginasio)"/>
+        <rect width="260" height="240" fill="url(#${n}luz)"/>
+        <rect y="160" width="260" height="80" fill="url(#${n}piso)"/>
+        <path d="M0 168 H260" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
+        ${comRede ? `<rect x="128" y="20" width="4" height="150" fill="#3a3f4a"/><rect x="100" y="78" width="60" height="30" fill="#ffffff" opacity="0.15"/><path d="M100 78 H160 M100 108 H160 ${Array.from({ length: 7 }, (_, i) => `M${100 + i * 10} 78 V108`).join(" ")}" stroke="#ffffff" stroke-width="1"/><rect x="100" y="76" width="60" height="4" fill="#ffffff"/>` : ""}
+        ${tipo === "saque" ? `<path d="M40 172 H220" stroke="#ffffff" stroke-width="3"/><text x="218" y="186" text-anchor="end" font-size="9" font-weight="800" fill="#ffffff">linha de fundo</text>` : ""}
+        ${cena.pessoa}
+        ${cena.bola}
+        <rect x="10" y="206" width="240" height="26" rx="6" fill="#ffffff" opacity="0.92"/>
+        <text x="130" y="223" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0c2a55">${cena.rotulo}</text>
+      </svg>`;
+    }
+
+    // Rede vista de lado, com as alturas
+    function desenharRede() {
+      const n = novoNome();
+      return `<svg viewBox="0 0 260 240">
+        <defs>${defsComuns(n)}</defs>
+        <rect width="260" height="240" fill="url(#${n}ginasio)"/>
+        <rect y="190" width="260" height="50" fill="url(#${n}piso)"/>
+        <rect x="40" y="40" width="6" height="150" fill="#3a3f4a"/><rect x="214" y="40" width="6" height="150" fill="#3a3f4a"/>
+        <rect x="46" y="54" width="168" height="40" fill="#ffffff" opacity="0.12"/>
+        <path d="${Array.from({ length: 18 }, (_, i) => `M${46 + i * 10} 54 V94`).join(" ")} M46 64 H214 M46 74 H214 M46 84 H214" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+        <rect x="46" y="50" width="168" height="6" fill="#ffffff"/>
+        <path d="M60 50 V190 M56 50 H64 M56 190 H64" stroke="#ffd23f" stroke-width="2"/>
+        <text x="68" y="128" font-size="12" font-weight="900" fill="#ffffff">2,43 m (masculino)</text>
+        <text x="68" y="144" font-size="12" font-weight="900" fill="#ffffff">2,24 m (feminino)</text>
+        ${bolaDeVolei(196, 172, 12, n)}
+      </svg>`;
+    }
+
+    const IMAGENS = {
+      "quadra-todos": () => [desenharQuadra("todos"), "As posições na hora da defesa (o líbero de laranja)"],
+      "quadra-levantador": () => [desenharQuadra("levantador"), "O levantador"],
+      "quadra-libero": () => [desenharQuadra("libero"), "O líbero, de camisa diferente, no fundo"],
+      "quadra-central": () => [desenharQuadra("central"), "O central, no meio da rede"],
+      "quadra-ponteiro": () => [desenharQuadra("ponteiro"), "O ponteiro, na entrada de rede"],
+      "quadra-oposto": () => [desenharQuadra("oposto"), "O oposto, na saída de rede"],
+      "quadra-zonas": () => [desenharQuadra("zonas"), "As 6 zonas da quadra"],
+      rodizio: () => [desenharRodizio(), "O rodízio"],
+      manchete: () => [desenharFundamento("manchete"), "Manchete"],
+      toque: () => [desenharFundamento("toque"), "Toque"],
+      cortada: () => [desenharFundamento("cortada"), "Cortada"],
+      bloqueio: () => [desenharFundamento("bloqueio"), "Bloqueio"],
+      saque: () => [desenharFundamento("saque"), "Saque"],
+      rede: () => [desenharRede(), "A rede de vôlei"],
+    };
+
+    // ===================================================================
+    // A JOGADA: cortada (acerto) ou bloqueio (erro), vista de lado
+    // ===================================================================
+    function desenharLance(errou = false) {
+      const n = novoNome();
+      return `<svg viewBox="0 0 300 170" class="${errou ? "lance--erro" : ""}">
+        <defs>${defsComuns(n)}</defs>
+        <rect width="300" height="170" fill="url(#${n}ginasio)"/>
+        <rect y="140" width="300" height="30" fill="url(#${n}piso)"/>
+        <!-- Rede no meio -->
+        <rect x="148" y="40" width="4" height="100" fill="#3a3f4a"/>
+        <rect x="132" y="56" width="36" height="26" fill="#ffffff" opacity="0.15"/>
+        <path d="M132 56 H168 M132 82 H168 M138 56 V82 M144 56 V82 M150 56 V82 M156 56 V82 M162 56 V82" stroke="#ffffff" stroke-width="1"/>
+        <rect x="132" y="54" width="36" height="3" fill="#ffffff"/>
+        <!-- Bloqueador do outro time -->
+        <g class="bloqueador">${jogador(176, 96, "#d62828", 4, "M167 92 L166 66 M185 92 L186 66", "#f2c09a")}</g>
+        <!-- Atacante do nosso time -->
+        <g class="atacante">
+          <path d="M57 112 L57 132 M67 112 L67 132" stroke="#8a5a3c" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="54" y="106" width="16" height="9" rx="2" fill="#0c2a55"/>
+          <rect x="53" y="88" width="18" height="20" rx="5" fill="#2a66c2" stroke="#0c2a55"/>
+          <text x="62" y="102" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">9</text>
+          <path d="M54 92 L46 106" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/>
+          <g class="braco-ataque"><path d="M70 92 L82 72" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/></g>
+          <circle cx="62" cy="78" r="7.5" fill="#8a5a3c" stroke="#0c2a55"/>
+          <path d="M55 76 Q62 67 69 76" fill="#1a0f08"/>
+        </g>
+        <!-- Bola -->
+        <g class="bola-volei">${bolaDeVolei(84, 64, 8, n)}</g>
+        ${errou ? "" : `<ellipse class="marca" cx="244" cy="140" rx="10" ry="2.5" fill="none" stroke="#ffffff" stroke-width="2"/>`}
+        <text class="grito" x="${errou ? 72 : 236}" y="34" text-anchor="middle" font-size="22" font-weight="900"
+              fill="${errou ? "#ff5a5a" : "#ffd23f"}" stroke="#0c2a55" stroke-width="2" paint-order="stroke">${errou ? "BLOQUEADO!" : "PONTO!"}</text>
+      </svg>`;
+    }
+
+    // ===== Pontuação (igual em todos os jogos do Fliperama) =====
+    const PONTOS_ACERTO_PRIMEIRA = 100;
+    const PONTOS_ACERTO_DEPOIS = 50;
+    const BONUS_MAXIMO = 50;
+    const BONUS_PERDE_POR_SEGUNDO = 1;
+
+    function calcularPontos(acertouDePrimeira, segundosNaPergunta) {
+      const base = acertouDePrimeira ? PONTOS_ACERTO_PRIMEIRA : PONTOS_ACERTO_DEPOIS;
+      const bonus = Math.max(0, BONUS_MAXIMO - BONUS_PERDE_POR_SEGUNDO * segundosNaPergunta);
+      return { base, bonus, total: base + bonus };
+    }
+
+    function mensagemDePontos(acertouDePrimeira, ganho) {
+      const inicio = acertouDePrimeira ? "Ponto! Acertou de primeira!" : "Ponto! Acertou agora.";
+      const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
+      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Cronômetro =====
+    function tempoPassado() {
+      return Math.floor((Date.now() - inicio) / 1000);
+    }
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      return min + ":" + String(seg).padStart(2, "0");
+    }
+
+    function ligarCronometro() {
+      inicio = Date.now();
+      el("relogio").textContent = "0:00";
+      cronometro = setInterval(() => {
+        el("relogio").textContent = formatarTempo(tempoPassado());
+      }, 1000);
+    }
+
+    function desligarCronometro() {
+      clearInterval(cronometro);
+      return tempoPassado();
+    }
+
+    // ===== Rodadas =====
+    function novaRodada() {
+      rodada++;
+      errouNestaRodada = false;
+      inicioPergunta = Date.now();
+      perguntaAtual = partida[rodada - 1];
+
+      el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      el("tema").textContent = TEMAS[perguntaAtual.tema];
+      el("pergunta").textContent = perguntaAtual.texto;
+      const [desenho, legenda] = IMAGENS[perguntaAtual.imagem]();
+      el("desenho").innerHTML = desenho;
+      el("legenda").textContent = legenda;
+
+      el("lance").innerHTML = "";
+      el("mensagem").hidden = true;
+      el("explicacao").hidden = true;
+      el("proxima").hidden = true;
+
+      const opcoes = el("opcoes");
+      opcoes.innerHTML = "";
+      embaralhar([perguntaAtual.certa, ...perguntaAtual.erradas]).forEach((texto) => {
+        const botao = document.createElement("button");
+        botao.className = "botao opcao";
+        botao.textContent = texto;
+        botao.addEventListener("click", () => responder(botao, texto));
+        opcoes.appendChild(botao);
+      });
+    }
+
+    function responder(botao, texto) {
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+
+      if (texto === perguntaAtual.certa) {
+        // Acertou: cortada e ponto!
+        const dePrimeira = !errouNestaRodada;
+        if (dePrimeira) acertos++;
+        const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
+        const ganho = calcularPontos(dePrimeira, segundos);
+        pontos += ganho.total;
+        el("placar").textContent = pontos;
+        botao.classList.add("opcao--certa");
+        el("lance").innerHTML = desenharLance(false);
+        mensagem.className = "mensagem mensagem--acerto";
+        mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
+        el("explicacao").textContent = perguntaAtual.explicacao;
+        el("explicacao").hidden = false;
+
+        el("opcoes").querySelectorAll("button").forEach((b) => (b.disabled = true));
+        const proxima = el("proxima");
+        proxima.textContent = rodada < TOTAL_PERGUNTAS ? "Próxima pergunta" : "Ver resultado";
+        proxima.hidden = false;
+        proxima.focus();
+      } else {
+        // Errou: a bola é bloqueada, e tenta de novo
+        errouNestaRodada = true;
+        botao.classList.add("opcao--errada");
+        botao.disabled = true;
+        el("lance").innerHTML = desenharLance(true);
+        mensagem.className = "mensagem mensagem--erro";
+        mensagem.textContent = `Bloqueado! "${texto}" não é a resposta. Tente de novo.`;
+      }
+    }
+
+    function mostrarFinal() {
+      const segundos = desligarCronometro();
+      el("telaJogo").hidden = true;
+      el("telaFinal").hidden = false;
+      el("tituloFinal").textContent =
+        acertos >= 8 ? "Craque do vôlei!" : acertos >= 5 ? "Mandou bem!" : "Bora treinar mais!";
+      el("textoFinal").innerHTML =
+        `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} de primeira.`;
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      el("tempoFinal").textContent =
+        "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      tempoDaPartida = segundos;
+      el("nick").value = "";
+      el("linhaRanking").hidden = false;
+      el("caixaRanking").hidden = false;
+      el("mensagemRanking").hidden = true;
+      el("tituloRankingFinal").textContent = `Ranking · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel);
+    }
+
+    // ===== Ranking =====
+    function salvarNoRanking() {
+      const msg = el("mensagemRanking");
+      const conferido = Ranking.validarNick(el("nick").value);
+      msg.hidden = false;
+      if (!conferido.ok) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = conferido.erro;
+        return;
+      }
+      const nick = conferido.nick;
+      const r = Ranking.salvar({
+        jogo: JOGO_ID, nomeDoJogo: NOME_DO_JOGO, nivel, nick, pontos, tempo: tempoDaPartida,
+      });
+      if (!r.gravou) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = "Não deu para salvar neste navegador.";
+        return;
+      }
+      msg.className = "mensagem mensagem--acerto";
+      if (r.recorde && r.anterior) msg.textContent = `Novo recorde, ${nick}! Antes eram ${r.anterior.pontos} pontos.`;
+      else if (r.recorde) msg.textContent = `Pronto, ${nick}! Você entrou no ranking.`;
+      else msg.textContent = `Boa, ${nick}! Seu recorde continua ${r.atual.pontos} pontos.`;
+      el("linhaRanking").hidden = true;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel, nick);
+    }
+
+    function abrirRanking(nivelDaAba) {
+      document.querySelectorAll(".aba").forEach((aba) => {
+        aba.setAttribute("aria-selected", aba.dataset.aba === nivelDaAba ? "true" : "false");
+      });
+      Ranking.desenharTabela(el("tabelaRanking"), JOGO_ID, nivelDaAba);
+    }
+
+    el("salvarRanking").addEventListener("click", salvarNoRanking);
+    el("nick").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") salvarNoRanking();
+    });
+    el("pularRanking").addEventListener("click", () => {
+      el("caixaRanking").hidden = true;
+    });
+    el("verRanking").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaRanking").hidden = false;
+      abrirRanking(nivel);
+    });
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => abrirRanking(aba.dataset.aba));
+    });
+    el("voltarDoRanking").addEventListener("click", () => {
+      el("telaRanking").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    function comecar() {
+      partida = embaralhar(PERGUNTAS[nivel]).slice(0, TOTAL_PERGUNTAS);
+      rodada = 0;
+      acertos = 0;
+      pontos = 0;
+      el("placar").textContent = "0";
+      el("telaInicio").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaJogo").hidden = false;
+      ligarCronometro();
+      novaRodada();
+    }
+
+    document.querySelectorAll(".nivel").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        nivel = botao.dataset.nivel;
+        comecar();
+      });
+    });
+
+    el("proxima").addEventListener("click", () => {
+      if (rodada < TOTAL_PERGUNTAS) novaRodada();
+      else mostrarFinal();
+    });
+    el("denovo").addEventListener("click", comecar);
+    el("mudarNivel").addEventListener("click", () => {
+      el("telaFinal").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    // Tela inicial: a quadra com o time todo
+    el("quadraInicio").innerHTML = desenharQuadra("todos");
+  </script>
+</body>
+</html>
