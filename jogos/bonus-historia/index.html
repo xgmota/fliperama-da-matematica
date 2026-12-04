@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Pede aos sites de busca (Google etc.) para não listar esta página -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Conteúdo e área (aparecem no cartão da página inicial) -->
+  <meta name="conteudo" content="escravidão no Brasil, tráfico transatlântico, Idade Média e Idade Contemporânea (7º ano)">
+  <meta name="area" content="História">
+  <title>Viagem pela História · Fliperama do Saber</title>
+  <!-- Visual comum a todos os jogos (cores, cabeçalho, botões e níveis) -->
+  <link rel="stylesheet" href="../../estilo-comum.css">
+  <style>
+    /* ===== Estilo só deste jogo ===== */
+
+    /* Pergunta à esquerda e a imagem dela à direita */
+    .jogo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      grid-template-areas:
+        "topo     topo"
+        "tema     imagem"
+        "pergunta imagem"
+        "respostas imagem";
+      grid-template-rows: auto auto auto 1fr;
+      gap: 1rem 2.5rem;
+      align-items: start;
+    }
+
+    /* Pergunta sem imagem: tudo numa coluna só */
+    .jogo.sem-imagem {
+      grid-template-columns: minmax(0, 46rem);
+      grid-template-areas: "topo" "tema" "pergunta" "respostas";
+      justify-content: center;
+    }
+
+    .jogo__topo {
+      grid-area: topo;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .jogo__rodada {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .jogo__placares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .tema {
+      grid-area: tema;
+      justify-self: start;
+      margin: 0;
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      background: var(--azul-noite);
+      color: var(--branco);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .pergunta {
+      grid-area: pergunta;
+      margin: 0;
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+    }
+
+    .jogo__respostas {
+      grid-area: respostas;
+      display: grid;
+      gap: 1rem;
+    }
+
+    /* A imagem da pergunta, numa moldura */
+    .imagem {
+      grid-area: imagem;
+      margin: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .imagem svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.2);
+    }
+
+    .imagem figcaption {
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .opcao {
+      min-height: 4rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.15rem;
+      line-height: 1.3;
+      background: var(--branco);
+      color: var(--texto-escuro);
+      box-shadow: inset 0 0 0 3px var(--azul-quadra), 0 4px 10px rgb(0 0 0 / 0.12);
+    }
+
+    .opcao:hover {
+      background: var(--amarelo);
+    }
+
+    .opcao--certa,
+    .opcao--certa:hover,
+    .opcao--certa:disabled {
+      background: var(--acerto-fundo);
+      box-shadow: inset 0 0 0 4px var(--acerto-linha);
+      color: var(--acerto-texto);
+      opacity: 1;
+    }
+
+    .opcao--errada,
+    .opcao--errada:hover,
+    .opcao--errada:disabled {
+      background: var(--erro-fundo);
+      box-shadow: inset 0 0 0 4px var(--erro-linha);
+      color: var(--erro-texto);
+      text-decoration: line-through;
+      opacity: 1;
+    }
+
+    .mensagem {
+      margin: 0;
+    }
+
+    .explicacao {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.6;
+    }
+
+    .jogo__respostas #proxima {
+      justify-self: start;
+    }
+
+    /* ===== O cavaleiro que faz joinha ===== */
+    .cavaleiro {
+      justify-self: center;
+      width: min(100%, 17rem);
+    }
+
+    .cavaleiro:empty {
+      display: none;
+    }
+
+    .cavaleiro svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* O cavaleiro chega pulando */
+    .cavaleiro .corpo {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: chega 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    @keyframes chega {
+      from { transform: translateY(30px) scale(0.85); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* O braço sobe com o joinha e balança */
+    .cavaleiro .braco {
+      transform-box: view-box;
+      transform-origin: 128px 92px;
+      animation: levanta-braco 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s both,
+                 balanca 0.3s ease-in-out 0.7s 4 alternate;
+    }
+
+    @keyframes levanta-braco {
+      from { transform: rotate(60deg); }
+      to   { transform: rotate(0); }
+    }
+
+    @keyframes balanca {
+      from { transform: rotate(0); }
+      to   { transform: rotate(-8deg); }
+    }
+
+    /* Joinha para baixo: o braço desce devagar e a cabeça balança "não" */
+    .cavaleiro--erro .braco {
+      animation: desce-braco 0.45s ease-out 0.25s both;
+    }
+
+    @keyframes desce-braco {
+      from { transform: rotate(-40deg); }
+      to   { transform: rotate(0); }
+    }
+
+    .cavaleiro--erro .cabeca {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: nao-nao 0.25s ease-in-out 0.6s 4 alternate;
+    }
+
+    @keyframes nao-nao {
+      from { transform: rotate(-6deg); }
+      to   { transform: rotate(6deg); }
+    }
+
+    /* A pluma do capacete balança */
+    .cavaleiro .pluma {
+      transform-box: fill-box;
+      transform-origin: left bottom;
+      animation: pluma 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pluma {
+      from { transform: rotate(-4deg); }
+      to   { transform: rotate(6deg); }
+    }
+
+    /* O balão de fala aparece */
+    .cavaleiro .balao {
+      transform-box: fill-box;
+      transform-origin: left bottom;
+      animation: balao 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) 0.45s both;
+    }
+
+    @keyframes balao {
+      from { transform: scale(0); }
+      to   { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cavaleiro * {
+        animation: none !important;
+      }
+    }
+
+    /* Tela inicial e tela final */
+    .tela-centro {
+      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* não deixa passar da largura da tela */
+      gap: 1rem;
+      justify-items: center;
+      padding-block: 2rem;
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    .tela-centro h2 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900;
+    }
+
+    .tela-centro p {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tela-centro h3 {
+      margin-top: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .tela-centro .dica-ranking {
+      font-size: 1rem;
+    }
+
+    .tela-centro .regras {
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .tela-centro .cavaleiro {
+      width: min(100%, 14rem);
+    }
+
+    .botoes-final {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 48rem) {
+      .jogo,
+      .jogo.sem-imagem {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "topo" "tema" "pergunta" "imagem" "respostas";
+        grid-template-rows: auto;
+      }
+      .imagem {
+        max-width: 22rem;
+        justify-self: center;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      .opcoes {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho igual em todos os jogos -->
+  <header class="cabecalho">
+    <div class="cabecalho__dentro">
+      <a class="botao botao--voltar" href="../../index.html">← Voltar ao início</a>
+      <h1 class="cabecalho__titulo">Viagem pela História</h1>
+      <p class="cabecalho__grupo">Jogo <strong>bônus</strong></p>
+    </div>
+  </header>
+
+  <main class="pagina-jogo">
+    <section class="area-jogo">
+
+      <!-- Tela inicial: escolha do nível -->
+      <div class="tela-centro" id="telaInicio">
+        <div class="cavaleiro" id="cavaleiroInicio" aria-hidden="true"></div>
+        <h2>Viaje pelo tempo!</h2>
+        <p><strong>10 perguntas</strong> de História do 7º ano. O cavaleiro faz joinha quando você acerta… e joinha para baixo quando você erra!</p>
+        <div class="niveis">
+          <button class="nivel nivel--facil" data-nivel="facil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span></span>
+            <span class="nivel__nome">Fácil</span>
+            <span class="nivel__descricao">Datas e nomes mais importantes de cada assunto.</span>
+          </button>
+          <button class="nivel nivel--medio" data-nivel="medio">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span></span></span>
+            <span class="nivel__nome">Médio</span>
+            <span class="nivel__descricao">Leis abolicionistas, comércio triangular, feudalismo e revoluções.</span>
+          </button>
+          <button class="nivel nivel--dificil" data-nivel="dificil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span></span>
+            <span class="nivel__nome">Difícil</span>
+            <span class="nivel__descricao">Detalhes, causas e consequências.</span>
+          </button>
+        </div>
+        <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50</p>
+        <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
+      </div>
+
+      <!-- Tela do ranking (com abas dos níveis) -->
+      <div class="tela-centro" id="telaRanking" hidden>
+        <h2>Ranking</h2>
+        <p>Os 10 melhores deste computador.</p>
+        <div class="abas" role="tablist" aria-label="Nível do ranking">
+          <button class="aba" role="tab" data-aba="facil" aria-selected="false">Fácil</button>
+          <button class="aba" role="tab" data-aba="medio" aria-selected="false">Médio</button>
+          <button class="aba" role="tab" data-aba="dificil" aria-selected="false">Difícil</button>
+        </div>
+        <div id="tabelaRanking"></div>
+        <button class="botao" id="voltarDoRanking">Voltar</button>
+      </div>
+
+      <!-- Tela do jogo -->
+      <div class="jogo" id="telaJogo" hidden>
+        <div class="jogo__topo">
+          <p class="jogo__rodada" id="rodada">Pergunta 1 de 10</p>
+          <div class="jogo__placares">
+            <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
+            <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+        </div>
+
+        <p class="tema" id="tema"></p>
+        <h2 class="pergunta" id="pergunta"></h2>
+
+        <!-- A imagem ligada à pergunta -->
+        <figure class="imagem" id="imagem">
+          <div id="desenho"></div>
+          <figcaption id="legenda"></figcaption>
+        </figure>
+
+        <div class="jogo__respostas">
+          <div class="opcoes" id="opcoes"></div>
+          <!-- O cavaleiro aparece aqui com o joinha -->
+          <div class="cavaleiro" id="cavaleiro" aria-hidden="true"></div>
+          <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
+          <div aria-live="polite">
+            <p class="mensagem" id="mensagem" hidden></p>
+          </div>
+          <p class="explicacao" id="explicacao" hidden></p>
+          <button class="botao" id="proxima" hidden>Próxima pergunta</button>
+        </div>
+      </div>
+
+      <!-- Tela final -->
+      <div class="tela-centro" id="telaFinal" hidden>
+        <div class="cavaleiro" id="cavaleiroFinal" aria-hidden="true"></div>
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <p id="tempoFinal"></p>
+
+        <!-- Entrar no ranking: só se o aluno quiser -->
+        <div class="caixa-ranking" id="caixaRanking">
+          <label for="nick">Quer entrar no ranking?</label>
+          <p class="dica-ranking">Só se quiser. Use o primeiro nome ou um apelido, sem sobrenome.</p>
+          <div class="caixa-ranking__linha" id="linhaRanking">
+            <input class="campo" id="nick" maxlength="20" autocomplete="off" placeholder="Nome ou apelido">
+            <button class="botao" id="salvarRanking">Salvar</button>
+            <button class="botao botao--secundario" id="pularRanking">Agora não</button>
+          </div>
+          <p class="mensagem" id="mensagemRanking" hidden></p>
+        </div>
+
+        <h3 id="tituloRankingFinal">Ranking</h3>
+        <div id="rankingFinal"></div>
+        <div class="botoes-final">
+          <button class="botao" id="denovo">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivel">Mudar de nível</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Ranking guardado só neste computador (igual em todos os jogos) -->
+  <script src="../../ranking-comum.js"></script>
+  <script>
+    // ===== Configuração =====
+    const TOTAL_PERGUNTAS = 10;
+    const NOMES_DOS_NIVEIS = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+
+    // Nome do jogo no ranking (cada jogo tem o seu)
+    const JOGO_ID = "bonus-historia";
+    const NOME_DO_JOGO = "Viagem pela História";
+
+    // Nome de cada assunto (aparece na etiqueta da pergunta)
+    const TEMAS = {
+      escravidao: "Escravidão no Brasil",
+      trafico: "Tráfico transatlântico",
+      medieval: "Idade Média",
+      contemporanea: "Idade Contemporânea",
+    };
+
+    // ===================================================================
+    // BANCO DE PERGUNTAS — cada nível tem 13; a partida sorteia 10.
+    // tema: o assunto · imagem: o desenho que aparece junto (ou nenhum)
+    // ===================================================================
+    const PERGUNTAS = {
+      facil: [
+        { tema: "escravidao", imagem: "lei", texto: "Em que ano foi assinada a Lei Áurea, que aboliu a escravidão no Brasil?", certa: "1888", erradas: ["1500", "1822", "1950"],
+          explicacao: "A Lei Áurea foi assinada em 13 de maio de 1888. Ela foi conquistada também pela luta das próprias pessoas escravizadas e dos abolicionistas." },
+        { tema: "escravidao", imagem: "quilombo", texto: "O que era um quilombo?", certa: "Uma comunidade formada por pessoas que fugiam da escravidão", erradas: ["Um tipo de navio", "Uma fazenda de café", "Uma festa da Corte portuguesa"],
+          explicacao: "Os quilombos eram lugares de liberdade e resistência, onde viviam pessoas que fugiam da escravidão." },
+        { tema: "escravidao", imagem: "quilombo", texto: "Qual foi o maior e mais famoso quilombo do Brasil?", certa: "Palmares", erradas: ["Canudos", "Vila Rica", "Porto Seguro"],
+          explicacao: "Palmares ficava na Serra da Barriga, onde hoje é Alagoas, e resistiu por quase 100 anos." },
+        { tema: "escravidao", imagem: null, texto: "Quem foi o líder mais conhecido do Quilombo dos Palmares?", certa: "Zumbi", erradas: ["Tiradentes", "Dom Pedro I", "Cabral"],
+          explicacao: "Zumbi liderou Palmares. O dia da sua morte, 20 de novembro, é lembrado como Dia da Consciência Negra." },
+        { tema: "trafico", imagem: "mapa", texto: "De qual continente vieram as pessoas escravizadas trazidas à força para o Brasil?", certa: "África", erradas: ["Europa", "Ásia", "Oceania"],
+          explicacao: "Milhões de africanos foram trazidos à força para o Brasil, atravessando o Oceano Atlântico." },
+        { tema: "trafico", imagem: "mapa", texto: "Qual oceano os navios atravessavam no tráfico de africanos escravizados para o Brasil?", certa: "Oceano Atlântico", erradas: ["Oceano Pacífico", "Oceano Índico", "Mar Mediterrâneo"],
+          explicacao: "Por isso ele se chama tráfico transatlântico: a travessia era pelo Oceano Atlântico." },
+        { tema: "medieval", imagem: "castelo", texto: "Quem morava nos castelos na Idade Média?", certa: "Os senhores feudais (nobres)", erradas: ["Os servos", "Os operários de fábrica", "Os astronautas"],
+          explicacao: "Os castelos eram casa e fortaleza dos nobres, os senhores feudais, que eram donos das terras." },
+        { tema: "medieval", imagem: "piramide", texto: "Como se chamava o sistema de organização da Europa na Idade Média?", certa: "Feudalismo", erradas: ["Capitalismo", "Socialismo", "Democracia"],
+          explicacao: "No feudalismo, a terra (o feudo) era a maior riqueza, e cada grupo tinha uma função." },
+        { tema: "medieval", imagem: "castelo", texto: "Quem eram os cavaleiros na Idade Média?", certa: "Guerreiros que lutavam a cavalo para os nobres", erradas: ["Os padres da Igreja", "Os comerciantes", "Os reis da Grécia Antiga"],
+          explicacao: "Os cavaleiros eram guerreiros com armadura que lutavam a cavalo e juravam lealdade a um senhor." },
+        { tema: "contemporanea", imagem: "revolucao", texto: "Qual acontecimento marca o começo da Idade Contemporânea?", certa: "A Revolução Francesa (1789)", erradas: ["A queda de Roma (476)", "A chegada dos portugueses ao Brasil (1500)", "A invenção da escrita"],
+          explicacao: "Muitos historiadores marcam o começo da Idade Contemporânea com a Revolução Francesa, em 1789." },
+        { tema: "contemporanea", imagem: "fabrica", texto: "Na Revolução Industrial, que máquina mudou o trabalho nas fábricas?", certa: "A máquina a vapor", erradas: ["O computador", "O celular", "O avião a jato"],
+          explicacao: "A máquina a vapor movia teares e trens, e as fábricas passaram a produzir muito mais." },
+        { tema: "contemporanea", imagem: null, texto: "Em que ano o Brasil declarou a independência de Portugal?", certa: "1822", erradas: ["1500", "1888", "1964"],
+          explicacao: "A independência do Brasil foi declarada em 7 de setembro de 1822." },
+        { tema: "contemporanea", imagem: "linha", texto: "Qual é a ordem certa das idades da História?", certa: "Antiga, Média, Moderna, Contemporânea", erradas: ["Média, Antiga, Contemporânea, Moderna", "Moderna, Antiga, Média, Contemporânea", "Contemporânea, Moderna, Média, Antiga"],
+          explicacao: "Idade Antiga, depois Idade Média, Idade Moderna e, por fim, a Idade Contemporânea, em que vivemos." },
+      ],
+      medio: [
+        { tema: "escravidao", imagem: "lei", texto: "Quem assinou a Lei Áurea em 1888?", certa: "A princesa Isabel", erradas: ["Dom Pedro I", "Zumbi", "Tiradentes"],
+          explicacao: "A princesa Isabel assinou a lei, mas a abolição foi resultado de muita luta: fugas, quilombos e o movimento abolicionista." },
+        { tema: "escravidao", imagem: "lei", texto: "O que a Lei do Ventre Livre (1871) determinou?", certa: "Que os filhos de mulheres escravizadas nasceriam livres", erradas: ["O fim de toda a escravidão", "O fim do tráfico de africanos", "A liberdade dos idosos"],
+          explicacao: "Pela Lei do Ventre Livre, as crianças nascidas de mulheres escravizadas a partir de 1871 seriam consideradas livres." },
+        { tema: "escravidao", imagem: "lei", texto: "A Lei dos Sexagenários (1885) libertava quem?", certa: "Pessoas escravizadas com 60 anos ou mais", erradas: ["Todas as crianças", "Quem morava em quilombos", "Só as mulheres"],
+          explicacao: "Sexagenário quer dizer quem tem 60 anos ou mais. Poucas pessoas eram beneficiadas, porque a vida delas era muito sofrida." },
+        { tema: "escravidao", imagem: "engenho", texto: "No Brasil colonial, onde trabalhava a maior parte das pessoas escravizadas?", certa: "Nos engenhos de açúcar", erradas: ["Em fábricas de carros", "Em escritórios", "Em minas de carvão da Inglaterra"],
+          explicacao: "Os engenhos de açúcar do litoral do Nordeste usaram muito o trabalho forçado de africanos escravizados." },
+        { tema: "escravidao", imagem: "quilombo", texto: "Quem foi Dandara?", certa: "Uma guerreira do Quilombo dos Palmares", erradas: ["Uma rainha de Portugal", "Uma princesa da França", "Uma navegadora espanhola"],
+          explicacao: "Dandara lutou pela liberdade em Palmares e hoje é lembrada como heroína da resistência negra." },
+        { tema: "trafico", imagem: "mapa", texto: "O comércio triangular ligava quais continentes?", certa: "Europa, África e América", erradas: ["Ásia, Oceania e América", "Europa, Ásia e Oceania", "Só América e Europa"],
+          explicacao: "Navios levavam produtos da Europa e da América para a África, africanos escravizados para a América, e produtos americanos para a Europa." },
+        { tema: "trafico", imagem: "mapa", texto: "O que era trocado na África por pessoas escravizadas, no tráfico para o Brasil?", certa: "Produtos como tabaco, cachaça e tecidos", erradas: ["Celulares e computadores", "Petróleo", "Carros"],
+          explicacao: "Tabaco (fumo), cachaça, tecidos e armas eram trocados por pessoas escravizadas nos portos africanos." },
+        { tema: "medieval", imagem: "piramide", texto: "Quais eram os três grupos principais da sociedade feudal?", certa: "Clero, nobreza e servos", erradas: ["Reis, presidentes e deputados", "Patrões, operários e estudantes", "Gregos, romanos e egípcios"],
+          explicacao: "O clero rezava, a nobreza guerreava e os servos trabalhavam a terra." },
+        { tema: "medieval", imagem: "piramide", texto: "Quem eram os servos na Idade Média?", certa: "Camponeses que trabalhavam na terra do senhor feudal", erradas: ["Os donos dos castelos", "Os padres e bispos", "Os soldados romanos"],
+          explicacao: "Os servos trabalhavam a terra e entregavam parte do que produziam ao senhor feudal, em troca de proteção." },
+        { tema: "medieval", imagem: "monge", texto: "Na Idade Média, antes da imprensa, como os livros eram feitos?", certa: "Copiados à mão por monges", erradas: ["Impressos em computador", "Fotocopiados", "Gravados em fitas"],
+          explicacao: "Nos mosteiros, monges copiavam os livros à mão, letra por letra. Por isso eram raros e caros." },
+        { tema: "medieval", imagem: null, texto: "O que foi a Peste Negra, no século XIV?", certa: "Uma epidemia que matou grande parte da população da Europa", erradas: ["Uma guerra entre reis", "Uma festa religiosa", "Uma nova moeda"],
+          explicacao: "A Peste Negra matou cerca de um terço da população europeia em poucos anos." },
+        { tema: "contemporanea", imagem: "revolucao", texto: "Qual era o lema da Revolução Francesa?", certa: "Liberdade, Igualdade, Fraternidade", erradas: ["Ordem e Progresso", "Independência ou Morte", "Paz e Amor"],
+          explicacao: "\"Liberdade, Igualdade, Fraternidade\" virou lema da França. (\"Ordem e Progresso\" está na bandeira do Brasil.)" },
+        { tema: "contemporanea", imagem: "fabrica", texto: "Em que país começou a Revolução Industrial?", certa: "Inglaterra", erradas: ["Brasil", "Japão", "Austrália"],
+          explicacao: "A Revolução Industrial começou na Inglaterra, no século XVIII, e depois se espalhou pelo mundo." },
+      ],
+      dificil: [
+        { tema: "escravidao", imagem: "lei", texto: "O que a Lei Eusébio de Queirós, de 1850, proibiu?", certa: "O tráfico de africanos escravizados para o Brasil", erradas: ["A escravidão de crianças", "A existência de quilombos", "A venda de açúcar"],
+          explicacao: "A lei proibiu a chegada de novos africanos escravizados, mas a escravidão continuou até 1888." },
+        { tema: "escravidao", imagem: null, texto: "Entre os países das Américas, o Brasil foi...", certa: "o último a abolir a escravidão", erradas: ["o primeiro a abolir a escravidão", "o único que nunca teve escravidão", "o primeiro a proibir o tráfico"],
+          explicacao: "O Brasil foi o último país das Américas a abolir a escravidão, em 1888." },
+        { tema: "escravidao", imagem: "quilombo", texto: "Qual destas foi uma forma de resistência das pessoas escravizadas?", certa: "Fugas, formação de quilombos e preservação da cultura africana", erradas: ["Nenhuma: elas aceitavam tudo", "Votar nas eleições", "Escrever cartas ao rei da França"],
+          explicacao: "Houve muita resistência: fugas, quilombos, revoltas, e também a preservação de religiões, músicas e da capoeira." },
+        { tema: "escravidao", imagem: null, texto: "Por que o dia 20 de novembro é o Dia da Consciência Negra?", certa: "Porque lembra a morte de Zumbi dos Palmares, em 1695", erradas: ["Porque é o dia da Lei Áurea", "Porque é o dia da independência", "Porque é o aniversário da princesa Isabel"],
+          explicacao: "A data homenageia Zumbi e a resistência negra. A Lei Áurea é de 13 de maio." },
+        { tema: "trafico", imagem: "mapa", texto: "Qual país das Américas recebeu o maior número de africanos escravizados?", certa: "Brasil", erradas: ["Estados Unidos", "Canadá", "Argentina"],
+          explicacao: "O Brasil recebeu cerca de 4 milhões de africanos escravizados, perto de 40% de todos os trazidos para as Américas." },
+        { tema: "trafico", imagem: "mapa", texto: "O Cais do Valongo, no Rio de Janeiro, é Patrimônio Mundial porque...", certa: "foi o maior porto de chegada de africanos escravizados nas Américas", erradas: ["foi onde Cabral chegou em 1500", "foi a primeira fábrica do Brasil", "foi onde se assinou a Lei Áurea"],
+          explicacao: "Por lá chegaram centenas de milhares de africanos escravizados. Desde 2017 é Patrimônio Mundial, para que essa história não seja esquecida." },
+        { tema: "trafico", imagem: "mapa", texto: "Os navios que traziam africanos escravizados eram chamados de...", certa: "navios negreiros (ou tumbeiros)", erradas: ["caravelas de Cabral", "navios de cruzeiro", "galeões de ouro"],
+          explicacao: "Eram chamados de navios negreiros ou tumbeiros, por causa das condições terríveis e das muitas mortes na travessia." },
+        { tema: "medieval", imagem: "linha", texto: "Quais acontecimentos marcam o começo e o fim da Idade Média?", certa: "A queda de Roma (476) e a tomada de Constantinopla (1453)", erradas: ["A invenção da escrita e a queda de Roma", "A Revolução Francesa e a Revolução Industrial", "A chegada a Lua e a internet"],
+          explicacao: "A Idade Média vai de 476 (queda do Império Romano do Ocidente) até 1453 (tomada de Constantinopla pelos turcos otomanos)." },
+        { tema: "medieval", imagem: null, texto: "O que foram as Cruzadas?", certa: "Expedições militares de cristãos europeus para tomar Jerusalém", erradas: ["Viagens para descobrir o Brasil", "Festas de colheita", "Corridas de cavalos"],
+          explicacao: "As Cruzadas aconteceram entre os séculos XI e XIII e tinham o objetivo de controlar Jerusalém e a Terra Santa." },
+        { tema: "medieval", imagem: "monge", texto: "Qual instituição era a mais poderosa da Idade Média na Europa?", certa: "A Igreja Católica", erradas: ["O Parlamento inglês", "As fábricas", "A ONU"],
+          explicacao: "A Igreja tinha muitas terras, influenciava os reis e cuidava da educação e dos livros." },
+        { tema: "contemporanea", imagem: null, texto: "Em que ano foi proclamada a República no Brasil?", certa: "1889", erradas: ["1822", "1500", "1930"],
+          explicacao: "A República foi proclamada em 15 de novembro de 1889, um ano depois da Lei Áurea." },
+        { tema: "contemporanea", imagem: "fabrica", texto: "Qual foi uma consequência da Revolução Industrial?", certa: "O crescimento das cidades e o trabalho em fábricas", erradas: ["O fim de todas as cidades", "A volta do feudalismo", "O fim do comércio"],
+          explicacao: "Muita gente saiu do campo para trabalhar nas fábricas, e as cidades cresceram muito rápido." },
+        { tema: "contemporanea", imagem: "linha", texto: "Quando aconteceu a Segunda Guerra Mundial?", certa: "De 1939 a 1945", erradas: ["De 1914 a 1918", "De 1500 a 1550", "De 1789 a 1799"],
+          explicacao: "A Segunda Guerra Mundial foi de 1939 a 1945. A Primeira foi de 1914 a 1918." },
+      ],
+    };
+
+    // ===== Elementos da página =====
+    const el = (id) => document.getElementById(id);
+
+    // ===== Estado do jogo (fica só na memória da página) =====
+    let nivel = "facil";
+    let rodada = 0;
+    let acertos = 0;
+    let errouNestaRodada = false;
+    let perguntaAtual = null;
+    let pontos = 0;
+    let tempoDaPartida = 0;
+    let inicio = 0;
+    let inicioPergunta = 0;
+    let cronometro = null;
+    let partida = [];
+
+    function embaralhar(lista) {
+      return lista
+        .map((item) => [Math.random(), item])
+        .sort((a, b) => a[0] - b[0])
+        .map((par) => par[1]);
+    }
+
+    // Cada desenho ganha nomes próprios para as cores (degradês)
+    let contadorDeDesenhos = 0;
+    const novoNome = () => "h" + ++contadorDeDesenhos;
+
+    // ===================================================================
+    // IMAGENS DAS PERGUNTAS (desenhadas em SVG, sem internet)
+    // ===================================================================
+    const IMAGENS = {
+      // Mapa do Atlântico: África, Brasil, Europa e as rotas
+      mapa: {
+        legenda: "Rotas do tráfico transatlântico e do comércio triangular",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <defs>
+            <linearGradient id="${n}mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4b8fd6"/><stop offset="100%" stop-color="#1f5aa6"/></linearGradient>
+            <marker id="${n}seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ffd23f"/></marker>
+          </defs>
+          <rect width="320" height="240" fill="url(#${n}mar)"/>
+          <!-- Europa -->
+          <path d="M196 4 L250 2 L268 22 L246 36 L226 32 L214 44 L196 34 L186 18 Z" fill="#c9a66b" stroke="#7a5a2e"/>
+          <!-- África -->
+          <path d="M200 64 L250 58 L282 82 L292 112 L276 132 L272 162 L256 196 L238 214 L224 206 L216 170 L204 146 L184 128 L178 100 L186 76 Z" fill="#d9a441" stroke="#7a5a2e"/>
+          <!-- América do Sul com o Brasil -->
+          <path d="M60 96 L96 90 L126 108 L150 126 L146 150 L128 170 L110 200 L94 230 L82 224 L84 196 L72 170 L58 140 L54 114 Z" fill="#6bab4f" stroke="#2f5d22"/>
+          <path d="M84 104 L120 110 L142 128 L136 150 L118 168 L100 162 L90 138 L80 120 Z" fill="#8fd16c" stroke="#2f5d22"/>
+          <!-- Rotas -->
+          <path d="M210 40 Q200 54 204 66" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#${n}seta)"/>
+          <path d="M196 118 Q160 112 140 130" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#${n}seta)"/>
+          <path d="M226 168 Q170 180 128 158" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#${n}seta)"/>
+          <path d="M108 96 Q140 40 190 26" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#${n}seta)"/>
+          <!-- Nomes -->
+          <text x="228" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#3a2a12">EUROPA</text>
+          <text x="238" y="120" text-anchor="middle" font-size="13" font-weight="900" fill="#3a2a12">ÁFRICA</text>
+          <text x="106" y="142" text-anchor="middle" font-size="12" font-weight="900" fill="#1d3d12">BRASIL</text>
+          <text x="160" y="226" text-anchor="middle" font-size="11" font-weight="800" fill="#e8f3ff" opacity="0.9">OCEANO ATLÂNTICO</text>
+        </svg>`,
+      },
+      // Quilombo: casas de palha protegidas por uma cerca, no alto da serra
+      quilombo: {
+        legenda: "Um quilombo: comunidade de liberdade e resistência",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <defs>
+            <linearGradient id="${n}ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffcf7a"/><stop offset="100%" stop-color="#ffe9c2"/></linearGradient>
+            <linearGradient id="${n}serra" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5c9a3e"/><stop offset="100%" stop-color="#2f6324"/></linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#${n}ceu)"/>
+          <circle cx="262" cy="52" r="24" fill="#fff3c4"/>
+          <path d="M0 170 Q60 96 140 120 Q210 70 320 128 V240 H0 Z" fill="url(#${n}serra)"/>
+          <!-- Cerca de madeira (paliçada) -->
+          <g fill="#8a5a30" stroke="#5a3a1e" stroke-width="1">
+            ${Array.from({ length: 22 }, (_, i) => `<path d="M${70 + i * 9} 168 V146 L${74 + i * 9} 140 L${78 + i * 9} 146 V168 Z"/>`).join("")}
+          </g>
+          <!-- Casas de palha -->
+          ${[[110, 150], [160, 140], [210, 148]].map(([x, y]) => `
+            <rect x="${x - 18}" y="${y - 6}" width="36" height="24" fill="#c98d5a" stroke="#7a5a2e"/>
+            <path d="M${x - 26} ${y - 4} L${x} ${y - 30} L${x + 26} ${y - 4} Z" fill="#d9b25c" stroke="#8a6a2e"/>
+            <rect x="${x - 5}" y="${y + 4}" width="10" height="14" fill="#5a3a1e"/>`).join("")}
+          <!-- Palmeiras (Palmares) -->
+          ${[[40, 150], [282, 140]].map(([x, y]) => `
+            <path d="M${x} ${y + 40} Q${x + 4} ${y + 10} ${x} ${y - 20}" stroke="#7a5a2e" stroke-width="5" fill="none"/>
+            <path d="M${x} ${y - 20} q-24 -6 -34 10 M${x} ${y - 20} q24 -6 34 10 M${x} ${y - 20} q-12 -18 -30 -16 M${x} ${y - 20} q12 -18 30 -16" stroke="#2f6324" stroke-width="5" fill="none" stroke-linecap="round"/>`).join("")}
+          <!-- Corrente partida: a liberdade -->
+          <g transform="translate(160 204)" fill="none" stroke="#3a3f4a" stroke-width="4">
+            <ellipse cx="-30" cy="0" rx="12" ry="7"/><ellipse cx="-12" cy="0" rx="12" ry="7"/>
+            <path d="M2 -6 Q8 -12 6 0"/><path d="M14 6 Q8 12 10 0"/>
+            <ellipse cx="28" cy="0" rx="12" ry="7"/>
+          </g>
+        </svg>`,
+      },
+      // Documento (pergaminho) com selo
+      lei: {
+        legenda: "Leis do século XIX sobre a escravidão",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <defs>
+            <linearGradient id="${n}papel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6dc"/><stop offset="100%" stop-color="#e8d2a0"/></linearGradient>
+            <radialGradient id="${n}selo" cx="40%" cy="35%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#8f1414"/></radialGradient>
+          </defs>
+          <rect width="320" height="240" fill="#5a3a24"/>
+          <rect width="320" height="240" fill="#000000" opacity="0.15"/>
+          <path d="M60 30 H260 Q272 30 272 42 V198 Q272 210 260 210 H60 Q48 210 48 198 V42 Q48 30 60 30 Z" fill="url(#${n}papel)" stroke="#a88a50" stroke-width="2"/>
+          <ellipse cx="160" cy="30" rx="116" ry="9" fill="#e8d2a0" stroke="#a88a50" stroke-width="2"/>
+          <ellipse cx="160" cy="210" rx="116" ry="9" fill="#e8d2a0" stroke="#a88a50" stroke-width="2"/>
+          <text x="160" y="66" text-anchor="middle" font-size="18" font-weight="900" fill="#3a2a12" font-family="Georgia, serif">LEI</text>
+          ${[86, 100, 114, 128, 142].map((y, i) => `<path d="M80 ${y} H${i === 4 ? 190 : 240}" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round" opacity="0.55"/>`).join("")}
+          <path d="M84 176 q10 -14 22 0 t22 0 t22 -4" fill="none" stroke="#3a2a12" stroke-width="2"/>
+          <circle cx="226" cy="174" r="20" fill="url(#${n}selo)"/>
+          <circle cx="226" cy="174" r="13" fill="none" stroke="#ffb3b3" stroke-width="2"/>
+          <path d="M214 190 L208 214 L220 206 L226 216 L230 192 Z" fill="#8f1414"/>
+          <path d="M276 140 L300 60" stroke="#f2f2f2" stroke-width="4" stroke-linecap="round"/>
+          <path d="M300 60 q6 -18 -4 -30 q-6 18 4 30 Z" fill="#ffffff"/>
+        </svg>`,
+      },
+      // Engenho de açúcar: a casa da moenda, a cana e a chaminé
+      engenho: {
+        legenda: "Um engenho de açúcar do Brasil colonial",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <defs>
+            <linearGradient id="${n}ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8ec5ff"/><stop offset="100%" stop-color="#d9ecff"/></linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#${n}ceu)"/>
+          <rect y="170" width="320" height="70" fill="#6bab4f"/>
+          <!-- Casa grande do engenho -->
+          <rect x="70" y="110" width="140" height="70" fill="#f2e6cf" stroke="#8a6a3a" stroke-width="2"/>
+          <path d="M60 112 L140 70 L220 112 Z" fill="#c25a2e" stroke="#7a2e14" stroke-width="2"/>
+          ${[90, 120, 150, 180].map((x) => `<rect x="${x}" y="128" width="16" height="22" fill="#5a3a1e"/>`).join("")}
+          <!-- Chaminé com fumaça -->
+          <rect x="226" y="70" width="18" height="110" fill="#b5503a" stroke="#7a2e14"/>
+          <circle cx="238" cy="58" r="10" fill="#d6dde8" opacity="0.9"/><circle cx="250" cy="42" r="13" fill="#d6dde8" opacity="0.7"/><circle cx="266" cy="26" r="15" fill="#d6dde8" opacity="0.5"/>
+          <!-- Roda da moenda -->
+          <circle cx="40" cy="150" r="28" fill="none" stroke="#7a5a2e" stroke-width="5"/>
+          ${[0, 45, 90, 135].map((a) => `<path d="M40 150 L${(40 + Math.cos(a * Math.PI / 180) * 28).toFixed(1)} ${(150 + Math.sin(a * Math.PI / 180) * 28).toFixed(1)} M40 150 L${(40 - Math.cos(a * Math.PI / 180) * 28).toFixed(1)} ${(150 - Math.sin(a * Math.PI / 180) * 28).toFixed(1)}" stroke="#7a5a2e" stroke-width="3"/>`).join("")}
+          <!-- Canavial -->
+          ${Array.from({ length: 16 }, (_, i) => `<path d="M${10 + i * 20} 236 V${196 - (i % 3) * 6} M${10 + i * 20} ${206 - (i % 3) * 6} l-8 -10 M${10 + i * 20} ${214 - (i % 3) * 6} l8 -10" stroke="#3d8f3a" stroke-width="3" stroke-linecap="round"/>`).join("")}
+        </svg>`,
+      },
+      // Castelo medieval
+      castelo: {
+        legenda: "Um castelo medieval: casa e fortaleza do senhor feudal",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <defs>
+            <linearGradient id="${n}ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6aa7e8"/><stop offset="100%" stop-color="#cfe6ff"/></linearGradient>
+            <linearGradient id="${n}pedra" x1="0" x2="1"><stop offset="0%" stop-color="#b9bfc9"/><stop offset="100%" stop-color="#7d8594"/></linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#${n}ceu)"/>
+          <path d="M0 200 Q160 170 320 200 V240 H0 Z" fill="#5c9a3e"/>
+          <!-- Muralha e torres -->
+          <rect x="70" y="110" width="180" height="96" fill="url(#${n}pedra)" stroke="#4b5262"/>
+          ${Array.from({ length: 9 }, (_, i) => `<rect x="${72 + i * 20}" y="100" width="12" height="12" fill="url(#${n}pedra)" stroke="#4b5262"/>`).join("")}
+          ${[[40, 80], [250, 80]].map(([x, y]) => `
+            <rect x="${x}" y="${y}" width="34" height="126" fill="url(#${n}pedra)" stroke="#4b5262"/>
+            <path d="M${x - 6} ${y} L${x + 17} ${y - 34} L${x + 40} ${y} Z" fill="#2a5aa8" stroke="#143d78"/>
+            <rect x="${x + 12}" y="${y + 24}" width="10" height="18" rx="5" fill="#2b3342"/>`).join("")}
+          <path d="M57 46 V30 L76 36 L57 42" fill="#d62828"/><path d="M267 46 V30 L286 36 L267 42" fill="#ffd23f"/>
+          <!-- Portão com ponte -->
+          <path d="M138 206 V160 Q160 134 182 160 V206 Z" fill="#3a2a12"/>
+          <path d="M140 166 H180 M140 176 H180 M140 186 H180 M150 156 V206 M160 152 V206 M170 156 V206" stroke="#7a7a7a" stroke-width="2"/>
+          <rect x="126" y="206" width="68" height="10" fill="#8a5a30"/>
+        </svg>`,
+      },
+      // Pirâmide da sociedade feudal
+      piramide: {
+        legenda: "A sociedade feudal: clero, nobreza e servos",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <rect width="320" height="240" fill="#f4ecd8"/>
+          <path d="M160 20 L210 90 H110 Z" fill="#7d4fb8" stroke="#3a2060" stroke-width="2"/>
+          <path d="M110 90 H210 L250 150 H70 Z" fill="#2a66c2" stroke="#143d78" stroke-width="2"/>
+          <path d="M70 150 H250 L294 220 H26 Z" fill="#c98d5a" stroke="#7a5a2e" stroke-width="2"/>
+          <text x="160" y="74" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">CLERO</text>
+          <text x="160" y="126" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">NOBREZA</text>
+          <text x="160" y="192" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">SERVOS</text>
+          <text x="262" y="58" font-size="11" font-weight="800" fill="#3a2060">rezavam</text>
+          <text x="222" y="114" font-size="11" font-weight="800" fill="#143d78">guerreavam</text>
+          <text x="8" y="236" font-size="11" font-weight="800" fill="#7a5a2e">trabalhavam a terra</text>
+        </svg>`,
+      },
+      // Monge copiando um livro à mão
+      monge: {
+        legenda: "Um monge copiando um livro à mão, num mosteiro",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <defs>
+            <radialGradient id="${n}vela" cx="50%" cy="30%"><stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.9"/><stop offset="100%" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="320" height="240" fill="#3a2a22"/>
+          <path d="M120 0 Q160 -10 200 0 V90 H120 Z" fill="#1d2a4a"/>
+          <path d="M120 90 V20 Q160 -10 200 20 V90" fill="none" stroke="#7a6a5a" stroke-width="6"/>
+          <circle cx="250" cy="110" r="80" fill="url(#${n}vela)"/>
+          <!-- Monge com capuz -->
+          <path d="M70 230 Q60 150 100 120 Q140 150 130 230 Z" fill="#6b4a2e"/>
+          <circle cx="100" cy="112" r="20" fill="#f2c09a"/>
+          <path d="M76 116 Q78 84 100 82 Q122 84 124 116 Q118 96 100 96 Q82 96 76 116 Z" fill="#5a3a22"/>
+          <!-- Mesa e livro -->
+          <rect x="120" y="170" width="170" height="12" fill="#8a5a30"/>
+          <path d="M150 168 L210 160 L270 168 L210 174 Z" fill="#fff6dc" stroke="#a88a50"/>
+          <path d="M160 166 H200 M222 166 H262" stroke="#8a6a3a" stroke-width="1.5" opacity="0.6"/>
+          <path d="M126 150 L186 164" stroke="#f2c09a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M184 164 L200 134" stroke="#f2f2f2" stroke-width="3" stroke-linecap="round"/>
+          <!-- Vela -->
+          <rect x="246" y="140" width="10" height="30" fill="#fff3d6"/>
+          <path d="M251 140 q-6 -10 0 -18 q6 8 0 18 Z" fill="#ffb000"/>
+        </svg>`,
+      },
+      // Revolução Francesa: bandeira tricolor e o lema
+      revolucao: {
+        legenda: "A Revolução Francesa (1789) e o seu lema",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <defs>
+            <linearGradient id="${n}ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9fc4ec"/><stop offset="100%" stop-color="#e6f0fb"/></linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#${n}ceu)"/>
+          <!-- Bandeira da França tremulando -->
+          <path d="M60 30 V220" stroke="#5b4630" stroke-width="5"/>
+          <path d="M62 34 Q120 22 170 36 Q220 50 266 36 V126 Q220 140 170 126 Q120 112 62 124 Z" fill="#ffffff"/>
+          <path d="M62 34 Q90 28 120 30 V116 Q90 116 62 124 Z" fill="#1f3f9a"/>
+          <path d="M214 46 Q240 46 266 36 V126 Q240 136 214 134 Z" fill="#d62828"/>
+          <rect x="30" y="160" width="260" height="56" rx="8" fill="#ffffff" stroke="#0c2a55" stroke-width="2"/>
+          <text x="160" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#0c2a55">LIBERDADE, IGUALDADE,</text>
+          <text x="160" y="202" text-anchor="middle" font-size="14" font-weight="900" fill="#0c2a55">FRATERNIDADE · 1789</text>
+        </svg>`,
+      },
+      // Fábrica com chaminés e trem a vapor
+      fabrica: {
+        legenda: "Fábricas e trens a vapor da Revolução Industrial",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <defs>
+            <linearGradient id="${n}ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9aa3ad"/><stop offset="100%" stop-color="#d6d9de"/></linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#${n}ceu)"/>
+          <!-- Fumaça -->
+          ${[[66, 40], [84, 24], [150, 46], [170, 28], [196, 14]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${14 + i * 2}" fill="#5b5f66" opacity="0.45"/>`).join("")}
+          <!-- Fábrica com telhado em serra -->
+          <rect x="40" y="110" width="200" height="80" fill="#9a4a32" stroke="#5a2a1a"/>
+          <path d="M40 110 L70 86 V110 L100 86 V110 L130 86 V110 L160 86 V110 L190 86 V110 L220 86 V110 L240 96 V110" fill="#7a3a26" stroke="#5a2a1a"/>
+          <rect x="56" y="50" width="16" height="60" fill="#7a3a26"/><rect x="146" y="58" width="16" height="52" fill="#7a3a26"/>
+          ${Array.from({ length: 6 }, (_, i) => `<rect x="${52 + i * 30}" y="130" width="18" height="24" fill="#ffd27a" stroke="#5a2a1a"/>`).join("")}
+          <!-- Trilho e trem a vapor -->
+          <rect y="212" width="320" height="4" fill="#3a3f4a"/>
+          ${Array.from({ length: 16 }, (_, i) => `<rect x="${i * 20}" y="216" width="10" height="4" fill="#5a3a1e"/>`).join("")}
+          <rect x="236" y="176" width="60" height="30" rx="4" fill="#1b1f27"/>
+          <rect x="270" y="160" width="26" height="20" fill="#1b1f27"/>
+          <rect x="244" y="164" width="10" height="14" fill="#1b1f27"/>
+          <circle cx="250" cy="208" r="8" fill="#3a3f4a" stroke="#d62828" stroke-width="2"/>
+          <circle cx="284" cy="208" r="8" fill="#3a3f4a" stroke="#d62828" stroke-width="2"/>
+          <circle cx="248" cy="150" r="9" fill="#ffffff" opacity="0.8"/>
+        </svg>`,
+      },
+      // Linha do tempo das idades da História
+      linha: {
+        legenda: "As idades da História numa linha do tempo",
+        desenho: (n) => `<svg viewBox="0 0 320 240">
+          <rect width="320" height="240" fill="#f4ecd8"/>
+          <path d="M20 120 H300" stroke="#0c2a55" stroke-width="4" stroke-linecap="round"/>
+          <path d="M300 120 l-10 -6 v12 Z" fill="#0c2a55"/>
+          ${[
+            [20, 92, "#c98d5a", "ANTIGA", "escrita"],
+            [92, 92, "#7d4fb8", "MÉDIA", "476"],
+            [164, 92, "#2a66c2", "MODERNA", "1453"],
+            [236, 64, "#d62828", "CONTEMP.", "1789"],
+          ].map(([x, w, cor, nome, ano]) => `
+            <rect x="${x}" y="96" width="${w - 4}" height="20" rx="4" fill="${cor}"/>
+            <text x="${x + (w - 4) / 2}" y="110" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">${nome}</text>
+            <path d="M${x} 116 V136" stroke="#0c2a55" stroke-width="2"/>
+            <text x="${x}" y="150" text-anchor="middle" font-size="11" font-weight="800" fill="#0c2a55">${ano}</text>`).join("")}
+          <text x="160" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#5a4630">Hoje vivemos na Idade Contemporânea</text>
+        </svg>`,
+      },
+    };
+
+    // ===================================================================
+    // O CAVALEIRO MEDIEVAL (faz joinha ou joinha para baixo)
+    // ===================================================================
+    function desenharCavaleiro(errou = false) {
+      const n = novoNome();
+      const fala = errou ? "Que pena!" : "Muito bem!";
+      // A mão com o polegar, desenhada em volta do ponto (0, 0):
+      // no acerto fica no alto com o polegar para cima; no erro fica embaixo, de cabeça para baixo.
+      const posicaoDaMao = errou ? "translate(156 142) rotate(180)" : "translate(141 54)";
+      const mao = `<g transform="${posicaoDaMao}">
+          <rect x="-9" y="-8" width="18" height="16" rx="5" fill="url(#${n}luva)" stroke="#4b5262" stroke-width="1"/>
+          <path d="M-7 -4 H7 M-7 0 H7 M-7 4 H7" stroke="#4b5262" stroke-width="0.8" opacity="0.6"/>
+          <rect x="-8" y="-25" width="7" height="20" rx="3.5" fill="url(#${n}luva)" stroke="#4b5262" stroke-width="1"/>
+        </g>`;
+      return `<svg viewBox="0 0 260 200" class="${errou ? "cavaleiro--erro" : ""}" aria-hidden="true">
+        <defs>
+          <linearGradient id="${n}metal" x1="0" x2="1"><stop offset="0%" stop-color="#e8edf3"/><stop offset="45%" stop-color="#b9c2cf"/><stop offset="100%" stop-color="#7d8798"/></linearGradient>
+          <linearGradient id="${n}luva" x1="0" x2="1"><stop offset="0%" stop-color="#dfe5ee"/><stop offset="100%" stop-color="#8b95a6"/></linearGradient>
+          <linearGradient id="${n}tunica" x1="0" x2="1"><stop offset="0%" stop-color="#2a66c2"/><stop offset="100%" stop-color="#143d78"/></linearGradient>
+          <radialGradient id="${n}chao"><stop offset="0%" stop-color="#000000" stop-opacity="0.25"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="110" cy="190" rx="60" ry="8" fill="url(#${n}chao)"/>
+        <g class="corpo">
+          <!-- Pernas de armadura -->
+          <rect x="92" y="150" width="14" height="36" rx="4" fill="url(#${n}metal)" stroke="#4b5262"/>
+          <rect x="114" y="150" width="14" height="36" rx="4" fill="url(#${n}metal)" stroke="#4b5262"/>
+          <path d="M88 186 H108 M110 186 H132" stroke="#4b5262" stroke-width="5" stroke-linecap="round"/>
+          <!-- Túnica azul com faixa amarela (sobre a armadura) -->
+          <path d="M84 96 H136 L142 156 H78 Z" fill="url(#${n}tunica)" stroke="#0c2a55"/>
+          <rect x="80" y="128" width="60" height="7" fill="#ffd23f"/>
+          <circle cx="110" cy="114" r="9" fill="#ffd23f" stroke="#b87400"/>
+          <!-- Ombreiras -->
+          <ellipse cx="84" cy="98" rx="12" ry="8" fill="url(#${n}metal)" stroke="#4b5262"/>
+          <ellipse cx="136" cy="98" rx="12" ry="8" fill="url(#${n}metal)" stroke="#4b5262"/>
+          <!-- Braço esquerdo segurando um escudo -->
+          <path d="M80 100 L70 132" stroke="#9aa4b4" stroke-width="10" stroke-linecap="round"/>
+          <path d="M50 120 H82 V146 Q66 166 50 146 Z" fill="#d62828" stroke="#7a1414" stroke-width="2"/>
+          <path d="M66 124 V160" stroke="#ffd23f" stroke-width="4"/>
+          <!-- Cabeça com capacete de viseira levantada -->
+          <g class="cabeca">
+            <path class="pluma" d="M110 40 Q118 14 138 10 Q130 24 134 36 Q122 34 112 44 Z" fill="#d62828"/>
+            <path d="M88 76 Q86 40 110 38 Q134 40 132 76 Q132 92 110 94 Q88 92 88 76 Z" fill="url(#${n}metal)" stroke="#4b5262"/>
+            <!-- Rosto aparecendo pela viseira aberta -->
+            <path d="M95 60 H125 V82 Q110 90 95 82 Z" fill="#f2c09a"/>
+            <circle cx="103" cy="68" r="2.3" fill="#0c2a55"/><circle cx="117" cy="68" r="2.3" fill="#0c2a55"/>
+            ${errou
+              ? `<path d="M100 63 L106 65 M120 63 L114 65" stroke="#0c2a55" stroke-width="1.5"/><path d="M103 80 Q110 74 117 80" fill="none" stroke="#0c2a55" stroke-width="2" stroke-linecap="round"/>`
+              : `<path d="M102 76 Q110 84 118 76" fill="none" stroke="#0c2a55" stroke-width="2" stroke-linecap="round"/>`}
+            <path d="M92 58 Q110 48 128 58" fill="none" stroke="#4b5262" stroke-width="3"/>
+          </g>
+        </g>
+        <!-- Braço direito com o joinha -->
+        <g class="braco">
+          <path d="${errou ? "M136 100 L154 132" : "M136 100 L140 62"}" stroke="#9aa4b4" stroke-width="10" stroke-linecap="round"/>
+          ${mao}
+        </g>
+        <!-- Balão de fala -->
+        <g class="balao">
+          <path d="M166 24 H252 Q258 24 258 30 V56 Q258 62 252 62 H184 L172 72 L176 62 H166 Q160 62 160 56 V30 Q160 24 166 24 Z" fill="#ffffff" stroke="#0c2a55" stroke-width="2"/>
+          <text x="209" y="49" text-anchor="middle" font-size="15" font-weight="900" fill="${errou ? "#b3261e" : "#1b4604"}">${fala}</text>
+        </g>
+      </svg>`;
+    }
+
+    // ===== Pontuação (igual em todos os jogos do Fliperama) =====
+    const PONTOS_ACERTO_PRIMEIRA = 100;
+    const PONTOS_ACERTO_DEPOIS = 50;
+    const BONUS_MAXIMO = 50;
+    const BONUS_PERDE_POR_SEGUNDO = 1;
+
+    function calcularPontos(acertouDePrimeira, segundosNaPergunta) {
+      const base = acertouDePrimeira ? PONTOS_ACERTO_PRIMEIRA : PONTOS_ACERTO_DEPOIS;
+      const bonus = Math.max(0, BONUS_MAXIMO - BONUS_PERDE_POR_SEGUNDO * segundosNaPergunta);
+      return { base, bonus, total: base + bonus };
+    }
+
+    function mensagemDePontos(acertouDePrimeira, ganho) {
+      const inicio = acertouDePrimeira ? "Acertou! Na primeira!" : "Acertou! Agora foi.";
+      const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
+      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Cronômetro =====
+    function tempoPassado() {
+      return Math.floor((Date.now() - inicio) / 1000);
+    }
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      return min + ":" + String(seg).padStart(2, "0");
+    }
+
+    function ligarCronometro() {
+      inicio = Date.now();
+      el("relogio").textContent = "0:00";
+      cronometro = setInterval(() => {
+        el("relogio").textContent = formatarTempo(tempoPassado());
+      }, 1000);
+    }
+
+    function desligarCronometro() {
+      clearInterval(cronometro);
+      return tempoPassado();
+    }
+
+    // ===== Rodadas =====
+    function novaRodada() {
+      rodada++;
+      errouNestaRodada = false;
+      inicioPergunta = Date.now();
+      perguntaAtual = partida[rodada - 1];
+
+      el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      el("tema").textContent = TEMAS[perguntaAtual.tema];
+      el("pergunta").textContent = perguntaAtual.texto;
+
+      // A imagem da pergunta (algumas perguntas não têm imagem)
+      const imagem = IMAGENS[perguntaAtual.imagem];
+      el("imagem").hidden = !imagem;
+      el("telaJogo").classList.toggle("sem-imagem", !imagem);
+      if (imagem) {
+        el("desenho").innerHTML = imagem.desenho(novoNome());
+        el("legenda").textContent = imagem.legenda;
+      }
+
+      el("cavaleiro").innerHTML = "";
+      el("mensagem").hidden = true;
+      el("explicacao").hidden = true;
+      el("proxima").hidden = true;
+
+      const opcoes = el("opcoes");
+      opcoes.innerHTML = "";
+      embaralhar([perguntaAtual.certa, ...perguntaAtual.erradas]).forEach((texto) => {
+        const botao = document.createElement("button");
+        botao.className = "botao opcao";
+        botao.textContent = texto;
+        botao.addEventListener("click", () => responder(botao, texto));
+        opcoes.appendChild(botao);
+      });
+    }
+
+    function responder(botao, texto) {
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+
+      if (texto === perguntaAtual.certa) {
+        // Acertou: o cavaleiro faz joinha!
+        const dePrimeira = !errouNestaRodada;
+        if (dePrimeira) acertos++;
+        const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
+        const ganho = calcularPontos(dePrimeira, segundos);
+        pontos += ganho.total;
+        el("placar").textContent = pontos;
+        botao.classList.add("opcao--certa");
+        el("cavaleiro").innerHTML = desenharCavaleiro(false);
+        mensagem.className = "mensagem mensagem--acerto";
+        mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
+        el("explicacao").textContent = perguntaAtual.explicacao;
+        el("explicacao").hidden = false;
+
+        el("opcoes").querySelectorAll("button").forEach((b) => (b.disabled = true));
+        const proxima = el("proxima");
+        proxima.textContent = rodada < TOTAL_PERGUNTAS ? "Próxima pergunta" : "Ver resultado";
+        proxima.hidden = false;
+        proxima.focus();
+      } else {
+        // Errou: joinha para baixo, e tenta de novo
+        errouNestaRodada = true;
+        botao.classList.add("opcao--errada");
+        botao.disabled = true;
+        el("cavaleiro").innerHTML = desenharCavaleiro(true);
+        mensagem.className = "mensagem mensagem--erro";
+        mensagem.textContent = `Que pena! "${texto}" não é a resposta. Tente de novo.`;
+      }
+    }
+
+    function mostrarFinal() {
+      const segundos = desligarCronometro();
+      el("telaJogo").hidden = true;
+      el("telaFinal").hidden = false;
+      const foiBem = acertos >= 5;
+      el("cavaleiroFinal").innerHTML = desenharCavaleiro(!foiBem);
+      el("tituloFinal").textContent =
+        acertos >= 8 ? "Você é um mestre da História!" : foiBem ? "Mandou bem!" : "Bora estudar mais!";
+      el("textoFinal").innerHTML =
+        `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} de primeira.`;
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      el("tempoFinal").textContent =
+        "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      tempoDaPartida = segundos;
+      el("nick").value = "";
+      el("linhaRanking").hidden = false;
+      el("caixaRanking").hidden = false;
+      el("mensagemRanking").hidden = true;
+      el("tituloRankingFinal").textContent = `Ranking · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel);
+    }
+
+    // ===== Ranking =====
+    function salvarNoRanking() {
+      const msg = el("mensagemRanking");
+      const conferido = Ranking.validarNick(el("nick").value);
+      msg.hidden = false;
+      if (!conferido.ok) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = conferido.erro;
+        return;
+      }
+      const nick = conferido.nick;
+      const r = Ranking.salvar({
+        jogo: JOGO_ID, nomeDoJogo: NOME_DO_JOGO, nivel, nick, pontos, tempo: tempoDaPartida,
+      });
+      if (!r.gravou) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = "Não deu para salvar neste navegador.";
+        return;
+      }
+      msg.className = "mensagem mensagem--acerto";
+      if (r.recorde && r.anterior) msg.textContent = `Novo recorde, ${nick}! Antes eram ${r.anterior.pontos} pontos.`;
+      else if (r.recorde) msg.textContent = `Pronto, ${nick}! Você entrou no ranking.`;
+      else msg.textContent = `Boa, ${nick}! Seu recorde continua ${r.atual.pontos} pontos.`;
+      el("linhaRanking").hidden = true;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel, nick);
+    }
+
+    function abrirRanking(nivelDaAba) {
+      document.querySelectorAll(".aba").forEach((aba) => {
+        aba.setAttribute("aria-selected", aba.dataset.aba === nivelDaAba ? "true" : "false");
+      });
+      Ranking.desenharTabela(el("tabelaRanking"), JOGO_ID, nivelDaAba);
+    }
+
+    el("salvarRanking").addEventListener("click", salvarNoRanking);
+    el("nick").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") salvarNoRanking();
+    });
+    el("pularRanking").addEventListener("click", () => {
+      el("caixaRanking").hidden = true;
+    });
+    el("verRanking").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaRanking").hidden = false;
+      abrirRanking(nivel);
+    });
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => abrirRanking(aba.dataset.aba));
+    });
+    el("voltarDoRanking").addEventListener("click", () => {
+      el("telaRanking").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    function comecar() {
+      partida = embaralhar(PERGUNTAS[nivel]).slice(0, TOTAL_PERGUNTAS);
+      rodada = 0;
+      acertos = 0;
+      pontos = 0;
+      el("placar").textContent = "0";
+      el("telaInicio").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaJogo").hidden = false;
+      ligarCronometro();
+      novaRodada();
+    }
+
+    document.querySelectorAll(".nivel").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        nivel = botao.dataset.nivel;
+        comecar();
+      });
+    });
+
+    el("proxima").addEventListener("click", () => {
+      if (rodada < TOTAL_PERGUNTAS) novaRodada();
+      else mostrarFinal();
+    });
+    el("denovo").addEventListener("click", comecar);
+    el("mudarNivel").addEventListener("click", () => {
+      el("telaFinal").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    // Tela inicial: o cavaleiro dando as boas-vindas com joinha
+    el("cavaleiroInicio").innerHTML = desenharCavaleiro(false);
+  </script>
+</body>
+</html>

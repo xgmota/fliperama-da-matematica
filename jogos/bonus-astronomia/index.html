@@ -101,6 +101,43 @@
       to   { transform: translateY(-14px) scale(1.1, 0.95); opacity: 1; }
     }
 
+    /* ===== Acertou: uma galáxia aparece no espaço e explode ===== */
+    /* 1) A galáxia chega girando e crescendo */
+    .galaxia-explode {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: galaxia-chega 0.9s cubic-bezier(0.3, 0, 0.6, 1) both;
+    }
+
+    @keyframes galaxia-chega {
+      0%   { transform: scale(0.1) rotate(-200deg); opacity: 0; }
+      45%  { transform: scale(1) rotate(0); opacity: 1; }
+      60%  { transform: scale(1.15) rotate(30deg); opacity: 1; }   /* incha... */
+      100% { transform: scale(2.4) rotate(60deg); opacity: 0; }    /* ...e explode! */
+    }
+
+    /* 2) O clarão da explosão */
+    .clarao {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: clarao 0.6s ease-out 0.5s both;
+    }
+
+    @keyframes clarao {
+      from { transform: scale(0.2); opacity: 1; }
+      to   { transform: scale(4); opacity: 0; }
+    }
+
+    /* 3) As estrelas da galáxia voam para todo lado */
+    .estilhaco {
+      animation: estilhaco 0.9s cubic-bezier(0.1, 0.7, 0.3, 1) 0.52s both;
+    }
+
+    @keyframes estilhaco {
+      from { transform: translate(0, 0); opacity: 1; }
+      to   { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+    }
+
     /* A Via Láctea gira devagar (no painel e na tela final) */
     .galaxia {
       transform-box: fill-box;
@@ -647,11 +684,30 @@
         <text x="340" y="104" text-anchor="middle" font-size="10" font-weight="800" fill="#cfe0ff">Via Láctea</text>
         <path d="M${INICIO_CAMINHO} 60 H${FIM_CAMINHO}" stroke="#9fb8ff" stroke-width="1.5" stroke-dasharray="3 6" opacity="0.6"/>
         ${marcas}
+        <g id="explosao"></g>
         <g class="nave" id="nave" style="transform: translate(${posicaoDaNave(0)}px, 60px)">
           ${desenharNave(n)}
           <g id="pulinhos"></g>
         </g>
       </svg>`;
+    }
+
+    // Acertou: uma galáxia aparece no meio do painel e explode em estrelas
+    function explosaoDeGalaxia() {
+      const n = novoNome();
+      const cx = 190, cy = 55;
+      const cores = ["#ffffff", "#ffe7c2", "#bfe0ff", "#ffd23f", "#ff9ad5"];
+      let estilhacos = "";
+      for (let i = 0; i < 48; i++) {
+        const angulo = (i / 48) * Math.PI * 2 + (i % 3) * 0.1;
+        const distancia = 90 + (i % 5) * 30;
+        estilhacos += `<circle class="estilhaco" style="--dx: ${(Math.cos(angulo) * distancia).toFixed(1)}px; --dy: ${(Math.sin(angulo) * distancia * 0.6).toFixed(1)}px"` +
+          ` cx="${cx}" cy="${cy}" r="${(1.8 + (i % 4) * 0.8).toFixed(1)}" fill="${cores[i % cores.length]}"/>`;
+      }
+      return `<defs><radialGradient id="${n}flash"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#ffe7c2" stop-opacity="0.8"/><stop offset="100%" stop-color="#ff9ad5" stop-opacity="0"/></radialGradient></defs>
+        <g class="galaxia-explode">${desenharGalaxia(cx, cy, 44, 77, n)}</g>
+        <circle class="clarao" cx="${cx}" cy="${cy}" r="34" fill="url(#${n}flash)"/>
+        ${estilhacos}`;
     }
 
     // Estrelinhas que pulam em volta da nave quando acerta
@@ -774,6 +830,7 @@
       el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
       el("pergunta").textContent = perguntaAtual.texto;
       el("pulinhos").innerHTML = "";
+      el("explosao").innerHTML = "";
       el("mensagem").hidden = true;
       el("explicacao").hidden = true;
       el("proxima").hidden = true;
@@ -800,6 +857,7 @@
         pontos += ganho.total;
         el("placar").textContent = pontos;
         botao.classList.add("opcao--certa");
+        el("explosao").innerHTML = explosaoDeGalaxia();   // uma galáxia aparece e explode!
         if (dePrimeira) {
           acertos++;
           andarNave();     // a nave avança e as estrelinhas pulam
