@@ -5,98 +5,799 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Pede aos sites de busca (Google etc.) para não listar esta página -->
   <meta name="robots" content="noindex, nofollow">
-  <title>Grupo 10 · Fliperama do Saber</title>
-  <!-- Visual comum a todos os jogos (cores, cabeçalho e botões) -->
+  <!-- Conteúdo e área (aparecem no cartão da página inicial) -->
+  <meta name="conteudo" content="regras e história do futebol">
+  <meta name="area" content="Educação Física">
+  <title>Perguntas de Futebol · Fliperama do Saber</title>
+  <!-- Visual comum a todos os jogos (cores, cabeçalho, botões e níveis) -->
   <link rel="stylesheet" href="../../estilo-comum.css">
   <style>
     /* ===== Estilo só deste jogo (Grupo 10) ===== */
 
-    .em-construcao {
+    .jogo {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 46rem);
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .jogo__topo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
       align-items: center;
-      gap: 2rem;
+      justify-content: space-between;
     }
 
-    .em-construcao__texto {
-      display: grid;
-      gap: 1rem;
-      max-width: 36rem;
+    .jogo__rodada {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
     }
 
-    .em-construcao h2 {
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
+    .jogo__placares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .pergunta {
+      margin: 0;
+      font-size: clamp(1.35rem, 3.2vw, 1.9rem);
       font-weight: 900;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
     }
 
-    .em-construcao p {
+    /* As 4 respostas */
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .opcao {
+      min-height: 4rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.2rem;
+      line-height: 1.3;
+      background: var(--branco);
+      color: var(--texto-escuro);
+      box-shadow: inset 0 0 0 3px var(--azul-quadra), 0 4px 10px rgb(0 0 0 / 0.12);
+    }
+
+    .opcao:hover {
+      background: var(--amarelo);
+    }
+
+    /* Resposta certa e resposta errada (com palavras na mensagem também) */
+    .opcao--certa,
+    .opcao--certa:hover,
+    .opcao--certa:disabled {
+      background: var(--acerto-fundo);
+      box-shadow: inset 0 0 0 4px var(--acerto-linha);
+      color: var(--acerto-texto);
+      opacity: 1;
+    }
+
+    .opcao--errada,
+    .opcao--errada:hover,
+    .opcao--errada:disabled {
+      background: var(--erro-fundo);
+      box-shadow: inset 0 0 0 4px var(--erro-linha);
+      color: var(--erro-texto);
+      text-decoration: line-through;
+      opacity: 1;
+    }
+
+    .mensagem {
+      margin: 0;
+    }
+
+    .explicacao {
       margin: 0;
       font-size: 1.15rem;
+      line-height: 1.6;
     }
 
-    .em-construcao .botao {
+    .jogo #proxima {
       justify-self: start;
     }
 
-    /* Número do grupo pintado no chão */
-    .em-construcao .numero {
-      --cor-linha: var(--azul-garrafao);
-      height: clamp(7rem, 22vw, 13rem);
+    /* ----- Bola da tela inicial: quica no gramado ----- */
+    .bola-inicio {
+      width: min(100%, 12rem);
     }
 
-    /* Faixa listrada de "obra" pintada na quadra */
-    .faixa-obra {
-      height: 1.5rem;
-      margin: 0 0 2rem;
-      border-radius: 4px;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--amarelo) 0 22px,
-        var(--azul-noite) 22px 44px
-      );
+    .bola-inicio svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .bola-inicio .bola {
+      animation: quicar-bola 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
+    }
+
+    @keyframes quicar-bola {
+      from { transform: translateY(-22px); }
+      to   { transform: translateY(0); }
+    }
+
+    /* ----- Animação de acerto: chute para o gol (pedido do Grupo 10) ----- */
+    .cena {
+      justify-self: center;
+      width: min(100%, 22rem);
+    }
+
+    .cena:empty {
+      display: none;
+    }
+
+    .cena svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* A bola sai da marca do pênalti e entra no gol */
+    .cena .bola-chute {
+      transform-box: fill-box;      /* a bola diminui em volta do próprio centro */
+      transform-origin: center;
+      animation: chute 0.6s ease-out both;
+    }
+
+    @keyframes chute {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(var(--dx), var(--dy)) scale(0.55); }
+    }
+
+    /* Depois de errar: a bola bate na trave e depois entra */
+    .cena--trave .bola-chute {
+      animation: chute-trave 1s ease-out both;
+    }
+
+    @keyframes chute-trave {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(var(--tx), var(--ty)) scale(0.6); }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.55); }
+    }
+
+    /* A rede estufa quando a bola chega */
+    .cena .rede {
+      transform-box: fill-box;
+      transform-origin: center top;
+      animation: estufar 0.4s ease-out 0.55s both;
+    }
+
+    .cena--trave .rede {
+      animation-delay: 0.95s;
+    }
+
+    @keyframes estufar {
+      0%, 100% { transform: scale(1, 1); }
+      45% { transform: scale(1.06, 1.1); }
+    }
+
+    /* A trave treme quando a bola bate nela */
+    .cena--trave .trave-direita {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: tremer 0.3s ease-out 0.5s both;
+    }
+
+    @keyframes tremer {
+      0%, 100% { transform: rotate(0); }
+      33% { transform: rotate(3deg); }
+      66% { transform: rotate(-2deg); }
+    }
+
+    .cena .grito {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: grito 0.4s ease-out 0.6s both;
+    }
+
+    .cena--trave .grito {
+      animation-delay: 1s;
+    }
+
+    @keyframes grito {
+      0%   { transform: scale(0); opacity: 0; }
+      70%  { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bola-inicio .bola,
+      .cena * {
+        animation: none !important;
+      }
+    }
+
+    /* Tela inicial e tela final */
+    .tela-centro {
+      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* não deixa passar da largura da tela */
+      gap: 1rem;
+      justify-items: center;
+      padding-block: 2rem;
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    .tela-centro h2 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900;
+    }
+
+    .tela-centro p {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tela-centro h3 {
+      margin-top: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .tela-centro .dica-ranking {
+      font-size: 1rem;
+    }
+
+    .tela-centro .regras {
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .botoes-final {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     @media (max-width: 40rem) {
-      .em-construcao {
+      .opcoes {
         grid-template-columns: 1fr;
-      }
-      .em-construcao .numero {
-        order: -1;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Desenho dos algarismos (usados nos números de camisa) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="d0" viewBox="0 0 60 100"><path d="M8 8 H52 V92 H8 Z"/></symbol>
-    <symbol id="d1" viewBox="0 0 60 100"><path d="M14 22 L30 8 V92"/></symbol>
-  </svg>
 
   <!-- Cabeçalho igual em todos os jogos -->
   <header class="cabecalho">
     <div class="cabecalho__dentro">
       <a class="botao botao--voltar" href="../../index.html">← Voltar ao início</a>
-      <h1 class="cabecalho__titulo">Jogo em construção</h1>
+      <h1 class="cabecalho__titulo">Perguntas de Futebol</h1>
       <p class="cabecalho__grupo">Feito pelo <strong>Grupo 10</strong></p>
     </div>
   </header>
 
   <main class="pagina-jogo">
-    <!-- Área do jogo: quando o grupo mandar o primeiro pedido, o jogo entra aqui -->
-    <section class="area-jogo" aria-labelledby="aviso">
-      <div class="faixa-obra" aria-hidden="true"></div>
-      <div class="em-construcao">
-        <div class="em-construcao__texto">
-          <h2 id="aviso">Este jogo ainda está em construção</h2>
-          <p>O Grupo 10 está treinando as jogadas. Logo, logo o jogo aparece aqui!</p>
-          <p>Enquanto isso, que tal jogar o jogo de outro grupo?</p>
-          <a class="botao" href="../../index.html">Ver os outros jogos</a>
+    <section class="area-jogo">
+
+      <!-- Tela inicial: escolha do nível -->
+      <div class="tela-centro" id="telaInicio">
+        <div class="bola-inicio" aria-hidden="true">
+          <svg viewBox="0 0 120 110">
+            <!-- Gramado com listras -->
+            <rect x="0" y="86" width="120" height="24" rx="6" fill="#2f8f12"/>
+            <path d="M20 86 V110 M50 86 V110 M80 86 V110 M110 86 V110" stroke="#3aa318" stroke-width="12"/>
+            <ellipse cx="60" cy="88" rx="16" ry="3" fill="#0c2a55" opacity="0.25"/>
+            <!-- Bola -->
+            <g class="bola">
+              <circle cx="60" cy="66" r="20" fill="#ffffff" stroke="#0c2a55" stroke-width="3"/>
+              <path d="M60 57 l8.5 6.2 -3.3 10 h-10.4 l-3.3 -10 z" fill="#0c2a55"/>
+              <path d="M60 57 V47 M68.5 63.2 l9.5 -3 M65.2 73.2 l5.8 8 M54.8 73.2 l-5.8 8 M51.5 63.2 l-9.5 -3" stroke="#0c2a55" stroke-width="2.2"/>
+            </g>
+          </svg>
         </div>
-        <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 10"><use href="#d1" x="0" width="60" height="100"/><use href="#d0" x="76" width="60" height="100"/></svg>
+        <h2>Bora jogar bola?</h2>
+        <p><strong>10 perguntas</strong> sobre as regras e a história do futebol. Escolha o nível e o cronômetro começa na hora!</p>
+        <div class="niveis">
+          <button class="nivel nivel--facil" data-nivel="facil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span></span>
+            <span class="nivel__nome">Fácil</span>
+            <span class="nivel__descricao">As regras básicas: gol, cartões, faltas e pênalti.</span>
+          </button>
+          <button class="nivel nivel--medio" data-nivel="medio">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span></span></span>
+            <span class="nivel__nome">Médio</span>
+            <span class="nivel__descricao">Regras mais detalhadas, medidas e nomes de jogadas.</span>
+          </button>
+          <button class="nivel nivel--dificil" data-nivel="dificil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span></span>
+            <span class="nivel__nome">Difícil</span>
+            <span class="nivel__descricao">História do futebol e das Copas do Mundo.</span>
+          </button>
+        </div>
+        <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50</p>
+        <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
       </div>
+
+      <!-- Tela do ranking (com abas dos níveis) -->
+      <div class="tela-centro" id="telaRanking" hidden>
+        <h2>Ranking</h2>
+        <p>Os 10 melhores deste computador.</p>
+        <div class="abas" role="tablist" aria-label="Nível do ranking">
+          <button class="aba" role="tab" data-aba="facil" aria-selected="false">Fácil</button>
+          <button class="aba" role="tab" data-aba="medio" aria-selected="false">Médio</button>
+          <button class="aba" role="tab" data-aba="dificil" aria-selected="false">Difícil</button>
+        </div>
+        <div id="tabelaRanking"></div>
+        <button class="botao" id="voltarDoRanking">Voltar</button>
+      </div>
+
+      <!-- Tela do jogo -->
+      <div class="jogo" id="telaJogo" hidden>
+        <div class="jogo__topo">
+          <p class="jogo__rodada" id="rodada">Pergunta 1 de 10</p>
+          <div class="jogo__placares">
+            <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
+            <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+        </div>
+
+        <h2 class="pergunta" id="pergunta"></h2>
+        <div class="opcoes" id="opcoes"></div>
+
+        <!-- O chute para o gol aparece aqui quando o jogador acerta -->
+        <div class="cena" id="cena" aria-hidden="true"></div>
+
+        <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
+        <div aria-live="polite">
+          <p class="mensagem" id="mensagem" hidden></p>
+        </div>
+        <p class="explicacao" id="explicacao" hidden></p>
+        <button class="botao" id="proxima" hidden>Próxima pergunta</button>
+      </div>
+
+      <!-- Tela final -->
+      <div class="tela-centro" id="telaFinal" hidden>
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <p id="tempoFinal"></p>
+
+        <!-- Entrar no ranking: só se o aluno quiser -->
+        <div class="caixa-ranking" id="caixaRanking">
+          <label for="nick">Quer entrar no ranking?</label>
+          <p class="dica-ranking">Só se quiser. Use o primeiro nome ou um apelido, sem sobrenome.</p>
+          <div class="caixa-ranking__linha" id="linhaRanking">
+            <input class="campo" id="nick" maxlength="20" autocomplete="off" placeholder="Nome ou apelido">
+            <button class="botao" id="salvarRanking">Salvar</button>
+            <button class="botao botao--secundario" id="pularRanking">Agora não</button>
+          </div>
+          <p class="mensagem" id="mensagemRanking" hidden></p>
+        </div>
+
+        <h3 id="tituloRankingFinal">Ranking</h3>
+        <div id="rankingFinal"></div>
+        <div class="botoes-final">
+          <button class="botao" id="denovo">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivel">Mudar de nível</button>
+        </div>
+      </div>
+
     </section>
   </main>
+
+  <!-- Ranking guardado só neste computador (igual em todos os jogos) -->
+  <script src="../../ranking-comum.js"></script>
+  <script>
+    // ===== Configuração =====
+    const TOTAL_PERGUNTAS = 10;
+    const NOMES_DOS_NIVEIS = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+
+    // Nome do jogo no ranking (cada jogo tem o seu)
+    const JOGO_ID = "grupo-10";
+    const NOME_DO_JOGO = "Perguntas de Futebol";
+
+    // ===================================================================
+    // BANCO DE PERGUNTAS (regras oficiais e história do futebol)
+    // Cada pergunta: texto, a resposta certa, 3 erradas e a explicação.
+    // Cada nível tem 12 perguntas; a partida sorteia 10 delas.
+    // Cuidado: nada de perguntas que mudam com o tempo (como "quantas Copas
+    // tal país tem"), para o jogo não ficar desatualizado depois de uma Copa.
+    // ===================================================================
+    const PERGUNTAS = {
+      facil: [
+        { texto: "Quantos jogadores cada time tem em campo no começo de uma partida?",
+          certa: "11 jogadores", erradas: ["9 jogadores", "10 jogadores", "12 jogadores"],
+          explicacao: "Cada time começa com 11 jogadores: 10 na linha e 1 goleiro." },
+        { texto: "Quanto tempo dura uma partida oficial, sem contar os acréscimos?",
+          certa: "90 minutos", erradas: ["60 minutos", "100 minutos", "120 minutos"],
+          explicacao: "São dois tempos de 45 minutos, que somam 90 minutos. Depois o árbitro pode dar acréscimos." },
+        { texto: "Qual jogador pode pegar a bola com as mãos dentro da própria área?",
+          certa: "O goleiro", erradas: ["O zagueiro", "O capitão", "O atacante"],
+          explicacao: "Só o goleiro pode usar as mãos, e só dentro da sua grande área." },
+        { texto: "O que acontece com o jogador que recebe um cartão vermelho?",
+          certa: "É expulso do jogo", erradas: ["Ganha um pênalti", "Sai por 5 minutos", "Só leva uma bronca"],
+          explicacao: "Cartão vermelho é expulsão: o jogador sai e o time fica com um jogador a menos." },
+        { texto: "O que acontece com quem recebe dois cartões amarelos no mesmo jogo?",
+          certa: "É expulso", erradas: ["Nada acontece", "Vira capitão", "Troca de time"],
+          explicacao: "Dois amarelos no mesmo jogo viram um vermelho, e o jogador é expulso." },
+        { texto: "Quando um gol vale?",
+          certa: "Quando a bola passa inteira da linha do gol", erradas: ["Quando a bola encosta na trave", "Quando metade da bola passa da linha", "Quando o goleiro toca na bola"],
+          explicacao: "O gol só vale quando a bola inteira passa da linha, entre as traves e embaixo do travessão." },
+        { texto: "A bola saiu pela linha de fundo depois de tocar por último num jogador do time que defende. O que é marcado?",
+          certa: "Escanteio", erradas: ["Tiro de meta", "Lateral", "Pênalti"],
+          explicacao: "Quando o time que defende manda a bola pela própria linha de fundo, é escanteio para o adversário." },
+        { texto: "A bola saiu pela linha lateral. Como ela volta para o jogo?",
+          certa: "Com um arremesso lateral, usando as mãos", erradas: ["Com um chute do goleiro", "Com o árbitro jogando para cima", "Com um escanteio"],
+          explicacao: "No lateral, o jogador joga a bola com as duas mãos, por cima da cabeça, com os pés no chão." },
+        { texto: "Quem apita o jogo e marca as faltas?",
+          certa: "O árbitro", erradas: ["O técnico", "O capitão", "O goleiro"],
+          explicacao: "O árbitro comanda a partida, com a ajuda dos assistentes (os bandeirinhas)." },
+        { texto: "De onde é cobrado o pênalti?",
+          certa: "Da marca do pênalti, a 11 metros do gol", erradas: ["Do meio do campo", "Da linha do gol", "De qualquer lugar da área"],
+          explicacao: "O pênalti é cobrado da marca que fica a 11 metros do gol." },
+        { texto: "Um defensor derruba o atacante dentro da própria grande área. O que o árbitro marca?",
+          certa: "Pênalti", erradas: ["Escanteio", "Lateral", "Tiro de meta"],
+          explicacao: "Falta do time que defende dentro da própria grande área vira pênalti." },
+        { texto: "Um jogador de linha toca a bola com a mão de propósito. O que acontece?",
+          certa: "É falta", erradas: ["É gol", "É escanteio", "Nada acontece"],
+          explicacao: "Só o goleiro pode usar as mãos (dentro da área). Para os outros, mão na bola de propósito é falta." },
+      ],
+      medio: [
+        { texto: "Quantas substituições cada time pode fazer numa partida oficial?",
+          certa: "Até 5", erradas: ["Até 2", "Até 11", "Nenhuma"],
+          explicacao: "Hoje as regras permitem até 5 substituições por time (em até 3 paradas, fora o intervalo)." },
+        { texto: "Quanto tempo dura a prorrogação?",
+          certa: "Dois tempos de 15 minutos", erradas: ["Um tempo de 10 minutos", "Dois tempos de 45 minutos", "Até alguém fazer gol"],
+          explicacao: "A prorrogação tem dois tempos de 15 minutos. Se continuar empatado, pode ir para os pênaltis." },
+        { texto: "Qual é a largura de um gol oficial?",
+          certa: "7,32 metros", erradas: ["3 metros", "5 metros", "10 metros"],
+          explicacao: "O gol tem 7,32 m de largura e 2,44 m de altura." },
+        { texto: "Na cobrança de falta, a que distância mínima da bola a barreira precisa ficar?",
+          certa: "9,15 metros", erradas: ["2 metros", "5 metros", "20 metros"],
+          explicacao: "A barreira tem que ficar a pelo menos 9,15 metros da bola." },
+        { texto: "No momento do passe, o atacante está no campo adversário, à frente da bola e do penúltimo defensor, e participa do lance. Como se chama isso?",
+          certa: "Impedimento", erradas: ["Escanteio", "Pênalti", "Tiro livre"],
+          explicacao: "Isso é impedimento. O assistente levanta a bandeira e o lance é parado." },
+        { texto: "O que é o VAR?",
+          certa: "O árbitro de vídeo, que revê lances nas imagens", erradas: ["Um tipo de chute", "O nome da bola oficial", "Um cartão especial"],
+          explicacao: "O VAR (árbitro assistente de vídeo) ajuda o árbitro a rever gols, pênaltis e expulsões." },
+        { texto: "O que é um \"gol olímpico\"?",
+          certa: "Um gol direto da cobrança de escanteio", erradas: ["Um gol de bicicleta", "Um gol nas Olimpíadas", "Um gol do meio do campo"],
+          explicacao: "Gol olímpico é quando a bola do escanteio entra direto no gol, sem ninguém tocar nela." },
+        { texto: "O que quer dizer \"hat-trick\"?",
+          certa: "Fazer 3 gols no mesmo jogo", erradas: ["Fazer um gol de cabeça", "Defender um pênalti", "Levar dois cartões"],
+          explicacao: "Hat-trick é quando um jogador faz 3 gols na mesma partida." },
+        { texto: "Qual é o número mínimo de jogadores que um time precisa ter em campo para o jogo continuar?",
+          certa: "7 jogadores", erradas: ["5 jogadores", "9 jogadores", "10 jogadores"],
+          explicacao: "Se um time ficar com menos de 7 jogadores, a partida não pode continuar." },
+        { texto: "A bola saiu pela linha de fundo depois de tocar por último num atacante. O que é marcado?",
+          certa: "Tiro de meta", erradas: ["Escanteio", "Lateral", "Pênalti"],
+          explicacao: "Se quem tocou por último foi o atacante, é tiro de meta para o time que defende." },
+        { texto: "Quanto tempo pode durar, no máximo, o intervalo entre o 1º e o 2º tempo?",
+          certa: "15 minutos", erradas: ["5 minutos", "30 minutos", "1 hora"],
+          explicacao: "As regras dizem que o intervalo não pode passar de 15 minutos." },
+        { texto: "Um jogador cobra o lateral e a bola entra direto no gol adversário. O gol vale?",
+          certa: "Não, vira tiro de meta", erradas: ["Sim, vale normalmente", "Vale dois gols", "Vira pênalti"],
+          explicacao: "Não dá para fazer gol direto do arremesso lateral. Se a bola entrar, é tiro de meta." },
+      ],
+      dificil: [
+        { texto: "Em que país foi disputada a primeira Copa do Mundo, em 1930?",
+          certa: "Uruguai", erradas: ["Brasil", "Inglaterra", "Itália"],
+          explicacao: "A primeira Copa foi no Uruguai, em 1930, e o próprio Uruguai foi o campeão." },
+        { texto: "O futebol moderno, com as regras escritas, nasceu em que país, em 1863?",
+          certa: "Inglaterra", erradas: ["Brasil", "Espanha", "Argentina"],
+          explicacao: "Em 1863 foi criada na Inglaterra a primeira associação de futebol, que escreveu as regras." },
+        { texto: "Qual jogador brasileiro é o único a ganhar 3 Copas do Mundo como jogador?",
+          certa: "Pelé", erradas: ["Ronaldo", "Garrincha", "Zico"],
+          explicacao: "Pelé foi campeão em 1958, 1962 e 1970. Ele é o único jogador com 3 títulos de Copa." },
+        { texto: "Em que ano o Brasil ganhou a sua primeira Copa do Mundo?",
+          certa: "1958", erradas: ["1930", "1950", "1970"],
+          explicacao: "O Brasil ganhou a primeira Copa em 1958, na Suécia, com Pelé ainda com 17 anos." },
+        { texto: "Em que ano o Brasil sediou uma Copa do Mundo pela primeira vez?",
+          certa: "1950", erradas: ["1930", "1970", "2014"],
+          explicacao: "A primeira Copa no Brasil foi em 1950. A segunda foi em 2014." },
+        { texto: "O que foi o \"Maracanazo\"?",
+          certa: "A derrota do Brasil para o Uruguai no jogo final da Copa de 1950", erradas: ["A inauguração do Maracanã", "O primeiro gol de Pelé", "A vitória do Brasil em 1958"],
+          explicacao: "No Maracanã lotado, o Uruguai venceu o Brasil por 2 a 1 e ficou com o título de 1950." },
+        { texto: "Qual entidade organiza a Copa do Mundo?",
+          certa: "FIFA", erradas: ["ONU", "CBF", "NASA"],
+          explicacao: "A FIFA é a federação internacional de futebol. A CBF cuida do futebol só no Brasil." },
+        { texto: "De quantos em quantos anos acontece a Copa do Mundo?",
+          certa: "De 4 em 4 anos", erradas: ["Todo ano", "De 2 em 2 anos", "De 10 em 10 anos"],
+          explicacao: "A Copa do Mundo acontece de 4 em 4 anos." },
+        { texto: "Em que ano aconteceu a primeira Copa do Mundo Feminina da FIFA?",
+          certa: "1991", erradas: ["1930", "1958", "2014"],
+          explicacao: "A primeira Copa do Mundo Feminina foi em 1991, na China." },
+        { texto: "Qual jogadora brasileira é conhecida como a \"Rainha do Futebol\"?",
+          certa: "Marta", erradas: ["Formiga", "Cristiane", "Debinha"],
+          explicacao: "Marta foi eleita várias vezes a melhor jogadora do mundo pela FIFA e é chamada de \"Rainha do Futebol\"." },
+        { texto: "Em que ano a FIFA foi criada?",
+          certa: "1904", erradas: ["1863", "1930", "1950"],
+          explicacao: "A FIFA foi fundada em 1904, em Paris, na França." },
+        { texto: "Qual era o apelido do craque Garrincha?",
+          certa: "Anjo de Pernas Tortas", erradas: ["Rei do Futebol", "Fenômeno", "Galinho de Quintino"],
+          explicacao: "Garrincha, campeão em 1958 e 1962, era chamado de \"Anjo de Pernas Tortas\" por causa dos seus dribles." },
+      ],
+    };
+
+    // ===== Elementos da página =====
+    const el = (id) => document.getElementById(id);
+
+    // ===== Estado do jogo (fica só na memória da página) =====
+    let nivel = "facil";     // nível escolhido na tela inicial
+    let rodada = 0;
+    let acertos = 0;
+    let errouNestaRodada = false;
+    let perguntaAtual = null;
+    let pontos = 0;
+    let tempoDaPartida = 0;  // tempo total da última partida (para o ranking)
+    let inicio = 0;          // hora em que o jogo começou
+    let inicioPergunta = 0;  // hora em que a pergunta apareceu
+    let cronometro = null;   // o relógio que atualiza a tela
+    let partida = [];        // as 10 perguntas sorteadas desta partida
+
+    // ===== Chute para o gol (pedido do Grupo 10) =====
+    // De primeira: a bola entra direto e aparece "GOOOL!".
+    // Depois de errar: a bola bate na trave antes de entrar ("NA TRAVE... E ENTROU!").
+    function desenharGol(dePrimeira) {
+      return `<svg class="${dePrimeira ? "" : "cena--trave"}" viewBox="0 0 260 150" aria-hidden="true">
+        <!-- Céu e gramado com listras -->
+        <rect width="260" height="150" rx="12" fill="#1c4f96"/>
+        <rect y="88" width="260" height="62" fill="#2f8f12"/>
+        <path d="M30 88 V150 M90 88 V150 M150 88 V150 M210 88 V150" stroke="#3aa318" stroke-width="30"/>
+        <!-- Linhas da grande área -->
+        <path d="M30 100 H230 M50 100 L20 148 M210 100 L240 148" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.8"/>
+        <!-- Rede (estufa quando a bola entra) -->
+        <g class="rede">
+          <rect x="70" y="30" width="120" height="60" fill="#ffffff" opacity="0.12"/>
+          <path d="M82 30 V90 M94 30 V90 M106 30 V90 M118 30 V90 M130 30 V90 M142 30 V90 M154 30 V90 M166 30 V90 M178 30 V90 M70 42 H190 M70 54 H190 M70 66 H190 M70 78 H190"
+                stroke="#ffffff" stroke-width="0.8" opacity="0.6"/>
+        </g>
+        <!-- Traves e travessão -->
+        <rect x="66" y="26" width="128" height="5" fill="#ffffff"/>
+        <rect x="66" y="26" width="5" height="64" fill="#ffffff"/>
+        <rect class="trave-direita" x="189" y="26" width="5" height="64" fill="#ffffff"/>
+        <!-- Marca do pênalti -->
+        <ellipse cx="130" cy="132" rx="4" ry="1.6" fill="#ffffff"/>
+        <!-- Bola: sai da marca do pênalti e vai para o canto do gol -->
+        <g class="bola-chute" style="--dx: 32px; --dy: -78px; --tx: 58px; --ty: -70px">
+          <circle cx="130" cy="124" r="9" fill="#ffffff" stroke="#0c2a55" stroke-width="1.6"/>
+          <path d="M130 120 l3.8 2.8 -1.5 4.5 h-4.6 l-1.5 -4.5 z" fill="#0c2a55"/>
+        </g>
+        <!-- Grito -->
+        <text class="grito" x="130" y="20" text-anchor="middle" font-size="${dePrimeira ? 22 : 15}" font-weight="900"
+              fill="${dePrimeira ? "#ffd23f" : "#ff8a1f"}" stroke="#0c2a55" stroke-width="2.5" paint-order="stroke">${dePrimeira ? "GOOOOL!" : "NA TRAVE... E ENTROU!"}</text>
+      </svg>`;
+    }
+
+    // Embaralha uma lista
+    function embaralhar(lista) {
+      return lista
+        .map((item) => [Math.random(), item])
+        .sort((a, b) => a[0] - b[0])
+        .map((par) => par[1]);
+    }
+
+    // ===== Pontuação (igual em todos os jogos do Fliperama) =====
+    // Acerto de primeira: 100 pontos. Acerto depois de errar: 50 pontos.
+    // Bônus de rapidez: até +50, perdendo 1 ponto a cada segundo de demora.
+    const PONTOS_ACERTO_PRIMEIRA = 100;
+    const PONTOS_ACERTO_DEPOIS = 50;
+    const BONUS_MAXIMO = 50;
+    const BONUS_PERDE_POR_SEGUNDO = 1;
+
+    function calcularPontos(acertouDePrimeira, segundosNaPergunta) {
+      const base = acertouDePrimeira ? PONTOS_ACERTO_PRIMEIRA : PONTOS_ACERTO_DEPOIS;
+      const bonus = Math.max(0, BONUS_MAXIMO - BONUS_PERDE_POR_SEGUNDO * segundosNaPergunta);
+      return { base, bonus, total: base + bonus };
+    }
+
+    // Mensagem de acerto com os pontos ganhos
+    function mensagemDePontos(acertouDePrimeira, ganho) {
+      const inicio = acertouDePrimeira ? "Acertou! Na primeira!" : "Acertou! Bateu na trave, mas entrou.";
+      const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
+      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Cronômetro =====
+
+    function tempoPassado() {
+      return Math.floor((Date.now() - inicio) / 1000);
+    }
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      return min + ":" + String(seg).padStart(2, "0");
+    }
+
+    function ligarCronometro() {
+      inicio = Date.now();
+      el("relogio").textContent = "0:00";
+      cronometro = setInterval(() => {
+        el("relogio").textContent = formatarTempo(tempoPassado());
+      }, 1000);
+    }
+
+    function desligarCronometro() {
+      clearInterval(cronometro);
+      return tempoPassado();
+    }
+
+    // ===== Rodadas =====
+    function novaRodada() {
+      rodada++;
+      errouNestaRodada = false;
+      inicioPergunta = Date.now();
+      perguntaAtual = partida[rodada - 1];
+
+      el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      el("pergunta").textContent = perguntaAtual.texto;
+      el("cena").innerHTML = "";
+      el("mensagem").hidden = true;
+      el("explicacao").hidden = true;
+      el("proxima").hidden = true;
+
+      // Cria os botões de resposta, em ordem misturada
+      const opcoes = el("opcoes");
+      opcoes.innerHTML = "";
+      embaralhar([perguntaAtual.certa, ...perguntaAtual.erradas]).forEach((texto) => {
+        const botao = document.createElement("button");
+        botao.className = "botao opcao";
+        botao.textContent = texto;
+        botao.addEventListener("click", () => responder(botao, texto));
+        opcoes.appendChild(botao);
+      });
+    }
+
+    function responder(botao, texto) {
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+
+      if (texto === perguntaAtual.certa) {
+        // Acertou!
+        const dePrimeira = !errouNestaRodada;
+        if (dePrimeira) acertos++;
+        const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
+        const ganho = calcularPontos(dePrimeira, segundos);
+        pontos += ganho.total;
+        el("placar").textContent = pontos;
+        botao.classList.add("opcao--certa");
+        el("cena").innerHTML = desenharGol(dePrimeira);
+        mensagem.className = "mensagem mensagem--acerto";
+        mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
+        el("explicacao").textContent = perguntaAtual.explicacao;
+        el("explicacao").hidden = false;
+
+        // Trava as opções e mostra o botão de seguir
+        el("opcoes").querySelectorAll("button").forEach((b) => (b.disabled = true));
+        const proxima = el("proxima");
+        proxima.textContent = rodada < TOTAL_PERGUNTAS ? "Próxima pergunta" : "Ver resultado";
+        proxima.hidden = false;
+        proxima.focus();
+      } else {
+        // Errou: marca e deixa tentar de novo
+        errouNestaRodada = true;
+        botao.classList.add("opcao--errada");
+        botao.disabled = true;
+        mensagem.className = "mensagem mensagem--erro";
+        mensagem.textContent = `Chutou para fora! "${texto}" não é a resposta. Tente de novo.`;
+      }
+    }
+
+    function mostrarFinal() {
+      const segundos = desligarCronometro();
+      el("telaJogo").hidden = true;
+      el("telaFinal").hidden = false;
+      el("tituloFinal").textContent =
+        acertos >= 8 ? "Craque de bola!" : acertos >= 5 ? "Mandou bem!" : "Bora treinar mais!";
+      el("textoFinal").innerHTML =
+        `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} de primeira.`;
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      el("tempoFinal").textContent =
+        "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      // Ranking: mostra a caixa para salvar e o ranking deste nível
+      tempoDaPartida = segundos;
+      el("nick").value = "";
+      el("linhaRanking").hidden = false;
+      el("caixaRanking").hidden = false;
+      el("mensagemRanking").hidden = true;
+      el("tituloRankingFinal").textContent = `Ranking · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel);
+    }
+
+    // ===== Ranking =====
+
+    function salvarNoRanking() {
+      const msg = el("mensagemRanking");
+      const conferido = Ranking.validarNick(el("nick").value);
+      msg.hidden = false;
+      if (!conferido.ok) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = conferido.erro;
+        return;
+      }
+      const nick = conferido.nick;
+      const r = Ranking.salvar({
+        jogo: JOGO_ID, nomeDoJogo: NOME_DO_JOGO, nivel, nick, pontos, tempo: tempoDaPartida,
+      });
+      if (!r.gravou) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = "Não deu para salvar neste navegador.";
+        return;
+      }
+      msg.className = "mensagem mensagem--acerto";
+      if (r.recorde && r.anterior) msg.textContent = `Novo recorde, ${nick}! Antes eram ${r.anterior.pontos} pontos.`;
+      else if (r.recorde) msg.textContent = `Pronto, ${nick}! Você entrou no ranking.`;
+      else msg.textContent = `Boa, ${nick}! Seu recorde continua ${r.atual.pontos} pontos.`;
+      el("linhaRanking").hidden = true; // salva só uma vez por partida
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel, nick);
+    }
+
+    // Abre a tela do ranking na aba do nível escolhido
+    function abrirRanking(nivelDaAba) {
+      document.querySelectorAll(".aba").forEach((aba) => {
+        aba.setAttribute("aria-selected", aba.dataset.aba === nivelDaAba ? "true" : "false");
+      });
+      Ranking.desenharTabela(el("tabelaRanking"), JOGO_ID, nivelDaAba);
+    }
+
+    el("salvarRanking").addEventListener("click", salvarNoRanking);
+    el("nick").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") salvarNoRanking();
+    });
+    el("pularRanking").addEventListener("click", () => {
+      el("caixaRanking").hidden = true;
+    });
+    el("verRanking").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaRanking").hidden = false;
+      abrirRanking(nivel);
+    });
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => abrirRanking(aba.dataset.aba));
+    });
+    el("voltarDoRanking").addEventListener("click", () => {
+      el("telaRanking").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    function comecar() {
+      // Sorteia 10 perguntas diferentes do nível escolhido
+      partida = embaralhar(PERGUNTAS[nivel]).slice(0, TOTAL_PERGUNTAS);
+      rodada = 0;
+      acertos = 0;
+      pontos = 0;
+      el("placar").textContent = "0";
+      el("telaInicio").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaJogo").hidden = false;
+      ligarCronometro();
+      novaRodada();
+    }
+
+    // Botões de nível: guardam o nível escolhido e começam o jogo
+    document.querySelectorAll(".nivel").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        nivel = botao.dataset.nivel;
+        comecar();
+      });
+    });
+
+    el("proxima").addEventListener("click", () => {
+      if (rodada < TOTAL_PERGUNTAS) novaRodada();
+      else mostrarFinal();
+    });
+    el("denovo").addEventListener("click", comecar);
+    el("mudarNivel").addEventListener("click", () => {
+      el("telaFinal").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+  </script>
 </body>
 </html>

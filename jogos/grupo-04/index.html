@@ -303,7 +303,106 @@
       animation: aparecer 0.25s ease-out 0.25s both;
     }
 
+    /* ===== Asteroides passando (prompt 4: Avançado, de primeira) ===== */
+    /* Cada asteroide cruza o céu na diagonal, girando; o atraso muda de um para outro */
+    .efeito .asteroide {
+      animation: asteroide-passa 1.3s linear both;
+    }
+
+    @keyframes asteroide-passa {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(var(--dx), var(--dy)); }
+    }
+
+    .efeito .asteroide .pedra {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: girar-pedra 0.9s linear infinite;
+    }
+
+    @keyframes girar-pedra {
+      to { transform: rotate(360deg); }
+    }
+
+    /* O foguete balança para desviar dos asteroides */
+    .efeito .desvio {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: desviar 1.9s ease-in-out both;
+    }
+
+    @keyframes desviar {
+      0%, 30%  { transform: rotate(0); }
+      45%      { transform: rotate(-9deg); }
+      65%      { transform: rotate(7deg); }
+      85%, 100% { transform: rotate(0); }
+    }
+
+    /* ===== A tela se rasga e mostra a espiral (prompt 4: Avançado, 2º erro) ===== */
+    .fenda {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      animation: fenda-fundo 1.7s ease-in-out both;
+    }
+
+    @keyframes fenda-fundo {
+      0%   { background: rgb(2 5 15 / 0); }
+      20%, 80% { background: rgb(2 5 15 / 0.55); }
+      100% { background: rgb(2 5 15 / 0); }
+    }
+
+    .fenda svg {
+      width: min(90vw, 34rem);
+      height: auto;
+    }
+
+    /* O rasgo abre, fica aberto um pouquinho e fecha */
+    .fenda .rasgo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rasgar 1.7s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+    }
+
+    @keyframes rasgar {
+      0%   { transform: scale(0, 0.05); }
+      18%  { transform: scale(1.05, 0.12); }   /* primeiro abre uma fenda fininha */
+      40%  { transform: scale(1, 1); }         /* depois abre de vez */
+      82%  { transform: scale(1, 1); opacity: 1; }
+      100% { transform: scale(0.2, 0); opacity: 0; }
+    }
+
+    /* A espiral gira sem parar lá dentro */
+    .fenda .espiral {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: girar-espiral 0.6s linear infinite;
+    }
+
+    @keyframes girar-espiral {
+      to { transform: rotate(-360deg); }
+    }
+
+    /* A tela do jogo treme quando o rasgo abre */
+    .jogo.tremendo {
+      animation: tremer-tela 0.5s ease-in-out both;
+    }
+
+    @keyframes tremer-tela {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-8px, 3px); }
+      40% { transform: translate(7px, -4px); }
+      60% { transform: translate(-5px, 2px); }
+      80% { transform: translate(3px, -1px); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .fenda,
+      .fenda *,
+      .jogo.tremendo,
       .efeito *,
       .jogo.sugada,
       .jogo.surgindo,
@@ -619,6 +718,7 @@
     let rodada = 0;
     let acertos = 0;
     let errouNestaRodada = false;
+    let errosNestaRodada = 0;   // quantas vezes errou nesta pergunta (prompt 4)
     let perguntaAtual = null;
     let pontos = 0;
     let tempoDaPartida = 0;  // tempo total da última partida (para o ranking)
@@ -750,7 +850,71 @@
       </svg>`;
     }
 
+    // ===== Asteroides (pedido do Grupo 4, prompt 4) =====
+    // Pedras cinzentas e cheias de crateras que cruzam o céu enquanto o foguete sobe.
+    function asteroides() {
+      // [x, y de saída, tamanho, quanto anda em x e y, atraso]
+      const lista = [
+        [250, 20, 13, -300, 150, 0],
+        [260, 90, 9, -300, 120, 0.25],
+        [245, -10, 7, -280, 170, 0.5],
+        [255, 140, 11, -300, 90, 0.7],
+        [250, 50, 6, -290, 140, 0.95],
+      ];
+      return lista.map(([x, y, r, dx, dy, atraso]) => `
+        <g class="asteroide" style="--dx: ${dx}px; --dy: ${dy}px; animation-delay: ${atraso}s">
+          <!-- rastro de poeira -->
+          <path d="M${x + r * 0.6} ${y - r * 0.5} L${x + r * 4} ${y - r * 2.2} L${x + r * 0.9} ${y + r * 0.4} Z" fill="#c9b79a" opacity="0.35"/>
+          <g class="pedra">
+            <path d="M${x - r} ${y - r * 0.2} Q${x - r * 0.8} ${y - r} ${x - r * 0.1} ${y - r} Q${x + r * 0.9} ${y - r * 0.9} ${x + r} ${y} Q${x + r * 0.8} ${y + r * 0.9} ${x} ${y + r} Q${x - r * 0.9} ${y + r * 0.8} ${x - r} ${y - r * 0.2} Z"
+                  fill="#8d8477" stroke="#4e463c" stroke-width="1"/>
+            <circle cx="${x - r * 0.3}" cy="${y - r * 0.3}" r="${r * 0.25}" fill="#6b6359"/>
+            <circle cx="${x + r * 0.35}" cy="${y + r * 0.3}" r="${r * 0.18}" fill="#6b6359"/>
+          </g>
+        </g>`).join("");
+    }
+
+    // ===== A tela se rasga e mostra uma espiral (pedido do Grupo 4, prompt 4) =====
+    // O grupo pediu um personagem de um desenho japonês; como ele tem dono (direitos autorais),
+    // o jogo usa uma ideia original: a tela rasga e aparece uma espiral girando no espaço.
+    function abrirFenda() {
+      const fenda = document.createElement("div");
+      fenda.className = "fenda";
+      fenda.setAttribute("aria-hidden", "true");
+      // Pontas do rasgo (borda irregular, como papel rasgado)
+      const pontas = [];
+      for (let i = 0; i < 24; i++) {
+        const angulo = (i / 24) * Math.PI * 2;
+        const raio = i % 2 === 0 ? 100 : 82;
+        pontas.push(`${(120 + Math.cos(angulo) * raio * 1.1).toFixed(1)},${(120 + Math.sin(angulo) * raio * 0.75).toFixed(1)}`);
+      }
+      // Espiral: vários arcos que vão diminuindo até o centro
+      let espiral = "";
+      for (let i = 0; i < 7; i++) {
+        const r = 70 - i * 10;
+        espiral += `<path d="M${120 - r} 120 A${r} ${r} 0 0 1 ${120 + r - 5} 120" fill="none" stroke="${i % 2 ? "#ffd23f" : "#ff8a1f"}" stroke-width="5" stroke-linecap="round" opacity="${0.9 - i * 0.08}"/>`;
+        espiral += `<path d="M${120 + r - 5} 120 A${r - 5} ${r - 5} 0 0 1 ${130 - r} 120" fill="none" stroke="${i % 2 ? "#ff8a1f" : "#ffd23f"}" stroke-width="5" stroke-linecap="round" opacity="${0.9 - i * 0.08}"/>`;
+      }
+      fenda.innerHTML = `<svg viewBox="0 0 240 240">
+        <defs><clipPath id="fendaRecorte"><polygon points="${pontas.join(" ")}"/></clipPath></defs>
+        <g class="rasgo">
+          <polygon points="${pontas.join(" ")}" fill="#02050f" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+          <g clip-path="url(#fendaRecorte)">
+            ${estrelas(50, 240, 240, 77)}
+            <g class="espiral">${espiral}<circle cx="120" cy="120" r="6" fill="#ffffff"/></g>
+          </g>
+        </g>
+        <text x="120" y="232" text-anchor="middle" font-size="20" font-weight="900" fill="#ffd23f" stroke="#0c2a55" stroke-width="3" paint-order="stroke">ERROU DE NOVO!</text>
+      </svg>`;
+      document.body.appendChild(fenda);
+      const jogo = el("telaJogo");
+      jogo.classList.add("tremendo");
+      setTimeout(() => jogo.classList.remove("tremendo"), 550);
+      setTimeout(() => fenda.remove(), 1750);
+    }
+
     // Avançado, de primeira: o foguete sai da Terra com o astronauta na janela
+    // e desvia dos asteroides (prompt 4)
     function animacaoFoguete() {
       return `<svg viewBox="0 0 240 240">
         <defs>
@@ -776,7 +940,9 @@
           <g class="fumaca">
             <circle cx="98" cy="214" r="14" fill="#d6dde8"/><circle cx="142" cy="214" r="14" fill="#d6dde8"/><circle cx="120" cy="222" r="16" fill="#e8edf3"/>
           </g>
-          <g class="foguete">
+          <!-- Asteroides passando (prompt 4) -->
+          ${asteroides()}
+          <g class="foguete"><g class="desvio">
             <path class="fogo" d="M108 180 Q120 236 132 180 Z" fill="url(#fgFogo)"/>
             <path d="M120 60 Q141 92 138 180 H102 Q99 92 120 60 Z" fill="url(#fgMetal)" stroke="#5b667a" stroke-width="1"/>
             <path d="M120 60 Q132 76 135 92 H105 Q108 76 120 60 Z" fill="url(#fgVermelho)"/>
@@ -795,7 +961,7 @@
               <text x="188" y="98" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0c2a55">Parabéns,</text>
               <text x="188" y="111" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0c2a55">você acertou!</text>
             </g>
-          </g>
+          </g></g>
         </g>
       </svg>`;
     }
@@ -919,6 +1085,7 @@
     function novaRodada() {
       rodada++;
       errouNestaRodada = false;
+      errosNestaRodada = 0;
       perguntaAtual = partida[rodada - 1];
 
       el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
@@ -952,8 +1119,11 @@
       if (texto !== perguntaAtual.certa) {
         // Errou: a alternativa explode e a pessoa tenta de novo
         errouNestaRodada = true;
+        errosNestaRodada++;
         botao.disabled = true;
         explodir(botao);
+        // Avançado: errou mais de uma vez na mesma pergunta, a tela se rasga (prompt 4)
+        if (nivel === "avancado" && errosNestaRodada >= 2) abrirFenda();
         mensagem.className = "mensagem mensagem--erro";
         mensagem.textContent = `Explodiu! "${texto}" não é a resposta. Tente de novo.`;
         return;
