@@ -83,6 +83,12 @@
 
     .contagem__barra.pouco {
       background: var(--erro-linha);
+      animation: piscar-barra 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes piscar-barra {
+      from { opacity: 1; }
+      to   { opacity: 0.45; }
     }
 
     .contagem__numero {
@@ -164,6 +170,32 @@
       animation: girar-globo 6s linear infinite;
     }
 
+    /* Avião dando a volta no globo (prompt 2) */
+    .globo .orbita {
+      transform-origin: 60px 60px;
+      animation: orbitar 5s linear infinite;
+    }
+
+    @keyframes orbitar {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Nuvens passando na frente do globo */
+    .globo .nuvem {
+      animation: nuvem-passa 7s linear infinite;
+    }
+
+    .globo .nuvem--2 {
+      animation-duration: 9s;
+      animation-delay: -4s;
+    }
+
+    @keyframes nuvem-passa {
+      from { transform: translateX(-40px); }
+      to   { transform: translateX(150px); }
+    }
+
     @keyframes girar-globo {
       from { transform: translateX(0); }
       to   { transform: translateX(-60px); }
@@ -173,6 +205,149 @@
     .cena {
       justify-self: center;
       width: min(100%, 22rem);
+    }
+
+    /* Com o mapa, a cena fica mais larga: mapa e passaporte lado a lado */
+    .cena--mapa {
+      width: min(100%, 46rem);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .cena--mapa svg {
+      max-width: 26rem;
+      justify-self: center;
+    }
+
+    /* Mapa-múndi: a rota vai sendo desenhada enquanto o avião voa */
+    .cena .rota {
+      stroke-dasharray: 100;
+      animation: tracar-rota 1.3s linear 0.2s both;
+    }
+
+    @keyframes tracar-rota {
+      from { stroke-dashoffset: 100; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    /* O alfinete cai no país quando o avião chega */
+    .cena .alfinete {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: cair-alfinete 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+      animation-delay: var(--atraso, 1.45s);
+    }
+
+    @keyframes cair-alfinete {
+      from { transform: translateY(-30px) scale(0.4); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .cena .rotulo {
+      animation: aparecer 0.3s ease-out both;
+      animation-delay: var(--atraso, 1.7s);
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Ondinha em volta do alfinete */
+    .cena .pulso {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulsar 1.2s ease-out infinite;
+      animation-delay: var(--atraso, 1.7s);
+      opacity: 0;
+    }
+
+    @keyframes pulsar {
+      from { transform: scale(0.3); opacity: 0.9; }
+      to   { transform: scale(2.2); opacity: 0; }
+    }
+
+    /* No mapa, o carimbo só bate depois que o avião pousa */
+    .cena.cena--mapa .carimbo {
+      animation-delay: 1.7s;
+    }
+
+    .cena.cena--mapa .aviao {
+      animation-delay: 2.05s;
+    }
+
+    /* Errou: turbulência! O avião chacoalha e cai um raio */
+    .cena .chacoalha {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: chacoalhar 0.25s ease-in-out 4 alternate;
+    }
+
+    @keyframes chacoalhar {
+      from { transform: translate(-4px, 3px) rotate(-8deg); }
+      to   { transform: translate(4px, -3px) rotate(8deg); }
+    }
+
+    .cena .raio {
+      animation: piscar-raio 0.35s steps(2) 3;
+    }
+
+    @keyframes piscar-raio {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+
+    /* Tela final: o passaporte com os carimbos da partida */
+    .passaporte {
+      width: min(100%, 40rem);
+      background: #f6f1e3;
+      border: 3px solid #0c2a55;
+      border-radius: 14px;
+      padding: 1rem;
+      color: #0c2a55;
+    }
+
+    .passaporte h3 {
+      margin: 0 0 0.6rem;
+    }
+
+    .passaporte__selos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .selo {
+      width: 5.6rem;
+      height: 5.6rem;
+      border-radius: 50%;
+      border: 4px double currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      line-height: 1.1;
+      text-transform: uppercase;
+      padding: 0.3rem;
+      box-sizing: border-box;
+      transform: rotate(var(--giro, -8deg));
+      animation: carimbar-selo 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    /* Nomes compridos ficam com letra menor para caber no carimbo */
+    .selo--longo { font-size: 0.68rem; }
+
+    .selo--primeira { color: #2f8f12; }
+    .selo--depois   { color: #d9600a; }
+
+    @keyframes carimbar-selo {
+      from { transform: scale(2) rotate(-30deg); opacity: 0; }
+      to   { transform: scale(1) rotate(var(--giro, -8deg)); opacity: 1; }
     }
 
     .cena:empty {
@@ -210,6 +385,10 @@
 
     @media (prefers-reduced-motion: reduce) {
       .globo .meridianos,
+      .globo .orbita,
+      .globo .nuvem,
+      .selo,
+      .contagem__barra.pouco,
       .cena * {
         animation: none !important;
       }
@@ -287,7 +466,7 @@
       <!-- Tela inicial: escolha do nível -->
       <div class="tela-centro" id="telaInicio">
         <div class="globo" aria-hidden="true">
-          <svg viewBox="0 0 120 120">
+          <svg viewBox="-12 -12 144 144">
             <defs>
               <clipPath id="globoRecorte"><circle cx="60" cy="60" r="50"/></clipPath>
               <radialGradient id="globoMar" cx="38%" cy="32%">
@@ -319,6 +498,19 @@
               </g>
             </g>
             <circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff" stroke-width="3"/>
+            <!-- Nuvens passando (prompt 2) -->
+            <g class="nuvem" fill="#ffffff" opacity="0.9">
+              <circle cx="0" cy="30" r="7"/><circle cx="9" cy="27" r="9"/><circle cx="18" cy="31" r="6"/>
+            </g>
+            <g class="nuvem nuvem--2" fill="#ffffff" opacity="0.8">
+              <circle cx="0" cy="88" r="6"/><circle cx="8" cy="85" r="8"/><circle cx="16" cy="89" r="5"/>
+            </g>
+            <!-- Avião dando a volta no mundo (prompt 2) -->
+            <g class="orbita">
+              <g transform="translate(60 -4) scale(0.9)">
+                <path d="M-12 0 l8 -2 l4 -6 l3 0 l-2 6 l7 -1 l2 -3 l2 0 l-1 4 l1 4 l-2 0 l-2 -3 l-7 -1 l2 6 l-3 0 l-4 -6 l-8 -2 z" fill="#ff8a1f" stroke="#0c2a55" stroke-width="0.8"/>
+              </g>
+            </g>
           </svg>
         </div>
         <h2>Que país é este?</h2>
@@ -393,6 +585,9 @@
         <h2 id="tituloFinal"></h2>
         <p id="textoFinal"></p>
         <p id="tempoFinal"></p>
+
+        <!-- Passaporte com os carimbos dos países que acertou (prompt 2) -->
+        <div class="passaporte" id="passaporte"></div>
 
         <!-- Entrar no ranking: só se o aluno quiser -->
         <div class="caixa-ranking" id="caixaRanking">
@@ -612,6 +807,7 @@
     let cronometro = null;   // o relógio que atualiza a tela
     let contagem = null;     // os 15 segundos da pergunta
     let partida = [];        // as 15 perguntas sorteadas desta partida
+    let carimbos = [];       // países que o jogador acertou (para o passaporte final)
 
     // ===== Carimbo no passaporte (quando acerta) =====
     // De primeira: carimbo verde "CARIMBADO!". Depois de errar: carimbo laranja "QUASE!".
@@ -636,6 +832,137 @@
         <g class="aviao">
           <path d="M20 26 l18 -4 l8 -10 l4 0 l-4 12 l10 -2 l3 -4 l3 0 l-2 6 l2 6 l-3 0 l-3 -4 l-10 -2 l4 12 l-4 0 l-8 -10 l-18 -4 z" fill="#1c4f96"/>
         </g>
+      </svg>`;
+    }
+
+
+    // ===== Mapa-múndi (prompt 2: "mais imagens e animações") =====
+    // Continentes bem simplificados, em longitude e latitude.
+    // O mapa usa x = longitude + 180 e y = 90 - latitude.
+    const CONTINENTES = [
+      // América do Norte e Central
+      "-168,66 -160,71 -140,70 -125,70 -95,72 -80,73 -62,60 -56,52 -66,45 -70,42 -76,35 -81,30 -80,25 -82,27 -84,30 -90,29 -97,27 -97,21 -92,18 -88,15 -83,9 -78,8 -80,8 -85,11 -92,14 -105,20 -110,24 -112,30 -117,33 -124,40 -124,48 -132,55 -140,60 -152,58 -165,55 -160,60",
+      // Groenlândia
+      "-55,60 -42,60 -20,70 -18,80 -40,83 -65,80 -58,70",
+      // Cuba
+      "-85,22 -81,23.2 -75,20.5 -74.2,20.2 -78,21 -82,22",
+      // América do Sul
+      "-78,8 -72,12 -62,10 -52,5 -50,0 -35,-5 -35,-10 -39,-15 -41,-22 -48,-26 -53,-33 -58,-38 -62,-40 -65,-45 -68,-52 -70,-55 -74,-50 -73,-40 -71,-30 -70,-18 -76,-14 -81,-5 -80,0 -77,4",
+      // Europa
+      "-9.5,37 -9,43 -1.5,43.5 -1,46 -4.5,48.5 1.5,50.5 4,51.5 7,53.5 9,55 10.5,54.5 14,54 20,54.5 21,57 24,59.5 29,60 32,65 40,66 44,68 60,69 60,55 52,47 48,46 42,45 40,47 37,45 38,44 41,41.5 29,41 26,40.5 26,38.5 22,36.5 21,39 19.5,42 15,45 13,45.5 12.5,44 16,41.5 18.5,40 16,38 15.5,40 12,42 10,44 7,43.5 3,43 3,42 0,39 -0.5,38 -2,36.7 -5.5,36",
+      // Escandinávia
+      "5,58 8,58 11,59 12.5,56 16,56 19,59.5 18,61 21.5,64 25,65.5 22,66 26,70 31,70 28,71 17,69.5 12,66 5,62",
+      // Grã-Bretanha e Irlanda
+      "-5.5,50 1.5,51 0,53 -2,56 -3,58.6 -6,58 -5,55 -3,54.5 -4.5,53 -5,51.7",
+      "-10,51.5 -6,52 -6,55 -10,54.5",
+      // Islândia
+      "-24,64 -14,64.5 -13.5,66 -22,66.5",
+      // África
+      "-17,21 -17,15 -15,11 -8,4.5 -2,5 9,4 9.5,1 12,-6 13.5,-11 12,-17 15,-27 18,-34.5 20,-34.8 25,-34 32,-29 35.5,-24 35,-19 40.5,-15 40,-10 39,-5 43,0 48,5 51,11.5 43,12 37,21 34,28 32,31 25,32 20,31 10,33.5 11,37 3,37 -6,36 -10,30 -13,27.5",
+      // Madagascar
+      "44,-25 47,-25.5 50,-15 49,-12 44,-16 43.5,-22",
+      // Ásia
+      "26,40 36,36 35.5,33 34,28 43,12.5 45,13 52,15.5 57,19 59.5,22.5 56.5,26.5 51,24.5 50,30 48,30 54,27 57,25.5 62,25 67,24.5 73,21 77,8 80,13 80,15.5 87,21.5 92,22 94,16 98,16 98,8 103,1.5 104,10 109,12 106,20.5 110,21 117,23 122,30 121,32 119,35 122,37 121,40.5 126,38 126.5,34.5 129.5,35 129,40 135,43 141,48 140.5,52 137,54 142,59 152,59 156,51 163,59 162,62 180,65 180,69 170,70 160,70 140,72 113,74 105,78 90,76 80,73 70,73 68,69 60,69 60,55 52,47 48,46 42,45 41,41.5 29,41",
+      // Japão
+      "130,31 131,34 135,33.5 140,35 141,39 140,41.5 142,45.5 145.5,43.5 142,42 142,39 141,35 137,34.5 132,32.5",
+      // Filipinas
+      "120,18.5 122.5,18.5 124,12.5 126,10 126,7 122,6.5 121,10 120,14.5",
+      // Indonésia e Nova Guiné
+      "95,5.5 98,4 106,-6 104,-6 100,-1 95,3",
+      "105,-6 114,-7 114,-8.5 106,-7.5",
+      "109,1.5 116,7 119,5 117,1 116,-4 110,-3",
+      "131,-1 141,-2.5 150,-6 147,-8 141,-9 138,-8 133,-4",
+      // Austrália
+      "114,-22 114,-34 117,-35 124,-33.5 131,-31.5 138,-35 141,-38.5 147,-38.5 150,-37 153,-32 153.5,-25 150,-22 145.5,-15 142.5,-10.5 141.5,-15 136,-12 130,-11.5 126,-14 122,-18 116,-20.5",
+      // Nova Zelândia
+      "172.5,-34.5 178.5,-37.5 176.5,-40 175,-41.5 173.5,-39",
+      "172.5,-40.5 174,-41.5 171,-44.5 169,-46.5 166.5,-46 168,-44",
+    ];
+
+    // Onde fica cada país no mapa (longitude, latitude da capital)
+    const LOCAL = {
+      "Alemanha": [13.4, 52.5], "Angola": [13.2, -8.8], "Argentina": [-58.4, -34.6],
+      "Arábia Saudita": [46.7, 24.7], "Austrália": [149.1, -35.3], "Bolívia": [-68.1, -16.5],
+      "Brasil": [-47.9, -15.8], "Butão": [89.6, 27.5], "Canadá": [-75.7, 45.4],
+      "Cazaquistão": [71.4, 51.2], "Chile": [-70.7, -33.4], "China": [116.4, 39.9],
+      "Colômbia": [-74.1, 4.7], "Coreia do Sul": [127, 37.6], "Cuba": [-82.4, 23.1],
+      "Egito": [31.2, 30], "Equador": [-78.5, -0.2], "Espanha": [-3.7, 40.4],
+      "Estados Unidos": [-77, 38.9], "Etiópia": [38.7, 9], "Filipinas": [121, 14.6],
+      "Finlândia": [24.9, 60.2], "França": [2.35, 48.9], "Grécia": [23.7, 38],
+      "Indonésia": [106.8, -6.2], "Islândia": [-21.9, 64.1], "Itália": [12.5, 41.9],
+      "Japão": [139.7, 35.7], "Madagascar": [47.5, -18.9], "Marrocos": [-6.8, 34],
+      "Mongólia": [106.9, 47.9], "Moçambique": [32.6, -25.9], "México": [-99.1, 19.4],
+      "Nepal": [85.3, 27.7], "Nigéria": [7.5, 9.1], "Noruega": [10.75, 59.9],
+      "Nova Zelândia": [174.8, -41.3], "Paraguai": [-57.6, -25.3], "Países Baixos (Holanda)": [4.9, 52.4],
+      "Peru": [-77, -12], "Portugal": [-9.1, 38.7], "Quênia": [36.8, -1.3],
+      "Reino Unido": [-0.1, 51.5], "Rússia": [37.6, 55.75], "Suriname": [-55.2, 5.85],
+      "Suíça": [7.45, 46.95], "Turquia": [32.9, 39.9], "Uruguai": [-56.2, -34.9],
+      "Vaticano": [12.45, 41.9], "Venezuela": [-66.9, 10.5], "Índia": [77.2, 28.6],
+    };
+
+    // Longitude e latitude viram x e y no desenho
+    const ponto = ([lon, lat]) => [lon + 180, 90 - lat];
+
+    // Desenha o mapa com o voo saindo do Brasil até o país.
+    // modo: "primeira" (acertou de primeira), "depois" (acertou depois de errar) ou "tempo" (tempo esgotado)
+    function desenharMapa(pais, modo) {
+      const terra = CONTINENTES.map((c) =>
+        `<polygon points="${c.split(" ").map((p) => ponto(p.split(",").map(Number)).join(",")).join(" ")}"/>`
+      ).join("");
+      const [x2, y2] = ponto(LOCAL[pais]);
+      const [x1, y1] = ponto(LOCAL["Brasil"]);
+      const cor = modo === "primeira" ? "#2f8f12" : modo === "depois" ? "#d9600a" : "#c0392b";
+      const emCasa = pais === "Brasil";
+      const voa = modo !== "tempo" && !emCasa;
+      // Curva da rota: sobe no meio do caminho, como um voo de verdade
+      const distancia = Math.hypot(x2 - x1, y2 - y1);
+      const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - distancia * 0.3;
+      const rota = `M${x1} ${y1} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`;
+      // Nome do país em cima do alfinete (sem sair do mapa)
+      const texto = modo === "tempo" ? `Era aqui: ${pais}` : emCasa ? "Você está em casa!" : pais;
+      const largura = texto.length * 6.8 + 14;
+      const tx = Math.min(Math.max(x2, largura / 2 + 4), 356 - largura / 2);
+      const ty = y2 - 16 < 18 ? y2 + 22 : y2 - 16;
+      const atraso = voa ? "" : ` style="--atraso: 0.1s"`;
+      return `<svg viewBox="0 8 360 142" aria-hidden="true">
+        <rect x="0" y="8" width="360" height="142" rx="10" fill="#cfe6ff"/>
+        <g fill="#8fd36a" stroke="#4f9a35" stroke-width="0.8" stroke-linejoin="round">${terra}</g>
+        ${voa ? `
+        <!-- Rota do voo (vai sendo desenhada) -->
+        <path class="rota" d="${rota}" pathLength="100" fill="none" stroke="#1c4f96" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="${x1}" cy="${y1}" r="3" fill="#1c4f96"/>
+        <!-- Avião voando pela rota -->
+        <g opacity="0">
+          <set attributeName="opacity" to="1" begin="0.2s" fill="freeze"/>
+          <set attributeName="opacity" to="0" begin="1.5s" fill="freeze"/>
+          <animateMotion dur="1.3s" begin="0.2s" fill="freeze" rotate="auto" path="${rota}"/>
+          <path d="M-10 0 l6 -1.6 l3 -5 l2.5 0 l-1.6 5 l6 -0.8 l1.6 -2.4 l1.6 0 l-0.8 3.2 l0.8 3.2 l-1.6 0 l-1.6 -2.4 l-6 -0.8 l1.6 5 l-2.5 0 l-3 -5 z" fill="#ff8a1f" stroke="#0c2a55" stroke-width="0.7"/>
+        </g>` : ""}
+        <!-- Alfinete no país -->
+        <circle class="pulso" cx="${x2}" cy="${y2}" r="6" fill="none" stroke="${cor}" stroke-width="2"${atraso}/>
+        <g class="alfinete"${atraso}>
+          <path d="M${x2} ${y2} l-5 -9 a6 6 0 1 1 10 0 z" fill="${cor}" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="${x2}" cy="${y2 - 12}" r="2" fill="#ffffff"/>
+        </g>
+        <g class="rotulo"${atraso}>
+          <rect x="${(tx - largura / 2).toFixed(1)}" y="${ty - 13}" width="${largura.toFixed(1)}" height="18" rx="7" fill="#ffffff" stroke="${cor}" stroke-width="1.5"/>
+          <text x="${tx.toFixed(1)}" y="${ty}" text-anchor="middle" font-size="12" font-weight="900" fill="#0c2a55">${texto}</text>
+        </g>
+      </svg>`;
+    }
+
+    // Errou: o avião passa por uma turbulência
+    function desenharTurbulencia() {
+      return `<svg viewBox="0 0 260 100" aria-hidden="true">
+        <rect width="260" height="100" rx="12" fill="#dfe6ef"/>
+        <!-- Nuvem de tempestade com raio -->
+        <g fill="#7d8796"><circle cx="150" cy="34" r="16"/><circle cx="172" cy="26" r="20"/><circle cx="196" cy="34" r="15"/><rect x="138" y="34" width="70" height="14" rx="7"/></g>
+        <path class="raio" d="M176 48 l-10 18 h9 l-6 16 l18 -22 h-9 l6 -12 z" fill="#ffd23f" stroke="#0c2a55" stroke-width="1.5"/>
+        <!-- Avião chacoalhando -->
+        <g class="chacoalha">
+          <path d="M40 62 l18 -4 l8 -10 l4 0 l-4 12 l10 -2 l3 -4 l3 0 l-2 6 l2 6 l-3 0 l-3 -4 l-10 -2 l4 12 l-4 0 l-8 -10 l-18 -4 z" fill="#1c4f96"/>
+        </g>
+        <text x="70" y="28" text-anchor="middle" font-size="18" font-weight="900" fill="#d9600a" stroke="#ffffff" stroke-width="3" paint-order="stroke">Turbulência!</text>
       </svg>`;
     }
 
@@ -724,6 +1051,9 @@
       mensagem.hidden = false;
       mensagem.className = "mensagem mensagem--erro";
       mensagem.textContent = `Tempo esgotado! O país era ${perguntaAtual.certa}. Nesta não ganhou pontos.`;
+      // Mostra no mapa onde ficava o país (prompt 2)
+      el("cena").className = "cena cena--mapa";
+      el("cena").innerHTML = desenharMapa(perguntaAtual.certa, "tempo");
       el("opcoes").querySelectorAll("button").forEach((b) => {
         if (b.textContent === perguntaAtual.certa) b.classList.add("opcao--certa");
         b.disabled = true;
@@ -750,6 +1080,7 @@
 
       el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
       el("pergunta").textContent = perguntaAtual.texto;
+      el("cena").className = "cena";
       el("cena").innerHTML = "";
       el("mensagem").hidden = true;
       el("explicacao").hidden = true;
@@ -782,7 +1113,12 @@
         pontos += ganho.total;
         el("placar").textContent = pontos;
         botao.classList.add("opcao--certa");
-        el("cena").innerHTML = desenharCarimbo(perguntaAtual.certa, dePrimeira);
+        // Mapa com o voo até o país + carimbo no passaporte (prompt 2)
+        carimbos.push({ pais: perguntaAtual.certa, dePrimeira });
+        el("cena").className = "cena cena--mapa";
+        el("cena").innerHTML =
+          desenharMapa(perguntaAtual.certa, dePrimeira ? "primeira" : "depois") +
+          desenharCarimbo(perguntaAtual.certa, dePrimeira);
         mensagem.className = "mensagem mensagem--acerto";
         mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
 
@@ -796,6 +1132,9 @@
         botao.disabled = true;
         mensagem.className = "mensagem mensagem--erro";
         mensagem.textContent = `Não é ${texto}. Tente de novo, mas corra: o tempo está passando!`;
+        // Turbulência! (prompt 2)
+        el("cena").className = "cena";
+        el("cena").innerHTML = desenharTurbulencia();
       }
     }
 
@@ -812,6 +1151,14 @@
       const seg = segundos % 60;
       el("tempoFinal").textContent =
         "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      // Passaporte com um carimbo para cada país que acertou (prompt 2)
+      el("passaporte").innerHTML = carimbos.length
+        ? `<h3>Seu passaporte: ${carimbos.length} ${carimbos.length === 1 ? "carimbo" : "carimbos"}</h3>
+           <div class="passaporte__selos">${carimbos.map((c, i) =>
+             `<span class="selo ${c.dePrimeira ? "selo--primeira" : "selo--depois"}${c.pais.length > 12 ? " selo--longo" : ""}"
+                    style="--giro: ${(i % 2 ? 6 : -8)}deg; animation-delay: ${(0.3 + i * 0.15).toFixed(2)}s">${c.pais}</span>`).join("")}</div>`
+        : `<h3>Seu passaporte está sem carimbos.</h3><p>Bora viajar de novo e carimbar os países!</p>`;
+
       // Ranking: mostra a caixa para salvar e o ranking deste nível
       tempoDaPartida = segundos;
       el("nick").value = "";
@@ -884,6 +1231,7 @@
       rodada = 0;
       acertos = 0;
       pontos = 0;
+      carimbos = [];
       el("placar").textContent = "0";
       el("telaInicio").hidden = true;
       el("telaFinal").hidden = true;
