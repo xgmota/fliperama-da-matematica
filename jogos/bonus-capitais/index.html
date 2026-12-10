@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Pede aos sites de busca (Google etc.) para não listar esta página -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Conteúdo e área (aparecem no cartão da página inicial) -->
+  <meta name="conteudo" content="estados e capitais do Brasil">
+  <meta name="area" content="Geografia">
+  <title>Capitais do Brasil · Fliperama do Saber</title>
+  <!-- Visual comum a todos os jogos (cores, cabeçalho, botões e níveis) -->
+  <link rel="stylesheet" href="../../estilo-comum.css">
+  <style>
+    /* ===== Estilo só deste jogo ===== */
+
+    .jogo {
+      display: grid;
+      grid-template-columns: minmax(0, 46rem);
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .jogo__topo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .jogo__rodada {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .jogo__placares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .pergunta {
+      margin: 0;
+      font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+    }
+
+    /* Pergunta e respostas à esquerda, mapa à direita (no celular, um embaixo do outro) */
+    .jogo {
+      grid-template-columns: minmax(0, 60rem);
+    }
+
+    .painel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .painel__esquerda {
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .chamada {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .contador-mapa {
+      margin: 0.4rem 0 0;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .dica {
+      margin: 0;
+      padding: 0.8rem 1rem;
+      border-left: 6px solid var(--amarelo);
+      background: var(--branco);
+      border-radius: var(--canto);
+      font-size: 1.15rem;
+      line-height: 1.5;
+    }
+
+    /* As 4 respostas */
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .opcao {
+      min-height: 4rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.2rem;
+      line-height: 1.3;
+      background: var(--branco);
+      color: var(--texto-escuro);
+      box-shadow: inset 0 0 0 3px var(--azul-quadra), 0 4px 10px rgb(0 0 0 / 0.12);
+    }
+
+    .opcao:hover {
+      background: var(--amarelo);
+    }
+
+    /* Resposta certa e resposta errada (com palavras na mensagem também) */
+    .opcao--certa,
+    .opcao--certa:hover,
+    .opcao--certa:disabled {
+      background: var(--acerto-fundo);
+      box-shadow: inset 0 0 0 4px var(--acerto-linha);
+      color: var(--acerto-texto);
+      opacity: 1;
+    }
+
+    .opcao--errada,
+    .opcao--errada:hover,
+    .opcao--errada:disabled {
+      background: var(--erro-fundo);
+      box-shadow: inset 0 0 0 4px var(--erro-linha);
+      color: var(--erro-texto);
+      text-decoration: line-through;
+      opacity: 1;
+    }
+
+    .mensagem {
+      margin: 0;
+    }
+
+    .explicacao {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.6;
+    }
+
+    .jogo #proxima {
+      justify-self: start;
+    }
+
+    /* ===== Mapa do Brasil em quadradinhos (um para cada estado) ===== */
+    .mapa svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .mapa .sigla {
+      font-size: 13px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    /* Estado da pergunta: pisca devagar */
+    .mapa .alvo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: alvo-pisca 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes alvo-pisca {
+      from { transform: scale(1); }
+      to   { transform: scale(1.12); }
+    }
+
+    /* Acertou: o quadradinho gira e acende com a cor da região */
+    .mapa .acendeu {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: acender 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    @keyframes acender {
+      0%   { transform: scale(0.3) rotate(-90deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    /* Estrelinhas que saem do estado conquistado */
+    .mapa .faisca {
+      animation: faiscar 0.7s ease-out 0.2s both;
+    }
+
+    @keyframes faiscar {
+      from { transform: translate(0, 0) scale(1); opacity: 1; }
+      to   { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+    }
+
+    /* Errou: o estado treme */
+    .mapa .treme {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: tremer 0.4s ease-in-out;
+    }
+
+    @keyframes tremer {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Tela inicial: os estados chegam um por um e montam o Brasil */
+    .mapa--inicio {
+      width: min(100%, 15rem);
+    }
+
+    .mapa--inicio .chega {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: chegar 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    @keyframes chegar {
+      from { transform: scale(0) rotate(45deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    /* Legenda das regiões */
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .legenda span {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 4px;
+      margin-right: 0.35rem;
+      vertical-align: -0.15rem;
+      border: 2px solid var(--texto-escuro);
+    }
+
+    /* ===== Tela de estudo: tabela por região ===== */
+    .regioes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: 1rem;
+      width: 100%;
+      text-align: left;
+    }
+
+    .regiao {
+      background: var(--branco);
+      border-radius: var(--canto);
+      border-top: 8px solid var(--cor-regiao);
+      padding: 0.8rem 1rem;
+    }
+
+    .regiao h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.3rem;
+    }
+
+    .regiao details {
+      border-bottom: 1px solid var(--linha-piso-claro);
+      padding: 0.35rem 0;
+      font-size: 1.1rem;
+    }
+
+    .regiao summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .regiao details p {
+      margin: 0.2rem 0 0.2rem 1.2rem;
+      font-size: 1.1rem;
+    }
+
+    .regiao details small {
+      display: block;
+      font-size: 1rem;
+      margin-top: 0.2rem;
+    }
+
+    .como-decorar {
+      text-align: left;
+      max-width: 40rem;
+      margin: 0;
+      padding-left: 1.4rem;
+      font-size: 1.15rem;
+      line-height: 1.6;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mapa * {
+        animation: none !important;
+      }
+    }
+
+    /* Tela inicial e tela final */
+    .tela-centro {
+      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* não deixa passar da largura da tela */
+      gap: 1rem;
+      justify-items: center;
+      padding-block: 2rem;
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    .tela-centro h2 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900;
+    }
+
+    .tela-centro p {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tela-centro h3 {
+      margin-top: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .tela-centro .dica-ranking {
+      font-size: 1rem;
+    }
+
+    .tela-centro .regras {
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .botoes-final {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 40rem) {
+      .opcoes {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 46rem) {
+      .painel {
+        grid-template-columns: 1fr;
+      }
+
+      .painel .mapa {
+        width: min(100%, 15rem);
+        justify-self: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho igual em todos os jogos -->
+  <header class="cabecalho">
+    <div class="cabecalho__dentro">
+      <a class="botao botao--voltar" href="../../index.html">← Voltar ao início</a>
+      <h1 class="cabecalho__titulo">Capitais do Brasil</h1>
+      <p class="cabecalho__grupo">Jogo <strong>bônus</strong></p>
+    </div>
+  </header>
+
+  <main class="pagina-jogo">
+    <section class="area-jogo">
+
+      <!-- Tela inicial: escolha do nível -->
+      <div class="tela-centro" id="telaInicio">
+        <div class="mapa mapa--inicio" id="mapaInicio" aria-hidden="true"></div>
+        <h2>Decore as capitais!</h2>
+        <p>São <strong>26 estados e o Distrito Federal</strong>. Cada partida tem <strong>12 perguntas</strong>, e cada acerto acende o estado no mapa.</p>
+        <ol class="como-decorar">
+          <li><strong>Estude por região:</strong> é mais fácil decorar em grupos pequenos.</li>
+          <li><strong>Teste a memória:</strong> na tabela, tente lembrar antes de abrir a capital.</li>
+          <li><strong>Jogue</strong> e leia a dica de cada estado.</li>
+          <li>No fim, <strong>treine só os que errou</strong> até acertar todos.</li>
+        </ol>
+        <button class="botao botao--secundario" id="abrirEstudo">Estudar a tabela</button>
+        <div class="niveis">
+          <button class="nivel nivel--facil" data-nivel="facil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span></span>
+            <span class="nivel__nome">Fácil</span>
+            <span class="nivel__descricao">Qual é a capital? O estado aparece no mapa.</span>
+          </button>
+          <button class="nivel nivel--medio" data-nivel="medio">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span></span></span>
+            <span class="nivel__nome">Médio</span>
+            <span class="nivel__descricao">Capital e estado, com opções da mesma região.</span>
+          </button>
+          <button class="nivel nivel--dificil" data-nivel="dificil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span></span>
+            <span class="nivel__nome">Difícil</span>
+            <span class="nivel__descricao">Só a sigla! O mapa mostra o estado depois.</span>
+          </button>
+        </div>
+        <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50</p>
+        <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
+      </div>
+
+      <!-- Tela de estudo: estados e capitais por região -->
+      <div class="tela-centro" id="telaEstudo" hidden>
+        <h2>Tabela para estudar</h2>
+        <p>Leia o estado e tente lembrar a capital. Depois clique para conferir.</p>
+        <ul class="legenda" id="legendaEstudo"></ul>
+        <div class="botoes-final">
+          <button class="botao botao--secundario" id="mostrarTodas">Mostrar todas as capitais</button>
+          <button class="botao botao--secundario" id="esconderTodas">Esconder todas</button>
+        </div>
+        <div class="regioes" id="regioes"></div>
+        <button class="botao" id="voltarDoEstudo">Voltar</button>
+      </div>
+
+      <!-- Tela do ranking (com abas dos níveis) -->
+      <div class="tela-centro" id="telaRanking" hidden>
+        <h2>Ranking</h2>
+        <p>Os 10 melhores deste computador.</p>
+        <div class="abas" role="tablist" aria-label="Nível do ranking">
+          <button class="aba" role="tab" data-aba="facil" aria-selected="false">Fácil</button>
+          <button class="aba" role="tab" data-aba="medio" aria-selected="false">Médio</button>
+          <button class="aba" role="tab" data-aba="dificil" aria-selected="false">Difícil</button>
+        </div>
+        <div id="tabelaRanking"></div>
+        <button class="botao" id="voltarDoRanking">Voltar</button>
+      </div>
+
+      <!-- Tela do jogo -->
+      <div class="jogo" id="telaJogo" hidden>
+        <div class="jogo__topo">
+          <p class="jogo__rodada" id="rodada">Pergunta 1 de 12</p>
+          <div class="jogo__placares" id="placares">
+            <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
+            <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+        </div>
+
+        <div class="painel">
+          <div class="painel__esquerda">
+            <p class="chamada" id="chamada">Qual é a capital?</p>
+            <h2 class="pergunta" id="pergunta"></h2>
+            <div class="opcoes" id="opcoes"></div>
+
+            <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
+            <div aria-live="polite">
+              <p class="mensagem" id="mensagem" hidden></p>
+            </div>
+            <p class="dica" id="dica" hidden></p>
+            <button class="botao" id="proxima" hidden>Próxima pergunta</button>
+          </div>
+
+          <!-- Mapa do Brasil: o estado da pergunta pisca e acende quando acerta -->
+          <div class="mapa" aria-hidden="true">
+            <div id="mapaJogo"></div>
+            <p class="contador-mapa" id="contadorMapa"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tela final -->
+      <div class="tela-centro" id="telaFinal" hidden>
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <p id="tempoFinal"></p>
+        <div class="mapa mapa--inicio" id="mapaFinal" aria-hidden="true"></div>
+
+        <!-- Treino: só os estados que errou (não vale pontos) -->
+        <p id="textoTreino"></p>
+        <button class="botao" id="comecarTreino">Treinar os que errei</button>
+
+        <!-- Entrar no ranking: só se o aluno quiser -->
+        <div class="caixa-ranking" id="caixaRanking">
+          <label for="nick">Quer entrar no ranking?</label>
+          <p class="dica-ranking">Só se quiser. Use o primeiro nome ou um apelido, sem sobrenome.</p>
+          <div class="caixa-ranking__linha" id="linhaRanking">
+            <input class="campo" id="nick" maxlength="20" autocomplete="off" placeholder="Nome ou apelido">
+            <button class="botao" id="salvarRanking">Salvar</button>
+            <button class="botao botao--secundario" id="pularRanking">Agora não</button>
+          </div>
+          <p class="mensagem" id="mensagemRanking" hidden></p>
+        </div>
+
+        <h3 id="tituloRankingFinal">Ranking</h3>
+        <div id="rankingFinal"></div>
+
+        <div class="botoes-final">
+          <button class="botao" id="denovo">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivel">Mudar de nível</button>
+        </div>
+      </div>
+
+      <!-- Fim do treino -->
+      <div class="tela-centro" id="telaTreinoFim" hidden>
+        <h2>Treino concluído!</h2>
+        <p id="textoTreinoFim"></p>
+        <div class="mapa mapa--inicio" id="mapaTreino" aria-hidden="true"></div>
+        <div class="botoes-final">
+          <button class="botao" id="denovoTreino">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivelTreino">Mudar de nível</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Ranking guardado só neste computador (igual em todos os jogos) -->
+  <script src="../../ranking-comum.js"></script>
+  <script>
+    // ===== Configuração =====
+    const TOTAL_PERGUNTAS = 12;
+    const NOMES_DOS_NIVEIS = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+
+    // Nome do jogo no ranking (cada jogo tem o seu)
+    const JOGO_ID = "bonus-capitais";
+    const NOME_DO_JOGO = "Capitais do Brasil";
+
+    // ===================================================================
+    // AS 5 REGIÕES (cada uma com uma cor no mapa)
+    // ===================================================================
+    const REGIOES = {
+      norte:       { nome: "Norte",        cor: "#8fe04f" },
+      nordeste:    { nome: "Nordeste",     cor: "#ff8a1f" },
+      centrooeste: { nome: "Centro-Oeste", cor: "#ffd23f" },
+      sudeste:     { nome: "Sudeste",      cor: "#5fa8ff" },
+      sul:         { nome: "Sul",          cor: "#c58cf2" },
+    };
+
+    // ===================================================================
+    // OS 26 ESTADOS E O DISTRITO FEDERAL
+    // de: como se fala "a capital DE ..." · col/lin: lugar do quadradinho no mapa
+    // dica: um jeito de lembrar (as que começam com "Imagine" são só para ajudar a memória)
+    // ===================================================================
+    const ESTADOS = [
+      // Norte
+      { sigla: "AC", nome: "Acre", de: "do Acre", capital: "Rio Branco", regiao: "norte", col: 0, lin: 2,
+        dica: "Imagine um rio bem branquinho atravessando o Acre: Rio Branco!" },
+      { sigla: "AM", nome: "Amazonas", de: "do Amazonas", capital: "Manaus", regiao: "norte", col: 1, lin: 1,
+        dica: "Manaus fica no meio da Floresta Amazônica, perto do Encontro das Águas dos rios Negro e Solimões." },
+      { sigla: "AP", nome: "Amapá", de: "do Amapá", capital: "Macapá", regiao: "norte", col: 3, lin: 0,
+        dica: "AmaPÁ e MacaPÁ terminam igualzinho: PÁ!" },
+      { sigla: "PA", nome: "Pará", de: "do Pará", capital: "Belém", regiao: "norte", col: 2, lin: 1,
+        dica: "Belém fica perto da foz do Rio Amazonas e é famosa pelo açaí." },
+      { sigla: "RO", nome: "Rondônia", de: "de Rondônia", capital: "Porto Velho", regiao: "norte", col: 1, lin: 2,
+        dica: "Não confunda os dois portos: Porto VELHO fica no Norte (Rondônia) e Porto ALEGRE fica no Sul." },
+      { sigla: "RR", nome: "Roraima", de: "de Roraima", capital: "Boa Vista", regiao: "norte", col: 1, lin: 0,
+        dica: "Imagine a vista lá do alto do Monte Roraima: que vista boa! Boa Vista." },
+      { sigla: "TO", nome: "Tocantins", de: "do Tocantins", capital: "Palmas", regiao: "norte", col: 2, lin: 2,
+        dica: "Palmas é a capital mais nova do Brasil: foi fundada em 1989. Bate palmas para ela!" },
+      // Nordeste
+      { sigla: "AL", nome: "Alagoas", de: "de Alagoas", capital: "Maceió", regiao: "nordeste", col: 5, lin: 3,
+        dica: "Alagoas tem muitas lagoas, e Maceió fica entre o mar e a Lagoa Mundaú." },
+      { sigla: "BA", nome: "Bahia", de: "da Bahia", capital: "Salvador", regiao: "nordeste", col: 3, lin: 3,
+        dica: "Salvador foi a primeira capital do Brasil." },
+      { sigla: "CE", nome: "Ceará", de: "do Ceará", capital: "Fortaleza", regiao: "nordeste", col: 4, lin: 1,
+        dica: "Fortaleza tem esse nome por causa de um forte construído onde hoje é a cidade." },
+      { sigla: "MA", nome: "Maranhão", de: "do Maranhão", capital: "São Luís", regiao: "nordeste", col: 3, lin: 1,
+        dica: "São Luís foi fundada por franceses, em 1612." },
+      { sigla: "PB", nome: "Paraíba", de: "da Paraíba", capital: "João Pessoa", regiao: "nordeste", col: 5, lin: 2,
+        dica: "A capital da Paraíba tem nome de gente: João Pessoa, que foi governador do estado." },
+      { sigla: "PE", nome: "Pernambuco", de: "de Pernambuco", capital: "Recife", regiao: "nordeste", col: 4, lin: 2,
+        dica: "Recife tem esse nome por causa dos recifes, as rochas que ficam no mar perto da praia." },
+      { sigla: "PI", nome: "Piauí", de: "do Piauí", capital: "Teresina", regiao: "nordeste", col: 3, lin: 2,
+        dica: "Teresina é a única capital do Nordeste que não fica no litoral." },
+      { sigla: "RN", nome: "Rio Grande do Norte", de: "do Rio Grande do Norte", capital: "Natal", regiao: "nordeste", col: 5, lin: 1,
+        dica: "Natal foi fundada num dia 25 de dezembro, dia de Natal!" },
+      { sigla: "SE", nome: "Sergipe", de: "de Sergipe", capital: "Aracaju", regiao: "nordeste", col: 4, lin: 3,
+        dica: "Imagine uma ARARA comendo CAJU: ara + caju = Aracaju!" },
+      // Centro-Oeste
+      { sigla: "DF", nome: "Distrito Federal", de: "do Distrito Federal", capital: "Brasília", regiao: "centrooeste", col: 2, lin: 4,
+        dica: "Brasília foi construída para ser a capital do Brasil e foi inaugurada em 1960. O Distrito Federal não é um estado." },
+      { sigla: "GO", nome: "Goiás", de: "de Goiás", capital: "Goiânia", regiao: "centrooeste", col: 2, lin: 3,
+        dica: "GOIás e GOIânia começam igualzinho: GOI…" },
+      { sigla: "MT", nome: "Mato Grosso", de: "de Mato Grosso", capital: "Cuiabá", regiao: "centrooeste", col: 1, lin: 3,
+        dica: "Imagine uma cuia (uma tigela) cheia de mato grosso: Cuiabá!" },
+      { sigla: "MS", nome: "Mato Grosso do Sul", de: "de Mato Grosso do Sul", capital: "Campo Grande", regiao: "centrooeste", col: 1, lin: 4,
+        dica: "Mato grosso, campo grande… tudo bem grandão! Mato Grosso do Sul → Campo Grande." },
+      // Sudeste
+      { sigla: "ES", nome: "Espírito Santo", de: "do Espírito Santo", capital: "Vitória", regiao: "sudeste", col: 4, lin: 4,
+        dica: "Vitória, a capital do Espírito Santo, fica quase toda numa ilha." },
+      { sigla: "MG", nome: "Minas Gerais", de: "de Minas Gerais", capital: "Belo Horizonte", regiao: "sudeste", col: 3, lin: 4,
+        dica: "Minas Gerais tem muitas montanhas. Imagine um belo horizonte cheio de serras!" },
+      { sigla: "RJ", nome: "Rio de Janeiro", de: "do Rio de Janeiro", capital: "Rio de Janeiro", regiao: "sudeste", col: 3, lin: 5,
+        dica: "Fácil de lembrar: o estado e a capital têm o mesmo nome, Rio de Janeiro!" },
+      { sigla: "SP", nome: "São Paulo", de: "de São Paulo", capital: "São Paulo", regiao: "sudeste", col: 2, lin: 5,
+        dica: "Fácil de lembrar: o estado e a capital têm o mesmo nome, São Paulo!" },
+      // Sul
+      { sigla: "PR", nome: "Paraná", de: "do Paraná", capital: "Curitiba", regiao: "sul", col: 1, lin: 5,
+        dica: "A araucária, também chamada de pinheiro-do-paraná, é um símbolo de Curitiba." },
+      { sigla: "RS", nome: "Rio Grande do Sul", de: "do Rio Grande do Sul", capital: "Porto Alegre", regiao: "sul", col: 0, lin: 6,
+        dica: "Imagine um gaúcho bem alegre no porto: Porto Alegre! (Porto Velho fica lá no Norte.)" },
+      { sigla: "SC", nome: "Santa Catarina", de: "de Santa Catarina", capital: "Florianópolis", regiao: "sul", col: 1, lin: 6,
+        dica: "Florianópolis fica quase toda numa ilha, a Ilha de Santa Catarina." },
+    ];
+
+    // ===== Elementos da página =====
+    const el = (id) => document.getElementById(id);
+
+    // ===== Estado do jogo (fica só na memória da página) =====
+    let nivel = "facil";     // nível escolhido na tela inicial
+    let rodada = 0;
+    let acertos = 0;
+    let errouNestaRodada = false;
+    let perguntaAtual = null;
+    let pontos = 0;
+    let tempoDaPartida = 0;  // tempo total da última partida (para o ranking)
+    let inicio = 0;          // hora em que o jogo começou
+    let inicioPergunta = 0;  // hora em que a pergunta apareceu
+    let cronometro = null;   // o relógio que atualiza a tela
+    let partida = [];        // as 12 perguntas sorteadas desta partida
+    let conquistados = {};   // sigla -> "primeira" ou "depois" (estados que acendem no mapa)
+    let errados = [];        // estados que o jogador errou (para o treino)
+    let emTreino = false;    // treino: só os que errou, sem pontos
+    let filaTreino = [];
+    let revisados = 0;
+
+    // Embaralha uma lista
+    function embaralhar(lista) {
+      return lista
+        .map((item) => [Math.random(), item])
+        .sort((a, b) => a[0] - b[0])
+        .map((par) => par[1]);
+    }
+
+    // ===================================================================
+    // MAPA DO BRASIL EM QUADRADINHOS
+    // Cada estado é um quadradinho, mais ou menos no lugar onde fica.
+    // ===================================================================
+    const LADO = 40, VAO = 4;
+
+    // opcoes: alvo (sigla que pisca), conquistados, acendeu (sigla que acabou de acertar),
+    // treme (sigla que errou), escondeAlvo (Difícil: não mostra o estado antes),
+    // chegada (tela inicial: estados chegam um por um), cores (pinta tudo com a cor da região)
+    function desenharMapa(op = {}) {
+      const conq = op.conquistados || {};
+      let quadros = "";
+      ESTADOS.forEach((e, i) => {
+        const x = e.col * (LADO + VAO), y = e.lin * (LADO + VAO);
+        const cor = REGIOES[e.regiao].cor;
+        const ganhou = conq[e.sigla];
+        const ehAlvo = op.alvo === e.sigla && !op.escondeAlvo;
+        let fundo = "#dfe6ef", opac = 1, texto = "#5b6b82", borda = "#b9cdea", grossura = 2;
+        if (op.cores || ganhou) { fundo = cor; texto = "#0c2a55"; borda = "#0c2a55"; }
+        if (ganhou === "depois") opac = 0.6;
+        if (ehAlvo) { fundo = "#ffffff"; texto = "#0c2a55"; borda = "#d62828"; grossura = 4; }
+        const classes = [
+          ehAlvo ? "alvo" : "",
+          op.acendeu === e.sigla ? "acendeu" : "",
+          op.treme === e.sigla ? "treme" : "",
+          op.chegada ? "chega" : "",
+        ].join(" ").trim();
+        const atraso = op.chegada ? ` style="animation-delay: ${(i * 0.05).toFixed(2)}s"` : "";
+        quadros += `<g class="${classes}"${atraso}>
+          <rect x="${x}" y="${y}" width="${LADO}" height="${LADO}" rx="6" fill="${fundo}" fill-opacity="${opac}" stroke="${borda}" stroke-width="${grossura}"/>
+          <text class="sigla" x="${x + LADO / 2}" y="${y + LADO / 2 + 5}" text-anchor="middle" fill="${texto}">${e.sigla}</text>
+        </g>`;
+      });
+      // Estrelinhas saindo do estado que acabou de acender
+      if (op.acendeu) {
+        const e = ESTADOS.find((s) => s.sigla === op.acendeu);
+        const cx = e.col * (LADO + VAO) + LADO / 2, cy = e.lin * (LADO + VAO) + LADO / 2;
+        [[-34, -26], [0, -40], [34, -26], [-38, 10], [38, 10], [-20, 34], [20, 34]].forEach(([dx, dy], i) => {
+          quadros += `<circle class="faisca" style="--dx: ${dx}px; --dy: ${dy}px" cx="${cx}" cy="${cy}" r="4" fill="${i % 2 ? "#ffd23f" : REGIOES[e.regiao].cor}" stroke="#0c2a55" stroke-width="1"/>`;
+        });
+      }
+      const largura = 6 * (LADO + VAO), altura = 7 * (LADO + VAO);
+      return `<svg viewBox="-24 -24 ${largura + 48} ${altura + 48}" style="overflow: visible">${quadros}</svg>`;
+    }
+
+    function desenharLegenda() {
+      return Object.values(REGIOES).map((r) =>
+        `<li><span style="background: ${r.cor}"></span>${r.nome}</li>`).join("");
+    }
+
+    // ===================================================================
+    // PERGUNTAS (montadas a partir da lista de estados)
+    // ===================================================================
+
+    // Sorteia 3 opções erradas. Médio e Difícil preferem estados da mesma região (mais parecidos).
+    function sortearErradas(estado, campo, mesmaRegiao) {
+      const certa = estado[campo];
+      let candidatos = ESTADOS.filter((e) => e !== estado && e[campo] !== certa);
+      // Pergunta de "qual estado": o Distrito Federal não é estado, então não entra como opção errada
+      if (campo === "nome") candidatos = candidatos.filter((e) => e.sigla !== "DF");
+      const daRegiao = embaralhar(candidatos.filter((e) => e.regiao === estado.regiao));
+      const outras = embaralhar(candidatos.filter((e) => e.regiao !== estado.regiao));
+      const ordem = mesmaRegiao ? [...daRegiao, ...outras] : outras;
+      return ordem.slice(0, 3).map((e) => e[campo]);
+    }
+
+    // Monta uma pergunta sobre um estado, de acordo com o nível
+    function montarPergunta(estado, nivelDaPergunta) {
+      const ehDF = estado.sigla === "DF";
+      // Fácil: sempre "qual é a capital?". Médio e Difícil: metade das vezes ao contrário.
+      const aoContrario = nivelDaPergunta !== "facil" && Math.random() < 0.5;
+      const mesmaRegiao = nivelDaPergunta !== "facil";
+      const porSigla = nivelDaPergunta === "dificil";
+      if (!aoContrario) {
+        let texto;
+        if (ehDF) texto = porSigla ? "Qual cidade fica no DF e é a capital do Brasil?" : "Qual cidade fica no Distrito Federal e é a capital do Brasil?";
+        else texto = porSigla ? `Qual é a capital do estado com a sigla ${estado.sigla}?` : `Qual é a capital ${estado.de}?`;
+        return { estado, chamada: "Qual é a capital?", texto, certa: estado.capital, erradas: sortearErradas(estado, "capital", mesmaRegiao) };
+      }
+      const texto = ehDF
+        ? `${estado.capital}, a capital do Brasil, fica em qual unidade da federação?`
+        : `${estado.capital} é a capital de qual estado?`;
+      return { estado, chamada: "Qual é o estado?", texto, certa: estado.nome, erradas: sortearErradas(estado, "nome", mesmaRegiao) };
+    }
+
+    // ===== Pontuação (igual em todos os jogos do Fliperama) =====
+    // Acerto de primeira: 100 pontos. Acerto depois de errar: 50 pontos.
+    // Bônus de rapidez: até +50, perdendo 1 ponto a cada segundo de demora.
+    const PONTOS_ACERTO_PRIMEIRA = 100;
+    const PONTOS_ACERTO_DEPOIS = 50;
+    const BONUS_MAXIMO = 50;
+    const BONUS_PERDE_POR_SEGUNDO = 1;
+
+    function calcularPontos(acertouDePrimeira, segundosNaPergunta) {
+      const base = acertouDePrimeira ? PONTOS_ACERTO_PRIMEIRA : PONTOS_ACERTO_DEPOIS;
+      const bonus = Math.max(0, BONUS_MAXIMO - BONUS_PERDE_POR_SEGUNDO * segundosNaPergunta);
+      return { base, bonus, total: base + bonus };
+    }
+
+    // Mensagem de acerto com os pontos ganhos
+    function mensagemDePontos(acertouDePrimeira, ganho) {
+      const inicio = acertouDePrimeira ? "Acertou! Na primeira!" : "Acertou! Depois de uma tentativa.";
+      const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
+      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Cronômetro =====
+
+    function tempoPassado() {
+      return Math.floor((Date.now() - inicio) / 1000);
+    }
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      return min + ":" + String(seg).padStart(2, "0");
+    }
+
+    function ligarCronometro() {
+      inicio = Date.now();
+      el("relogio").textContent = "0:00";
+      cronometro = setInterval(() => {
+        el("relogio").textContent = formatarTempo(tempoPassado());
+      }, 1000);
+    }
+
+    function desligarCronometro() {
+      clearInterval(cronometro);
+      return tempoPassado();
+    }
+
+    // ===== Rodadas =====
+    function atualizarMapa(extra = {}) {
+      el("mapaJogo").innerHTML = desenharMapa({
+        alvo: perguntaAtual && perguntaAtual.estado.sigla,
+        conquistados,
+        escondeAlvo: nivel === "dificil" && !extra.revelar,
+        ...extra,
+      });
+      const n = Object.keys(conquistados).length;
+      el("contadorMapa").textContent = emTreino ? "Treino: o mapa acende a cada acerto" : `Estados acesos: ${n} de ${TOTAL_PERGUNTAS}`;
+    }
+
+    function novaRodada() {
+      errouNestaRodada = false;
+      inicioPergunta = Date.now();
+      if (emTreino) {
+        perguntaAtual = montarPergunta(filaTreino[0], nivel);
+        el("rodada").textContent = `Treino (não vale pontos) · Faltam ${filaTreino.length}`;
+      } else {
+        rodada++;
+        perguntaAtual = montarPergunta(partida[rodada - 1], nivel);
+        el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      }
+
+      el("chamada").textContent = perguntaAtual.chamada;
+      el("pergunta").textContent = perguntaAtual.texto;
+      el("mensagem").hidden = true;
+      el("dica").hidden = true;
+      el("proxima").hidden = true;
+      atualizarMapa();
+
+      // Cria os botões de resposta, em ordem misturada
+      const opcoes = el("opcoes");
+      opcoes.innerHTML = "";
+      embaralhar([perguntaAtual.certa, ...perguntaAtual.erradas]).forEach((texto) => {
+        const botao = document.createElement("button");
+        botao.className = "botao opcao";
+        botao.textContent = texto;
+        botao.addEventListener("click", () => responder(botao, texto));
+        opcoes.appendChild(botao);
+      });
+    }
+
+    function mostrarDica() {
+      const e = perguntaAtual.estado;
+      const resumo = e.sigla === "DF"
+        ? `Distrito Federal (DF) → Brasília.`
+        : `${e.nome} (${e.sigla}) → ${e.capital}.`;
+      el("dica").innerHTML = `<strong>${resumo}</strong> Dica para lembrar: ${e.dica}`;
+      el("dica").hidden = false;
+    }
+
+    function responder(botao, texto) {
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+      const sigla = perguntaAtual.estado.sigla;
+
+      if (texto === perguntaAtual.certa) {
+        // Acertou!
+        const dePrimeira = !errouNestaRodada;
+        botao.classList.add("opcao--certa");
+        mensagem.className = "mensagem mensagem--acerto";
+        if (emTreino) {
+          // No treino: se acertou de primeira, sai da fila; se não, volta para o fim
+          const estado = filaTreino.shift();
+          if (!dePrimeira) filaTreino.push(estado);
+          else revisados++;
+          mensagem.textContent = dePrimeira ? "Acertou! Esse você já decorou." : "Acertou! Ele volta no fim do treino para fixar.";
+        } else {
+          if (dePrimeira) acertos++;
+          else if (!errados.includes(perguntaAtual.estado)) errados.push(perguntaAtual.estado);
+          const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
+          const ganho = calcularPontos(dePrimeira, segundos);
+          pontos += ganho.total;
+          el("placar").textContent = pontos;
+          mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
+        }
+        conquistados[sigla] = dePrimeira ? "primeira" : "depois";
+        atualizarMapa({ acendeu: sigla, revelar: true, alvo: null });
+        mostrarDica();
+
+        // Trava as opções e mostra o botão de seguir
+        el("opcoes").querySelectorAll("button").forEach((b) => (b.disabled = true));
+        const proxima = el("proxima");
+        const acabou = emTreino ? filaTreino.length === 0 : rodada >= TOTAL_PERGUNTAS;
+        proxima.textContent = acabou ? (emTreino ? "Terminar o treino" : "Ver resultado") : "Próxima pergunta";
+        proxima.hidden = false;
+        proxima.focus();
+      } else {
+        // Errou: marca e deixa tentar de novo
+        errouNestaRodada = true;
+        botao.classList.add("opcao--errada");
+        botao.disabled = true;
+        mensagem.className = "mensagem mensagem--erro";
+        mensagem.textContent = `Ops! "${texto}" não é a resposta. Tente de novo.`;
+        atualizarMapa({ treme: sigla });
+      }
+    }
+
+    function mostrarFinal() {
+      const segundos = desligarCronometro();
+      el("telaJogo").hidden = true;
+      el("telaFinal").hidden = false;
+      el("tituloFinal").textContent =
+        acertos >= 10 ? "Você conhece o Brasil!" : acertos >= 6 ? "Mandou bem!" : "Bora estudar e jogar de novo!";
+      el("textoFinal").innerHTML =
+        `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} de primeira.`;
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      el("tempoFinal").textContent =
+        "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      el("mapaFinal").innerHTML = desenharMapa({ conquistados, chegada: true });
+
+      // Treino com os que errou
+      if (errados.length) {
+        el("textoTreino").innerHTML = `Para decorar de vez, treine os que errou: <strong>${errados.map((e) => e.nome).join(", ")}</strong>.`;
+        el("comecarTreino").hidden = false;
+      } else {
+        el("textoTreino").textContent = "Você não errou nenhum. Que memória!";
+        el("comecarTreino").hidden = true;
+      }
+
+      // Ranking: mostra a caixa para salvar e o ranking deste nível
+      tempoDaPartida = segundos;
+      el("nick").value = "";
+      el("linhaRanking").hidden = false;
+      el("caixaRanking").hidden = false;
+      el("mensagemRanking").hidden = true;
+      el("tituloRankingFinal").textContent = `Ranking · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel);
+    }
+
+    // ===== Treino (não vale pontos e não entra no ranking) =====
+    function comecarTreino() {
+      emTreino = true;
+      filaTreino = embaralhar(errados);
+      revisados = 0;
+      conquistados = {};
+      el("placares").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaJogo").hidden = false;
+      novaRodada();
+    }
+
+    function terminarTreino() {
+      emTreino = false;
+      el("placares").hidden = false;
+      el("telaJogo").hidden = true;
+      el("telaTreinoFim").hidden = false;
+      el("textoTreinoFim").textContent = `Você revisou ${revisados} ${revisados === 1 ? "estado" : "estados"} até acertar de primeira. Agora jogue de novo para ver se ficou na memória!`;
+      el("mapaTreino").innerHTML = desenharMapa({ conquistados, chegada: true });
+    }
+
+    // ===== Tela de estudo =====
+    function montarEstudo() {
+      el("legendaEstudo").innerHTML = desenharLegenda();
+      el("regioes").innerHTML = Object.entries(REGIOES).map(([id, r]) => `
+        <div class="regiao" style="--cor-regiao: ${r.cor}">
+          <h3>${r.nome}</h3>
+          ${ESTADOS.filter((e) => e.regiao === id).map((e) => `
+            <details>
+              <summary>${e.nome} (${e.sigla})</summary>
+              <p>Capital: <strong>${e.capital}</strong><small>${e.dica}</small></p>
+            </details>`).join("")}
+        </div>`).join("");
+    }
+
+    // ===== Ranking =====
+
+    function salvarNoRanking() {
+      const msg = el("mensagemRanking");
+      const conferido = Ranking.validarNick(el("nick").value);
+      msg.hidden = false;
+      if (!conferido.ok) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = conferido.erro;
+        return;
+      }
+      const nick = conferido.nick;
+      const r = Ranking.salvar({
+        jogo: JOGO_ID, nomeDoJogo: NOME_DO_JOGO, nivel, nick, pontos, tempo: tempoDaPartida,
+      });
+      if (!r.gravou) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = "Não deu para salvar neste navegador.";
+        return;
+      }
+      msg.className = "mensagem mensagem--acerto";
+      if (r.recorde && r.anterior) msg.textContent = `Novo recorde, ${nick}! Antes eram ${r.anterior.pontos} pontos.`;
+      else if (r.recorde) msg.textContent = `Pronto, ${nick}! Você entrou no ranking.`;
+      else msg.textContent = `Boa, ${nick}! Seu recorde continua ${r.atual.pontos} pontos.`;
+      el("linhaRanking").hidden = true; // salva só uma vez por partida
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel, nick);
+    }
+
+    // Abre a tela do ranking na aba do nível escolhido
+    function abrirRanking(nivelDaAba) {
+      document.querySelectorAll(".aba").forEach((aba) => {
+        aba.setAttribute("aria-selected", aba.dataset.aba === nivelDaAba ? "true" : "false");
+      });
+      Ranking.desenharTabela(el("tabelaRanking"), JOGO_ID, nivelDaAba);
+    }
+
+    el("salvarRanking").addEventListener("click", salvarNoRanking);
+    el("nick").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") salvarNoRanking();
+    });
+    el("pularRanking").addEventListener("click", () => {
+      el("caixaRanking").hidden = true;
+    });
+    el("verRanking").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaRanking").hidden = false;
+      abrirRanking(nivel);
+    });
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => abrirRanking(aba.dataset.aba));
+    });
+    el("voltarDoRanking").addEventListener("click", () => {
+      el("telaRanking").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    function comecar() {
+      // Sorteia 12 estados diferentes (nenhum se repete na partida)
+      partida = embaralhar(ESTADOS).slice(0, TOTAL_PERGUNTAS);
+      emTreino = false;
+      rodada = 0;
+      acertos = 0;
+      pontos = 0;
+      conquistados = {};
+      errados = [];
+      el("placar").textContent = "0";
+      el("placares").hidden = false;
+      el("telaInicio").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaTreinoFim").hidden = true;
+      el("telaJogo").hidden = false;
+      ligarCronometro();
+      novaRodada();
+    }
+
+    // Botões de nível: guardam o nível escolhido e começam o jogo
+    document.querySelectorAll(".nivel").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        nivel = botao.dataset.nivel;
+        comecar();
+      });
+    });
+
+    el("proxima").addEventListener("click", () => {
+      if (emTreino) {
+        if (filaTreino.length) novaRodada();
+        else terminarTreino();
+      } else if (rodada < TOTAL_PERGUNTAS) novaRodada();
+      else mostrarFinal();
+    });
+    el("comecarTreino").addEventListener("click", comecarTreino);
+
+    function voltarAoInicio() {
+      el("telaFinal").hidden = true;
+      el("telaTreinoFim").hidden = true;
+      el("telaInicio").hidden = false;
+      el("mapaInicio").innerHTML = desenharMapa({ cores: true, chegada: true });
+    }
+    el("denovo").addEventListener("click", comecar);
+    el("denovoTreino").addEventListener("click", comecar);
+    el("mudarNivel").addEventListener("click", voltarAoInicio);
+    el("mudarNivelTreino").addEventListener("click", voltarAoInicio);
+
+    // Tabela para estudar
+    el("abrirEstudo").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaEstudo").hidden = false;
+    });
+    el("voltarDoEstudo").addEventListener("click", () => {
+      el("telaEstudo").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+    el("mostrarTodas").addEventListener("click", () => {
+      document.querySelectorAll("#regioes details").forEach((d) => (d.open = true));
+    });
+    el("esconderTodas").addEventListener("click", () => {
+      document.querySelectorAll("#regioes details").forEach((d) => (d.open = false));
+    });
+
+    // Monta o mapa da tela inicial (os estados chegam um por um) e a tabela de estudo
+    el("mapaInicio").innerHTML = desenharMapa({ cores: true, chegada: true });
+    montarEstudo();
+  </script>
+</body>
+</html>
