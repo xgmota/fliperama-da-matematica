@@ -5,98 +5,910 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Pede aos sites de busca (Google etc.) para não listar esta página -->
   <meta name="robots" content="noindex, nofollow">
-  <title>Grupo 8 · Fliperama do Saber</title>
-  <!-- Visual comum a todos os jogos (cores, cabeçalho e botões) -->
+  <!-- Conteúdo e área (aparecem no cartão da página inicial) -->
+  <meta name="conteudo" content="países do mundo">
+  <meta name="area" content="Geografia">
+  <title>Geo-Game · Fliperama do Saber</title>
+  <!-- Visual comum a todos os jogos (cores, cabeçalho, botões e níveis) -->
   <link rel="stylesheet" href="../../estilo-comum.css">
   <style>
     /* ===== Estilo só deste jogo (Grupo 8) ===== */
 
-    .em-construcao {
+    .jogo {
+      display: grid;
+      grid-template-columns: minmax(0, 46rem);
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .jogo__topo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .jogo__rodada {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .jogo__placares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* "Que país é este?" em cima da descrição */
+    .chamada {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .pergunta {
+      margin: 0;
+      font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+    }
+
+    /* ----- Os 15 segundos de cada pergunta (pedido do Grupo 8) ----- */
+    .contagem {
       display: grid;
       grid-template-columns: 1fr auto;
+      gap: 0.75rem;
       align-items: center;
-      gap: 2rem;
     }
 
-    .em-construcao__texto {
-      display: grid;
-      gap: 1rem;
-      max-width: 36rem;
+    .contagem__trilho {
+      height: 1rem;
+      border-radius: 999px;
+      background: var(--linha-piso-claro);
+      overflow: hidden;
     }
 
-    .em-construcao h2 {
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
+    .contagem__barra {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--acerto-linha);
+      transition: width 0.1s linear;
+    }
+
+    .contagem__barra.pouco {
+      background: var(--erro-linha);
+    }
+
+    .contagem__numero {
+      min-width: 4.5rem;
+      margin: 0;
       font-weight: 900;
-      letter-spacing: -0.02em;
+      font-size: 1.2rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
-    .em-construcao p {
+    /* As 4 respostas (nomes de países) */
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .opcao {
+      min-height: 4rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.3rem;
+      line-height: 1.3;
+      background: var(--branco);
+      color: var(--texto-escuro);
+      box-shadow: inset 0 0 0 3px var(--azul-quadra), 0 4px 10px rgb(0 0 0 / 0.12);
+    }
+
+    .opcao:hover {
+      background: var(--amarelo);
+    }
+
+    /* Resposta certa e resposta errada (com palavras na mensagem também) */
+    .opcao--certa,
+    .opcao--certa:hover,
+    .opcao--certa:disabled {
+      background: var(--acerto-fundo);
+      box-shadow: inset 0 0 0 4px var(--acerto-linha);
+      color: var(--acerto-texto);
+      opacity: 1;
+    }
+
+    .opcao--errada,
+    .opcao--errada:hover,
+    .opcao--errada:disabled {
+      background: var(--erro-fundo);
+      box-shadow: inset 0 0 0 4px var(--erro-linha);
+      color: var(--erro-texto);
+      text-decoration: line-through;
+      opacity: 1;
+    }
+
+    .mensagem {
+      margin: 0;
+    }
+
+    .explicacao {
       margin: 0;
       font-size: 1.15rem;
+      line-height: 1.6;
     }
 
-    .em-construcao .botao {
+    .jogo #proxima {
       justify-self: start;
     }
 
-    /* Número do grupo pintado no chão */
-    .em-construcao .numero {
-      --cor-linha: var(--azul-garrafao);
-      height: clamp(7rem, 22vw, 13rem);
+    /* ----- Globo da tela inicial: as linhas giram como a Terra ----- */
+    .globo {
+      width: min(100%, 13rem);
     }
 
-    /* Faixa listrada de "obra" pintada na quadra */
-    .faixa-obra {
-      height: 1.5rem;
-      margin: 0 0 2rem;
-      border-radius: 4px;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--amarelo) 0 22px,
-        var(--azul-noite) 22px 44px
-      );
+    .globo svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .globo .meridianos {
+      animation: girar-globo 6s linear infinite;
+    }
+
+    @keyframes girar-globo {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-60px); }
+    }
+
+    /* ----- Carimbo no passaporte quando acerta ----- */
+    .cena {
+      justify-self: center;
+      width: min(100%, 22rem);
+    }
+
+    .cena:empty {
+      display: none;
+    }
+
+    .cena svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* O carimbo desce girando e "bate" na página */
+    .cena .carimbo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: carimbar 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    @keyframes carimbar {
+      0%   { transform: scale(2.2) rotate(-30deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+
+    /* O aviãozinho passa voando depois do carimbo */
+    .cena .aviao {
+      animation: voar 1s ease-in-out 0.35s both;
+    }
+
+    @keyframes voar {
+      from { transform: translate(-60px, 20px); opacity: 0; }
+      30%  { opacity: 1; }
+      to   { transform: translate(300px, -30px); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .globo .meridianos,
+      .cena * {
+        animation: none !important;
+      }
+    }
+
+    /* Tela inicial e tela final */
+    .tela-centro {
+      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* não deixa passar da largura da tela */
+      gap: 1rem;
+      justify-items: center;
+      padding-block: 2rem;
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    .tela-centro h2 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900;
+    }
+
+    .tela-centro p {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tela-centro h3 {
+      margin-top: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .tela-centro .dica-ranking {
+      font-size: 1rem;
+    }
+
+    .tela-centro .regras {
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .botoes-final {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     @media (max-width: 40rem) {
-      .em-construcao {
+      .opcoes {
         grid-template-columns: 1fr;
-      }
-      .em-construcao .numero {
-        order: -1;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Desenho dos algarismos (usados nos números de camisa) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="d0" viewBox="0 0 60 100"><path d="M8 8 H52 V92 H8 Z"/></symbol>
-    <symbol id="d8" viewBox="0 0 60 100"><path d="M8 8 H52 V92 H8 Z M8 50 H52"/></symbol>
-  </svg>
 
   <!-- Cabeçalho igual em todos os jogos -->
   <header class="cabecalho">
     <div class="cabecalho__dentro">
       <a class="botao botao--voltar" href="../../index.html">← Voltar ao início</a>
-      <h1 class="cabecalho__titulo">Jogo em construção</h1>
+      <h1 class="cabecalho__titulo">Geo-Game</h1>
       <p class="cabecalho__grupo">Feito pelo <strong>Grupo 8</strong></p>
     </div>
   </header>
 
   <main class="pagina-jogo">
-    <!-- Área do jogo: quando o grupo mandar o primeiro pedido, o jogo entra aqui -->
-    <section class="area-jogo" aria-labelledby="aviso">
-      <div class="faixa-obra" aria-hidden="true"></div>
-      <div class="em-construcao">
-        <div class="em-construcao__texto">
-          <h2 id="aviso">Este jogo ainda está em construção</h2>
-          <p>O Grupo 8 está treinando as jogadas. Logo, logo o jogo aparece aqui!</p>
-          <p>Enquanto isso, que tal jogar o jogo de outro grupo?</p>
-          <a class="botao" href="../../index.html">Ver os outros jogos</a>
+    <section class="area-jogo">
+
+      <!-- Tela inicial: escolha do nível -->
+      <div class="tela-centro" id="telaInicio">
+        <div class="globo" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <clipPath id="globoRecorte"><circle cx="60" cy="60" r="50"/></clipPath>
+              <radialGradient id="globoMar" cx="38%" cy="32%">
+                <stop offset="0%" stop-color="#5fa8ff"/>
+                <stop offset="100%" stop-color="#143d78"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="50" fill="url(#globoMar)"/>
+            <g clip-path="url(#globoRecorte)">
+              <!-- Continentes simples e linhas que giram -->
+              <g class="meridianos">
+                <path d="M20 40 q10 -10 22 -4 q6 8 -2 16 q-10 4 -12 14 q-8 -6 -8 -26 Z" fill="#8fe04f"/>
+                <path d="M58 30 q14 -6 22 4 q-4 10 4 18 q-6 14 -16 12 q-4 -12 -12 -14 q-4 -12 2 -20 Z" fill="#8fe04f"/>
+                <path d="M50 74 q8 -4 12 6 q-2 12 -8 18 q-6 -10 -4 -24 Z" fill="#8fe04f"/>
+                <path d="M80 40 q10 -10 22 -4 q6 8 -2 16 q-10 4 -12 14 q-8 -6 -8 -26 Z" fill="#8fe04f"/>
+                <path d="M118 30 q14 -6 22 4 q-4 10 4 18 q-6 14 -16 12 q-4 -12 -12 -14 q-4 -12 2 -20 Z" fill="#8fe04f"/>
+                <path d="M110 74 q8 -4 12 6 q-2 12 -8 18 q-6 -10 -4 -24 Z" fill="#8fe04f"/>
+                <g fill="none" stroke="#ffffff" stroke-width="1" opacity="0.45">
+                  <ellipse cx="60" cy="60" rx="18" ry="50"/>
+                  <ellipse cx="120" cy="60" rx="18" ry="50"/>
+                  <line x1="30" y1="10" x2="30" y2="110"/>
+                  <line x1="90" y1="10" x2="90" y2="110"/>
+                </g>
+              </g>
+              <!-- Linhas paradas (paralelos e Equador) -->
+              <g fill="none" stroke="#ffffff" stroke-width="1" opacity="0.45">
+                <line x1="10" y1="60" x2="110" y2="60" stroke-width="1.6"/>
+                <path d="M16 38 Q60 30 104 38 M16 82 Q60 90 104 82"/>
+              </g>
+            </g>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff" stroke-width="3"/>
+          </svg>
         </div>
-        <svg class="numero" viewBox="0 0 136 100" role="img" aria-label="Grupo 8"><use href="#d0" x="0" width="60" height="100"/><use href="#d8" x="76" width="60" height="100"/></svg>
+        <h2>Que país é este?</h2>
+        <p>Leia a pista e descubra o país. São <strong>15 perguntas</strong> e você tem <strong>15 segundos</strong> para cada uma!</p>
+        <div class="niveis">
+          <button class="nivel nivel--facil" data-nivel="facil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span></span><span></span></span>
+            <span class="nivel__nome">Fácil</span>
+            <span class="nivel__descricao">Países bem conhecidos, com pistas fáceis.</span>
+          </button>
+          <button class="nivel nivel--medio" data-nivel="medio">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span></span></span>
+            <span class="nivel__nome">Médio</span>
+            <span class="nivel__descricao">Países de todos os continentes e pistas de capitais.</span>
+          </button>
+          <button class="nivel nivel--dificil" data-nivel="dificil">
+            <span class="nivel__barras" aria-hidden="true"><span class="cheia"></span><span class="cheia"></span><span class="cheia"></span></span>
+            <span class="nivel__nome">Difícil</span>
+            <span class="nivel__descricao">Países menos famosos e opções parecidas.</span>
+          </button>
+        </div>
+        <p class="regras">Acerto de primeira: 100 pontos · Depois de errar: 50 · Rapidez: até +50 · Tempo esgotado: 0</p>
+        <button class="botao botao--secundario" id="verRanking">Ver ranking</button>
       </div>
+
+      <!-- Tela do ranking (com abas dos níveis) -->
+      <div class="tela-centro" id="telaRanking" hidden>
+        <h2>Ranking</h2>
+        <p>Os 10 melhores deste computador.</p>
+        <div class="abas" role="tablist" aria-label="Nível do ranking">
+          <button class="aba" role="tab" data-aba="facil" aria-selected="false">Fácil</button>
+          <button class="aba" role="tab" data-aba="medio" aria-selected="false">Médio</button>
+          <button class="aba" role="tab" data-aba="dificil" aria-selected="false">Difícil</button>
+        </div>
+        <div id="tabelaRanking"></div>
+        <button class="botao" id="voltarDoRanking">Voltar</button>
+      </div>
+
+      <!-- Tela do jogo -->
+      <div class="jogo" id="telaJogo" hidden>
+        <div class="jogo__topo">
+          <p class="jogo__rodada" id="rodada">Pergunta 1 de 15</p>
+          <div class="jogo__placares">
+            <div class="placar">Pontos <span class="placar__valor" id="placar">0</span></div>
+            <div class="placar">Tempo <span class="placar__valor" id="relogio">0:00</span></div>
+          </div>
+        </div>
+
+        <!-- Os 15 segundos da pergunta -->
+        <div class="contagem">
+          <div class="contagem__trilho" aria-hidden="true"><div class="contagem__barra" id="barraTempo"></div></div>
+          <p class="contagem__numero" id="segundosRestantes">15 s</p>
+        </div>
+
+        <p class="chamada">Que país é este?</p>
+        <h2 class="pergunta" id="pergunta"></h2>
+        <div class="opcoes" id="opcoes"></div>
+
+        <!-- O carimbo do passaporte aparece aqui quando o jogador acerta -->
+        <div class="cena" id="cena" aria-hidden="true"></div>
+
+        <!-- Mensagem de acerto ou erro (o leitor de tela também lê) -->
+        <div aria-live="polite">
+          <p class="mensagem" id="mensagem" hidden></p>
+        </div>
+        <p class="explicacao" id="explicacao" hidden></p>
+        <button class="botao" id="proxima" hidden>Próxima pergunta</button>
+      </div>
+
+      <!-- Tela final -->
+      <div class="tela-centro" id="telaFinal" hidden>
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <p id="tempoFinal"></p>
+
+        <!-- Entrar no ranking: só se o aluno quiser -->
+        <div class="caixa-ranking" id="caixaRanking">
+          <label for="nick">Quer entrar no ranking?</label>
+          <p class="dica-ranking">Só se quiser. Use o primeiro nome ou um apelido, sem sobrenome.</p>
+          <div class="caixa-ranking__linha" id="linhaRanking">
+            <input class="campo" id="nick" maxlength="20" autocomplete="off" placeholder="Nome ou apelido">
+            <button class="botao" id="salvarRanking">Salvar</button>
+            <button class="botao botao--secundario" id="pularRanking">Agora não</button>
+          </div>
+          <p class="mensagem" id="mensagemRanking" hidden></p>
+        </div>
+
+        <h3 id="tituloRankingFinal">Ranking</h3>
+        <div id="rankingFinal"></div>
+        <div class="botoes-final">
+          <button class="botao" id="denovo">Jogar de novo</button>
+          <button class="botao botao--secundario" id="mudarNivel">Mudar de nível</button>
+        </div>
+      </div>
+
     </section>
   </main>
+
+  <!-- Ranking guardado só neste computador (igual em todos os jogos) -->
+  <script src="../../ranking-comum.js"></script>
+  <script>
+    // ===== Configuração =====
+    const TOTAL_PERGUNTAS = 15;          // pedido do Grupo 8: 15 perguntas
+    const SEGUNDOS_POR_PERGUNTA = 15;    // pedido do Grupo 8: 15 segundos para responder
+    const NOMES_DOS_NIVEIS = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+
+    // Nome do jogo no ranking (cada jogo tem o seu)
+    const JOGO_ID = "grupo-08";
+    const NOME_DO_JOGO = "Geo-Game";
+
+    // ===================================================================
+    // BANCO DE PERGUNTAS
+    // Cada pergunta: a descrição do país, o país certo, 3 países errados
+    // e uma curiosidade. Cada nível tem 17 países; a partida sorteia 15.
+    // ===================================================================
+    const PERGUNTAS = {
+      facil: [
+        { texto: "É o maior país da América do Sul, tem a Floresta Amazônica e a língua oficial é o português.",
+          certa: "Brasil", erradas: ["Argentina", "Portugal", "México"],
+          explicacao: "É o Brasil! Ele é o 5º maior país do mundo em área." },
+        { texto: "Fica na Ásia, é formado por ilhas, a capital é Tóquio e lá fica o Monte Fuji.",
+          certa: "Japão", erradas: ["China", "Coreia do Sul", "Índia"],
+          explicacao: "É o Japão! Ele tem milhares de ilhas, mas quase todo mundo mora nas 4 maiores." },
+        { texto: "Fica no norte da África, é cortado pelo rio Nilo e tem as famosas pirâmides de Gizé.",
+          certa: "Egito", erradas: ["Marrocos", "Nigéria", "México"],
+          explicacao: "É o Egito! As pirâmides de Gizé têm mais de 4 mil anos." },
+        { texto: "A capital é Paris, onde fica a Torre Eiffel.",
+          certa: "França", erradas: ["Itália", "Espanha", "Alemanha"],
+          explicacao: "É a França! A Torre Eiffel foi inaugurada em 1889." },
+        { texto: "No mapa, tem o formato de uma bota. A capital é Roma, onde fica o Coliseu.",
+          certa: "Itália", erradas: ["Grécia", "França", "Portugal"],
+          explicacao: "É a Itália! Dentro da cidade de Roma fica o Vaticano, o menor país do mundo." },
+        { texto: "A bandeira tem 50 estrelas e 13 listras, e a capital é Washington.",
+          certa: "Estados Unidos", erradas: ["Canadá", "Reino Unido", "Austrália"],
+          explicacao: "São os Estados Unidos! Cada estrela da bandeira representa um dos 50 estados." },
+        { texto: "Ocupa quase todo um continente, e é lá que vivem os cangurus e os coalas.",
+          certa: "Austrália", erradas: ["Nova Zelândia", "África do Sul", "Indonésia"],
+          explicacao: "É a Austrália! A capital é Camberra, e não Sydney, como muita gente pensa." },
+        { texto: "É o país da Grande Muralha, e a capital é Pequim.",
+          certa: "China", erradas: ["Japão", "Rússia", "Índia"],
+          explicacao: "É a China! A Grande Muralha tem milhares de quilômetros." },
+        { texto: "É vizinho do Brasil, a capital é Buenos Aires e é famoso pelo tango.",
+          certa: "Argentina", erradas: ["Uruguai", "Chile", "Paraguai"],
+          explicacao: "É a Argentina! O tango nasceu nas cidades de Buenos Aires e Montevidéu." },
+        { texto: "Fica na Europa, fala português como o Brasil e a capital é Lisboa.",
+          certa: "Portugal", erradas: ["Espanha", "Angola", "Itália"],
+          explicacao: "É Portugal! O Brasil foi colônia de Portugal até 1822." },
+        { texto: "Fica logo abaixo dos Estados Unidos e é famoso pelos tacos e pelas pirâmides dos maias e dos astecas.",
+          certa: "México", erradas: ["Peru", "Espanha", "Cuba"],
+          explicacao: "É o México! A capital é a Cidade do México." },
+        { texto: "É um dos países com mais habitantes do mundo, e lá fica o palácio Taj Mahal.",
+          certa: "Índia", erradas: ["China", "Paquistão", "Egito"],
+          explicacao: "É a Índia! Desde 2023, ela é o país com mais habitantes do mundo." },
+        { texto: "É o maior país do mundo em área, fica na Europa e na Ásia, e a capital é Moscou.",
+          certa: "Rússia", erradas: ["Canadá", "China", "Estados Unidos"],
+          explicacao: "É a Rússia! Ela é tão larga que tem 11 fusos horários." },
+        { texto: "Fica ao norte dos Estados Unidos e tem uma folha vermelha na bandeira.",
+          certa: "Canadá", erradas: ["Rússia", "Suíça", "Japão"],
+          explicacao: "É o Canadá! A folha da bandeira é de uma árvore chamada bordo. É o 2º maior país do mundo." },
+        { texto: "A capital é Londres, onde fica a torre do relógio conhecida como Big Ben.",
+          certa: "Reino Unido", erradas: ["Irlanda", "França", "Estados Unidos"],
+          explicacao: "É o Reino Unido! Ele é formado por Inglaterra, Escócia, País de Gales e Irlanda do Norte." },
+        { texto: "Fica na Europa, é vizinho de Portugal, a capital é Madri e a língua oficial é o espanhol.",
+          certa: "Espanha", erradas: ["México", "Itália", "Argentina"],
+          explicacao: "É a Espanha! O espanhol também é falado na maioria dos países vizinhos do Brasil." },
+        { texto: "A capital é Berlim, e o país já ganhou 4 Copas do Mundo de futebol masculino.",
+          certa: "Alemanha", erradas: ["Holanda", "Áustria", "Bélgica"],
+          explicacao: "É a Alemanha! Ganhou as Copas de 1954, 1974, 1990 e 2014 (essa foi no Brasil)." },
+      ],
+      medio: [
+        { texto: "Fica na América do Sul e lá está Machu Picchu, uma cidade dos incas no alto da Cordilheira dos Andes.",
+          certa: "Peru", erradas: ["Chile", "Bolívia", "Equador"],
+          explicacao: "É o Peru! Machu Picchu foi construída pelos incas há mais de 500 anos." },
+        { texto: "É um país muito comprido e estreito, entre a Cordilheira dos Andes e o Oceano Pacífico. A capital é Santiago.",
+          certa: "Chile", erradas: ["Peru", "Argentina", "Uruguai"],
+          explicacao: "É o Chile! Ele tem mais de 4 mil quilômetros de comprimento." },
+        { texto: "Na Antiguidade, foi lá que começaram os Jogos Olímpicos. A capital é Atenas.",
+          certa: "Grécia", erradas: ["Itália", "Turquia", "Egito"],
+          explicacao: "É a Grécia! Os primeiros Jogos Olímpicos aconteceram na cidade de Olímpia." },
+        { texto: "Fica no leste da África, é famoso pelos safáris e pelos corredores de longa distância. A capital é Nairóbi.",
+          certa: "Quênia", erradas: ["Nigéria", "Marrocos", "Angola"],
+          explicacao: "É o Quênia! A linha do Equador também passa por lá." },
+        { texto: "Fica na África, foi colônia de Portugal, fala português e a capital é Luanda.",
+          certa: "Angola", erradas: ["Moçambique", "Nigéria", "Quênia"],
+          explicacao: "É Angola! Moçambique também fala português, mas a capital de lá é Maputo." },
+        { texto: "Boa parte do território fica abaixo do nível do mar, e o país é famoso pelos moinhos de vento, pelas tulipas e pelas bicicletas.",
+          certa: "Países Baixos (Holanda)", erradas: ["Bélgica", "Dinamarca", "Suíça"],
+          explicacao: "São os Países Baixos, também chamados de Holanda! Cerca de um quarto do país fica abaixo do nível do mar." },
+        { texto: "Fica nas montanhas dos Alpes, não tem saída para o mar, tem 4 línguas oficiais e é famoso pelos chocolates e relógios.",
+          certa: "Suíça", erradas: ["Áustria", "Noruega", "Bélgica"],
+          explicacao: "É a Suíça! As 4 línguas são alemão, francês, italiano e romanche." },
+        { texto: "Fica no sul de uma península na Ásia, a capital é Seul e é a terra do K-pop.",
+          certa: "Coreia do Sul", erradas: ["Coreia do Norte", "Japão", "China"],
+          explicacao: "É a Coreia do Sul! A península é dividida entre a Coreia do Norte e a Coreia do Sul." },
+        { texto: "Fica no norte da África, bem pertinho da Espanha, e a capital é Rabat.",
+          certa: "Marrocos", erradas: ["Egito", "Argélia", "Tunísia"],
+          explicacao: "É o Marrocos! Só cerca de 14 km de mar separam o Marrocos da Espanha." },
+        { texto: "Fica na Oceania, é formado por duas ilhas principais e o símbolo é o kiwi, uma ave que não voa.",
+          certa: "Nova Zelândia", erradas: ["Austrália", "Fiji", "Indonésia"],
+          explicacao: "É a Nova Zelândia! Os neozelandeses até ganharam o apelido de \"kiwis\"." },
+        { texto: "Fica parte na Europa e parte na Ásia. A maior cidade é Istambul, mas a capital é Ancara.",
+          certa: "Turquia", erradas: ["Grécia", "Egito", "Irã"],
+          explicacao: "É a Turquia! Istambul fica dos dois lados de um estreito de mar chamado Bósforo." },
+        { texto: "É um pequeno vizinho do Brasil, a capital é Montevidéu e ganhou a primeira Copa do Mundo, em 1930.",
+          certa: "Uruguai", erradas: ["Paraguai", "Argentina", "Chile"],
+          explicacao: "É o Uruguai! Ele organizou e venceu a primeira Copa do Mundo." },
+        { texto: "É uma ilha no Mar do Caribe e a capital é Havana.",
+          certa: "Cuba", erradas: ["Jamaica", "Haiti", "República Dominicana"],
+          explicacao: "É Cuba! Ela é a maior ilha do Caribe." },
+        { texto: "Fica no norte da Europa, tem fiordes (braços de mar entre montanhas) e lá dá para ver a aurora boreal. A capital é Oslo.",
+          certa: "Noruega", erradas: ["Suécia", "Finlândia", "Islândia"],
+          explicacao: "É a Noruega! A aurora boreal são luzes coloridas que aparecem no céu perto do Polo Norte." },
+        { texto: "É o único país da América do Sul com praias no Oceano Pacífico e no Mar do Caribe, e é famoso pelo café. A capital é Bogotá.",
+          certa: "Colômbia", erradas: ["Venezuela", "Equador", "Peru"],
+          explicacao: "É a Colômbia! Ela é um dos maiores produtores de café do mundo." },
+        { texto: "É o país com mais habitantes da África. A capital é Abuja.",
+          certa: "Nigéria", erradas: ["Egito", "Etiópia", "África do Sul"],
+          explicacao: "É a Nigéria! A maior cidade de lá, Lagos, é uma das maiores da África." },
+        { texto: "Fica na Península Arábica, tem um grande deserto e é um dos maiores produtores de petróleo do mundo. A capital é Riad.",
+          certa: "Arábia Saudita", erradas: ["Egito", "Irã", "Turquia"],
+          explicacao: "É a Arábia Saudita! Lá fica Meca, a cidade sagrada dos muçulmanos." },
+      ],
+      dificil: [
+        { texto: "Fica entre a Rússia e a China, não tem saída para o mar e tem parte do Deserto de Gobi. A capital é Ulan Bator.",
+          certa: "Mongólia", erradas: ["Cazaquistão", "Nepal", "Butão"],
+          explicacao: "É a Mongólia! É um dos países com menos gente por quilômetro quadrado no mundo." },
+        { texto: "Fica entre a Índia e a China, e é lá, na fronteira com a China, que está o Monte Everest.",
+          certa: "Nepal", erradas: ["Butão", "Índia", "Paquistão"],
+          explicacao: "É o Nepal! O Everest, a montanha mais alta do mundo, tem cerca de 8.849 metros." },
+        { texto: "É uma ilha no norte do Oceano Atlântico, cheia de vulcões, gêiseres e geleiras. A capital é Reykjavík.",
+          certa: "Islândia", erradas: ["Noruega", "Irlanda", "Finlândia"],
+          explicacao: "É a Islândia! Ela fica bem em cima do encontro de duas placas tectônicas, por isso tem tantos vulcões." },
+        { texto: "Não tem saída para o mar, tem o Salar de Uyuni (o maior deserto de sal do mundo) e divide o Lago Titicaca com o Peru.",
+          certa: "Bolívia", erradas: ["Paraguai", "Peru", "Chile"],
+          explicacao: "É a Bolívia! O Salar de Uyuni tem mais de 10 mil quilômetros quadrados." },
+        { texto: "É vizinho do Brasil, não tem saída para o mar e divide com o Brasil a usina de Itaipu. A capital é Assunção.",
+          certa: "Paraguai", erradas: ["Bolívia", "Uruguai", "Argentina"],
+          explicacao: "É o Paraguai! A usina de Itaipu fica no rio Paraná, na fronteira entre os dois países." },
+        { texto: "Fica no sudeste da África, a língua oficial é o português e a capital é Maputo.",
+          certa: "Moçambique", erradas: ["Angola", "Madagascar", "Cabo Verde"],
+          explicacao: "É Moçambique! Angola também fala português, mas a capital de lá é Luanda." },
+        { texto: "É uma ilha enorme no Oceano Índico, perto da África, onde vivem os lêmures.",
+          certa: "Madagascar", erradas: ["Sri Lanka", "Moçambique", "Indonésia"],
+          explicacao: "É Madagascar! Os lêmures só vivem soltos na natureza lá." },
+        { texto: "É o menor país do mundo. Fica dentro da cidade de Roma, e é onde mora o Papa.",
+          certa: "Vaticano", erradas: ["Mônaco", "San Marino", "Itália"],
+          explicacao: "É o Vaticano! Ele tem menos de meio quilômetro quadrado." },
+        { texto: "Fica no Sudeste Asiático e é o maior país formado só por ilhas: são mais de 17 mil.",
+          certa: "Indonésia", erradas: ["Filipinas", "Japão", "Malásia"],
+          explicacao: "É a Indonésia! Ela também é o país com mais muçulmanos do mundo." },
+        { texto: "Fica na Ásia Central e é o maior país do mundo sem saída para o mar.",
+          certa: "Cazaquistão", erradas: ["Mongólia", "Uzbequistão", "Afeganistão"],
+          explicacao: "É o Cazaquistão! Ele é o 9º maior país do mundo em área." },
+        { texto: "Fica no norte da Europa, é chamado de \"terra dos mil lagos\" e a capital é Helsinque.",
+          certa: "Finlândia", erradas: ["Suécia", "Noruega", "Dinamarca"],
+          explicacao: "É a Finlândia! Na verdade, ela tem mais de 180 mil lagos." },
+        { texto: "Fica no leste da África, não tem saída para o mar e é considerado o berço do café. A capital é Adis Abeba.",
+          certa: "Etiópia", erradas: ["Quênia", "Somália", "Sudão"],
+          explicacao: "É a Etiópia! Diz a lenda que um pastor descobriu o café vendo suas cabras agitadas depois de comer os frutos." },
+        { texto: "Tem mais de 7 mil ilhas no Sudeste Asiático, e a capital é Manila.",
+          certa: "Filipinas", erradas: ["Indonésia", "Vietnã", "Tailândia"],
+          explicacao: "São as Filipinas! O nome homenageia um antigo rei da Espanha, Filipe II." },
+        { texto: "Tem o nome da linha imaginária que passa por ele, e as Ilhas Galápagos são dele. A capital é Quito.",
+          certa: "Equador", erradas: ["Colômbia", "Peru", "Venezuela"],
+          explicacao: "É o Equador! Nas Ilhas Galápagos, o cientista Charles Darwin estudou tartarugas e pássaros." },
+        { texto: "Fica no norte da América do Sul e tem o Salto Ángel, a cachoeira mais alta do mundo.",
+          certa: "Venezuela", erradas: ["Colômbia", "Guiana", "Brasil"],
+          explicacao: "É a Venezuela! A água do Salto Ángel cai de quase 1 quilômetro de altura." },
+        { texto: "É o menor país da América do Sul, e a língua oficial é o holandês.",
+          certa: "Suriname", erradas: ["Guiana", "Uruguai", "Equador"],
+          explicacao: "É o Suriname! Ele foi colônia dos Países Baixos (Holanda) até 1975." },
+        { texto: "É um pequeno país nas montanhas do Himalaia que mede a \"Felicidade Interna Bruta\" do seu povo.",
+          certa: "Butão", erradas: ["Nepal", "Mongólia", "Laos"],
+          explicacao: "É o Butão! Ele fica entre a China e a Índia." },
+      ],
+    };
+
+    // ===== Elementos da página =====
+    const el = (id) => document.getElementById(id);
+
+    // ===== Estado do jogo (fica só na memória da página) =====
+    let nivel = "facil";     // nível escolhido na tela inicial
+    let rodada = 0;
+    let acertos = 0;
+    let errouNestaRodada = false;
+    let perguntaAtual = null;
+    let pontos = 0;
+    let tempoDaPartida = 0;  // tempo total da última partida (para o ranking)
+    let inicio = 0;          // hora em que o jogo começou
+    let inicioPergunta = 0;  // hora em que a pergunta apareceu
+    let cronometro = null;   // o relógio que atualiza a tela
+    let contagem = null;     // os 15 segundos da pergunta
+    let partida = [];        // as 15 perguntas sorteadas desta partida
+
+    // ===== Carimbo no passaporte (quando acerta) =====
+    // De primeira: carimbo verde "CARIMBADO!". Depois de errar: carimbo laranja "QUASE!".
+    function desenharCarimbo(pais, dePrimeira) {
+      const cor = dePrimeira ? "#2f8f12" : "#d9600a";
+      const palavra = dePrimeira ? "CARIMBADO!" : "QUASE!";
+      // Nomes compridos ficam com letra menor para caber no carimbo
+      const tamanho = pais.length > 14 ? 9 : pais.length > 10 ? 11 : 13;
+      return `<svg viewBox="0 0 260 140" aria-hidden="true">
+        <!-- Página do passaporte -->
+        <rect x="10" y="8" width="240" height="124" rx="10" fill="#f6f1e3" stroke="#0c2a55" stroke-width="3"/>
+        <path d="M24 30 H120 M24 44 H104 M24 58 H114 M24 104 H96 M24 118 H110" stroke="#cbbf9e" stroke-width="3" stroke-linecap="round"/>
+        <text x="24" y="86" font-size="11" font-weight="900" fill="#8a7d5a">PASSAPORTE</text>
+        <!-- Carimbo redondo -->
+        <g class="carimbo">
+          <circle cx="182" cy="70" r="50" fill="none" stroke="${cor}" stroke-width="5"/>
+          <circle cx="182" cy="70" r="40" fill="none" stroke="${cor}" stroke-width="2"/>
+          <text x="182" y="62" text-anchor="middle" font-size="${tamanho}" font-weight="900" fill="${cor}">${pais.toUpperCase()}</text>
+          <text x="182" y="82" text-anchor="middle" font-size="12" font-weight="900" fill="${cor}">${palavra}</text>
+        </g>
+        <!-- Aviãozinho -->
+        <g class="aviao">
+          <path d="M20 26 l18 -4 l8 -10 l4 0 l-4 12 l10 -2 l3 -4 l3 0 l-2 6 l2 6 l-3 0 l-3 -4 l-10 -2 l4 12 l-4 0 l-8 -10 l-18 -4 z" fill="#1c4f96"/>
+        </g>
+      </svg>`;
+    }
+
+    // Embaralha uma lista
+    function embaralhar(lista) {
+      return lista
+        .map((item) => [Math.random(), item])
+        .sort((a, b) => a[0] - b[0])
+        .map((par) => par[1]);
+    }
+
+    // ===== Pontuação (igual em todos os jogos do Fliperama) =====
+    // Acerto de primeira: 100 pontos. Acerto depois de errar: 50 pontos.
+    // Bônus de rapidez: até +50, perdendo 1 ponto a cada segundo de demora.
+    // Pedido do Grupo 8 ("se errar perde pontos"): errar faz a pergunta valer só 50,
+    // e se o tempo acabar a pergunta vale 0.
+    const PONTOS_ACERTO_PRIMEIRA = 100;
+    const PONTOS_ACERTO_DEPOIS = 50;
+    const BONUS_MAXIMO = 50;
+    const BONUS_PERDE_POR_SEGUNDO = 1;
+
+    function calcularPontos(acertouDePrimeira, segundosNaPergunta) {
+      const base = acertouDePrimeira ? PONTOS_ACERTO_PRIMEIRA : PONTOS_ACERTO_DEPOIS;
+      const bonus = Math.max(0, BONUS_MAXIMO - BONUS_PERDE_POR_SEGUNDO * segundosNaPergunta);
+      return { base, bonus, total: base + bonus };
+    }
+
+    // Mensagem de acerto com os pontos ganhos
+    function mensagemDePontos(acertouDePrimeira, ganho) {
+      const inicio = acertouDePrimeira ? "Acertou! Na primeira!" : "Acertou! Mas errou antes, então valeu menos.";
+      const detalhe = ganho.bonus > 0 ? ` (${ganho.base} + ${ganho.bonus} de rapidez)` : "";
+      return `${inicio} +${ganho.total} pontos${detalhe}.`;
+    }
+
+    // ===== Cronômetro =====
+
+    function tempoPassado() {
+      return Math.floor((Date.now() - inicio) / 1000);
+    }
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      return min + ":" + String(seg).padStart(2, "0");
+    }
+
+    function ligarCronometro() {
+      inicio = Date.now();
+      el("relogio").textContent = "0:00";
+      cronometro = setInterval(() => {
+        el("relogio").textContent = formatarTempo(tempoPassado());
+      }, 1000);
+    }
+
+    function desligarCronometro() {
+      clearInterval(cronometro);
+      return tempoPassado();
+    }
+
+    // ===== Os 15 segundos de cada pergunta (pedido do Grupo 8) =====
+
+    function ligarContagem() {
+      clearInterval(contagem);
+      atualizarContagem();
+      contagem = setInterval(atualizarContagem, 100);
+    }
+
+    function pararContagem() {
+      clearInterval(contagem);
+    }
+
+    function atualizarContagem() {
+      const passou = (Date.now() - inicioPergunta) / 1000;
+      const faltam = Math.max(0, SEGUNDOS_POR_PERGUNTA - passou);
+      const barra = el("barraTempo");
+      barra.style.width = (faltam / SEGUNDOS_POR_PERGUNTA) * 100 + "%";
+      barra.classList.toggle("pouco", faltam <= 5);
+      el("segundosRestantes").textContent = Math.ceil(faltam) + " s";
+      if (faltam <= 0) tempoEsgotado();
+    }
+
+    // Acabou o tempo: mostra o país certo e a pergunta vale 0 pontos
+    function tempoEsgotado() {
+      pararContagem();
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+      mensagem.className = "mensagem mensagem--erro";
+      mensagem.textContent = `Tempo esgotado! O país era ${perguntaAtual.certa}. Nesta não ganhou pontos.`;
+      el("opcoes").querySelectorAll("button").forEach((b) => {
+        if (b.textContent === perguntaAtual.certa) b.classList.add("opcao--certa");
+        b.disabled = true;
+      });
+      mostrarExplicacaoESeguir();
+    }
+
+    // Mostra a curiosidade e o botão para a próxima pergunta
+    function mostrarExplicacaoESeguir() {
+      el("explicacao").textContent = perguntaAtual.explicacao;
+      el("explicacao").hidden = false;
+      const proxima = el("proxima");
+      proxima.textContent = rodada < TOTAL_PERGUNTAS ? "Próxima pergunta" : "Ver resultado";
+      proxima.hidden = false;
+      proxima.focus();
+    }
+
+    // ===== Rodadas =====
+    function novaRodada() {
+      rodada++;
+      errouNestaRodada = false;
+      inicioPergunta = Date.now();
+      perguntaAtual = partida[rodada - 1];
+
+      el("rodada").textContent = `Pergunta ${rodada} de ${TOTAL_PERGUNTAS} · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      el("pergunta").textContent = perguntaAtual.texto;
+      el("cena").innerHTML = "";
+      el("mensagem").hidden = true;
+      el("explicacao").hidden = true;
+      el("proxima").hidden = true;
+
+      // Cria os botões de resposta, em ordem misturada
+      const opcoes = el("opcoes");
+      opcoes.innerHTML = "";
+      embaralhar([perguntaAtual.certa, ...perguntaAtual.erradas]).forEach((texto) => {
+        const botao = document.createElement("button");
+        botao.className = "botao opcao";
+        botao.textContent = texto;
+        botao.addEventListener("click", () => responder(botao, texto));
+        opcoes.appendChild(botao);
+      });
+      ligarContagem();
+    }
+
+    function responder(botao, texto) {
+      const mensagem = el("mensagem");
+      mensagem.hidden = false;
+
+      if (texto === perguntaAtual.certa) {
+        // Acertou!
+        pararContagem();
+        const dePrimeira = !errouNestaRodada;
+        if (dePrimeira) acertos++;
+        const segundos = Math.floor((Date.now() - inicioPergunta) / 1000);
+        const ganho = calcularPontos(dePrimeira, segundos);
+        pontos += ganho.total;
+        el("placar").textContent = pontos;
+        botao.classList.add("opcao--certa");
+        el("cena").innerHTML = desenharCarimbo(perguntaAtual.certa, dePrimeira);
+        mensagem.className = "mensagem mensagem--acerto";
+        mensagem.textContent = mensagemDePontos(dePrimeira, ganho);
+
+        // Trava as opções e mostra o botão de seguir
+        el("opcoes").querySelectorAll("button").forEach((b) => (b.disabled = true));
+        mostrarExplicacaoESeguir();
+      } else {
+        // Errou: marca e deixa tentar de novo (agora a pergunta vale menos)
+        errouNestaRodada = true;
+        botao.classList.add("opcao--errada");
+        botao.disabled = true;
+        mensagem.className = "mensagem mensagem--erro";
+        mensagem.textContent = `Não é ${texto}. Tente de novo, mas corra: o tempo está passando!`;
+      }
+    }
+
+    function mostrarFinal() {
+      pararContagem();
+      const segundos = desligarCronometro();
+      el("telaJogo").hidden = true;
+      el("telaFinal").hidden = false;
+      el("tituloFinal").textContent =
+        acertos >= 12 ? "Você conhece o mundo!" : acertos >= 8 ? "Boa viagem!" : "Bora explorar mais o mapa!";
+      el("textoFinal").innerHTML =
+        `Nível ${NOMES_DOS_NIVEIS[nivel]}: você fez <strong>${pontos} pontos</strong> e acertou ${acertos} de ${TOTAL_PERGUNTAS} de primeira.`;
+      const min = Math.floor(segundos / 60);
+      const seg = segundos % 60;
+      el("tempoFinal").textContent =
+        "Seu tempo: " + (min > 0 ? `${min} min e ` : "") + `${seg} s. Será que dá para ser mais rápido?`;
+      // Ranking: mostra a caixa para salvar e o ranking deste nível
+      tempoDaPartida = segundos;
+      el("nick").value = "";
+      el("linhaRanking").hidden = false;
+      el("caixaRanking").hidden = false;
+      el("mensagemRanking").hidden = true;
+      el("tituloRankingFinal").textContent = `Ranking · Nível ${NOMES_DOS_NIVEIS[nivel]}`;
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel);
+    }
+
+    // ===== Ranking =====
+
+    function salvarNoRanking() {
+      const msg = el("mensagemRanking");
+      const conferido = Ranking.validarNick(el("nick").value);
+      msg.hidden = false;
+      if (!conferido.ok) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = conferido.erro;
+        return;
+      }
+      const nick = conferido.nick;
+      const r = Ranking.salvar({
+        jogo: JOGO_ID, nomeDoJogo: NOME_DO_JOGO, nivel, nick, pontos, tempo: tempoDaPartida,
+      });
+      if (!r.gravou) {
+        msg.className = "mensagem mensagem--erro";
+        msg.textContent = "Não deu para salvar neste navegador.";
+        return;
+      }
+      msg.className = "mensagem mensagem--acerto";
+      if (r.recorde && r.anterior) msg.textContent = `Novo recorde, ${nick}! Antes eram ${r.anterior.pontos} pontos.`;
+      else if (r.recorde) msg.textContent = `Pronto, ${nick}! Você entrou no ranking.`;
+      else msg.textContent = `Boa, ${nick}! Seu recorde continua ${r.atual.pontos} pontos.`;
+      el("linhaRanking").hidden = true; // salva só uma vez por partida
+      Ranking.desenharTabela(el("rankingFinal"), JOGO_ID, nivel, nick);
+    }
+
+    // Abre a tela do ranking na aba do nível escolhido
+    function abrirRanking(nivelDaAba) {
+      document.querySelectorAll(".aba").forEach((aba) => {
+        aba.setAttribute("aria-selected", aba.dataset.aba === nivelDaAba ? "true" : "false");
+      });
+      Ranking.desenharTabela(el("tabelaRanking"), JOGO_ID, nivelDaAba);
+    }
+
+    el("salvarRanking").addEventListener("click", salvarNoRanking);
+    el("nick").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") salvarNoRanking();
+    });
+    el("pularRanking").addEventListener("click", () => {
+      el("caixaRanking").hidden = true;
+    });
+    el("verRanking").addEventListener("click", () => {
+      el("telaInicio").hidden = true;
+      el("telaRanking").hidden = false;
+      abrirRanking(nivel);
+    });
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => abrirRanking(aba.dataset.aba));
+    });
+    el("voltarDoRanking").addEventListener("click", () => {
+      el("telaRanking").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+
+    function comecar() {
+      // Sorteia 15 perguntas diferentes do nível escolhido
+      partida = embaralhar(PERGUNTAS[nivel]).slice(0, TOTAL_PERGUNTAS);
+      rodada = 0;
+      acertos = 0;
+      pontos = 0;
+      el("placar").textContent = "0";
+      el("telaInicio").hidden = true;
+      el("telaFinal").hidden = true;
+      el("telaJogo").hidden = false;
+      ligarCronometro();
+      novaRodada();
+    }
+
+    // Botões de nível: guardam o nível escolhido e começam o jogo
+    document.querySelectorAll(".nivel").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        nivel = botao.dataset.nivel;
+        comecar();
+      });
+    });
+
+    el("proxima").addEventListener("click", () => {
+      if (rodada < TOTAL_PERGUNTAS) novaRodada();
+      else mostrarFinal();
+    });
+    el("denovo").addEventListener("click", comecar);
+    el("mudarNivel").addEventListener("click", () => {
+      el("telaFinal").hidden = true;
+      el("telaInicio").hidden = false;
+    });
+  </script>
 </body>
 </html>
